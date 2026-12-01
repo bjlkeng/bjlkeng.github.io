@@ -38,7 +38,7 @@ won't be exhaustive.
     <h1>Table of Contents</h1>
 
 .. contents::
-    :depth: 2
+    :depth: 3
     :local:
 
 .. raw:: html
@@ -509,19 +509,22 @@ log space.  The credit assignment tells us "how good was this action?"
 (e.g.  very positive to very negative), and the gradient tells us which
 parameters we need to update and in what proportions.  We'll generalize the
 credit assignment and call it :math:`\Psi_t` and show how each one can be
-related to the original Policy Gradient Algorithm:
+related to the original Policy Gradient Algorithm
 
 .. math::
 
-    \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{22}
+   \nabla_\theta J(\theta) \approx \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{22}
 
 Table 2 shows some of the general forms of :math:`\Psi_t` and how they affect
-bias and variance.  In the next subsections, we'll go through a few popular
-classes of policy gradient algorithms to discuss differences in the credit
-assignment as well as mention other differences in the algorithm.  All of
-them can trace their roots back to the Policy Gradient Theorem.
+bias and variance.  Bias refers to whether our estimator in expectation matches
+the true gradient :math:`\nabla_\theta J(\theta)`; variance refers to how noisy
+the gradient estimator is around its expected value.  In the next subsections,
+we'll go through a few popular classes of policy gradient algorithms to discuss
+differences in the credit assignment as well as mention other differences in
+the algorithm.  All of them can trace their roots back to the Policy Gradient
+Theorem.
 
-.. list-table:: **Table 2: Common Policy Gradient Learning Signals and Their Bias--Variance Trade-offs**
+.. list-table:: **Table 2: Common Policy Gradient Learning Signals and Their Bias-Variance Trade-offs**
    :header-rows: 1
    :widths: 30 40 15 15
    :class: rl-table
@@ -547,7 +550,7 @@ them can trace their roots back to the Policy Gradient Theorem.
      - None
 
    * - :math:`r_t + \gamma V(s_{t+1}) - V(s_t)`
-     - Temporal-Differencing residual
+     - Temporal-Difference residual
      - Low
      - Some
 
@@ -653,9 +656,9 @@ seems like a reasonable baseline, and it is in many situations.
 
 Although sometimes we do add correction factors that empirically work,
 adding a baseline has a theoretical basis.  With some of the intuition under
-our belt, let's first show the expected gradient is the same with or without baseline,
-and then show the value function is usually a good choice for :math:`b(s_t)`
-but not necessarily minimal.
+our belt, let's first show the expected gradient is the same with or without
+baseline (i.e., it has no bias), and then show the value function is usually a
+good choice for :math:`b(s_t)` but not necessarily minimal.
 
 First, let's take the expectation of our baseline gradient expression from Equation 23:
 
@@ -758,86 +761,150 @@ variant, we fit a separate model for :math:`V_\phi(s)`, parameterized by
        θ = θ + α * dθ / len(episodes)
        φ = φ + β * dφ / len(episodes)
 
-Something that we didn't explicitly mention is that :math:`G_t - V_\phi(s_t)`
-is the error ("actual observed reward" - estimated reward).  Thus, if we use
-a scaled MSE loss function :math:`L(\phi)=\frac{1}{2}(G_t - V_\phi(s_t))^2`,
-we get back exactly the error expression for the gradient update:
+Something that we didn't explicitly mention for our estimated value function is
+that its prediction residual is simply :math:`G_t - V_\phi(s_t)` ("observed reward -
+estimated reward").  Thus, if we use a scaled MSE loss function
+:math:`L(\phi)=\frac{1}{2}(G_t - V_\phi(s_t))^2`, we get back our residual error
+expression in the gradient update:
 
 .. math::
 
-    \hat{g_\phi} = G_t - b(s_t) \tag{29}
+    \hat{g_\phi} = (G_t - b(s_t)) \nabla_\phi V_\phi(s_t) \tag{29}
 
-Another way to think about this quantity is as the advantage :math:`A` how much
-better is the current choice action/state in this sample (:math:`G_t`) vs.
-average for this state (:math:`V_\phi(s_t)`).  The advantage is used in both
-gradient updates for Algorithm 2.  This will come up again in the next section.
+Another way to think about this quantity is as the Monte Carlo advantage
+estimator :math:`\hat{A}^{MC}` how much better or worse the current choice
+action/state in this sample (:math:`G_t`) vs. average estimate for this state
+(:math:`V_\phi(s_t)`).  The advantage is used in both gradient updates for
+Algorithm 2.  This will come up again in the next section.
 
 Actor-Critic
 ------------
 
 One of the main drawbacks of REINFORCE is that you to wait until the end of an
 episode in order to update the model.  If your environment takes a long time to
-simulate such as a physical system or even one that doesn't have specific
+simulate (e.g., a physical system) or even one that doesn't have specific
 ending (e.g., long horizon repeated interactions with a customer), REINFORCE is
 not ideal.  Additionally, REINFORCE (even with baselines) still has one source
 of variance can further be reduced as we shall see.
 
 Actor-critic reinforcement learning techniques are a broad family of algorithms
-that have two components: the policy function (**"actor"**), and value function
+that have two components: the policy function (**"actor"**), and the value function
 (**"critic"**) that helps evaluate the policy.  The keen observer will notice
 that REINFORCE with value baselines fit this definition.  While this is true,
 actor-critic techniques are generally expected to also allow incremental
-updates that do not need a fully episode to be complete.  This last bit is
-enabled by Temporal-Differencing (TD) Learning and some extensions of it,
+updates that do not require a full episode to be completed.  This last bit is
+enabled by Temporal-Difference (TD) Learning and some extensions of it,
 which we'll be covering in this section.
 
-
-From REINFORCE to Temporal-Differencing Learning
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+From REINFORCE to Actor-Critic Temporal-Difference Learning
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Let's start by looking at REINFORCE with a value baseline from Equation 23.
 We'll relabel :math:`G_t - V_\phi(s_t)` as :math:`\hat{A_t^{MC}}` to represent
 the Monte Carlo (fancy word for estimated from samples) estimate of the advantage:
 
 .. math::
-    \hat{g_\phi} &= \big(G_t - V_\phi(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \\
-              &= \hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t) \\
+    \hat{g_\phi^{MC}} &= \big(G_t - V_\phi(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \\
+                      &= \hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t) \\
     \tag{30}
 
 The first thing to notice is the fact that we use :math:`G_t` means that we
 need to wait until an entire episode finishes so that we can compute all the
 discounted rewards.  The other thing to notice is that the rewards
 :math:`r_{\tau>t}` for a *single* sample episode can be noisy.  The actions
-that the *current* sample episode took could be way off from optimal (maybe
-because it's early in training) and thus produce a noisy gradient.
+that the *current* sample episode could be way off from optimal (maybe
+because it's early in training or some random event happens) and thus produce a
+noisy gradient.
 
-These two limitations lead us to think about replacing those noisy future
-return with an estimate it instead.  Luckily, we have a function that does that
-already, our value function :math:`V_\phi(s_{t+1})`.  This follows directly
+These two limitations lead us to replacing those noisy future observed
+return with an average estimate of them instead.  Luckily, we have a function that does that
+already: our value function :math:`V_\phi(s_{t+1})`!  This follows directly
 from our definition of advantage in Equation 14 leading us to the one-step
-**temporal-differencing** (TD) :math:`\hat{A}_t^{TD}` advantage update:
+**temporal-difference** (TD) learning :math:`\hat{A}_t^{TD}` advantage estimator:
 
 .. math::
 
-   A(s_t,a_t) &= Q(s_t, a_t) - V_\phi(s_t) && \text{approx. by } G_t - V_\phi(s_t) \\
-                  &= E_\pi[r_t + \gamma V_\phi(s_{t+1}) | s_t,a_t] - V_\phi(s) \tag{31}\\
-   \hat{A}_t^{TD}   &= r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s) \tag{32}
+   A(s_t,a_t) &= Q(s_t, a_t) - V^\pi(s_t) \\
+              &= E[r_t + \gamma V^\pi(s_{t+1}) | s_t,a_t] - V^\pi(s) && \text{By def'n} \\
+              &= E[G_t | s_t,a_t] - V^\pi(s) && \text{By REINFORCE alg.} \tag{31}\\
+   \hat{A}_t^{TD}  &= \hat{G_t} - V_\phi(s)  \\
+                   &= r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s) \tag{32} 
 
-Thus, we can just directly plug it into our credit assignment framework
-:math:`\Psi_t = \hat{A}_t^{TD}` and have our gradient update be:
+This step of replacing future returns :math:`G_t` with an estimate (i.e., :math:`\hat{G_t} = r_t + \gamma V_\phi(s_t)`)
+is called **boostrapping** (NOT to be confused with 
+`statistical bootstrapping <https://en.wikipedia.org/wiki/Bootstrapping_(statistics)>`__, totally
+different concept).  Also notice that we generally don't have the exact value function :math:`V^\pi`
+and instead use an learned approximation :math:`V_\phi`, which we will discuss more about below.
+Now with this new advantage estimator, we can directly plug it into our credit
+assignment framework :math:`\Psi_t = \hat{A}_t^{TD}` and have our gradient
+update be:
 
 .. math::
 
-    \hat{g_\phi} = \hat{A}_t^{TD} \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{33}
+    \hat{g_\phi^{TD}} = \hat{A}_t^{TD} \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{33}
 
-Notice a few key things about update.
+Notice a few key things about this update.  First, we solved the noisy future return
+problem because we not longer rely on a specific observed episode's reward
+(:math:`G_t`) to assign credit, instead we use our value function
+(:math:`V(s)`) to estimate the average reward from future states.  This
+obviously depends on having a good value function, but generally works well in
+this context.  Second, since we got rid of our dependency on observed future
+returns, we can incrementally update the model without having to finish an
+entire episode.  We can even run things in parallel, which we'll briefly mention later.
+Lastly, this is not a big departure from REINFORCE with baselines.  All we're
+doing is basically replacing the future returns :math:`G_t` with the current
+reward and the value function.  The updates remain essentially the same.
 
+This update isn't without trade-offs though.  It usually will reduce the
+variance, but will introduce some bias.  We know from Equation 24/25 that using
+future returns with a baseline does not introduce any bias to the gradient
+update, summarizing what we covered before:
 
+.. math::
 
-**Algorithm 3: Actor-Critic with One-Step Temporal Differencing**
+    \nabla_\theta J(\theta) &= E[Q^\pi(s_t, a_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 20 - Policy Gradient Theorem} \\
+                            &= E[(Q^\pi(s_t,a_t) - V^\pi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{PGT with value baseline} \\
+                            &= E[(G_t - V_\phi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{REINFORCE with value baseline} \\
+                            \tag{34}
+
+REINFORCE satisfies the equality because we're estimating :math:`Q^\pi` with
+:math:`G_t`, which results in no bias similarly with adding the value baseline
+(note: this is only true in expectation, not any individual gradient update).
+Now instead of using using :math:`G_t`, let's start with our bootstrapping from
+Equation 32 and analyze how it related to Equation 34:
+
+.. math::
+    \nabla_\theta J(\theta) &\approx E[\hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
+                            &= E[\big(r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \text{Eq. 32} \\
+                            &= E[\big(r_t + \gamma V^\pi(s_{t+1}) + \gamma\epsilon(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \epsilon(s) := V_\phi(s) - V^\pi(s) \\
+                            &= E[\big(r_t + \gamma V^\pi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
+                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
+                            &= E[\big(Q^\pi(s_t,a_t) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
+                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{By definition}\\ 
+                            &= E[\big(G_t - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
+                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 34} \\ 
+                            &= \nabla_\theta J(\theta) + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 34}\\
+                            \tag{35}
+
+We introduced an error function :math:`\epsilon(s)` to denotes how far our
+approximation is from the exact value function.  Notice that our baseline can
+still use our approximation :math:`V_\phi` since baselines (that are only dependent on current state)
+do not add bias. 
+
+From Equation 35, we can see our gradient update is biased by :math:`\gamma
+E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)]` from the exact one.
+In practice, the trade-off of having lower variance per update and being able
+to update more frequently more than compensates for this error.
+
+Algorithm 3 shows some pseudo-code for actor-critic with one-step temporal
+difference learning.  We can see that it's very similar to Algorithm 2 REINFORCE
+with a value baseline.  The main difference is the we're using bootstrapping
+so we can update more frequently even before an episode ends and we're using
+:math:`V_\phi` to estimate the future returns.
+
+**Algorithm 3: Actor-Critic with One-Step Temporal Difference**
 
 .. code-block:: python
-
 
    for(max_iterations):
     # Collect n_steps, continuing unfinished episodes
@@ -849,6 +916,7 @@ Notice a few key things about update.
     for (s_t, a_t, r_t, s_next, terminated, t) in batch:
         V_next = 0 if terminated else V_φ(s_next)   
         δ = r_t + γ * V_next - V_φ(s_t)   # Advantage estimator
+                                          # using bootstrapping
 
         dθ += γ^t * δ * grad_θ(log π_θ(a_t | s_t))
         dφ += δ * grad_φ(V_φ(s_t))
@@ -857,12 +925,217 @@ Notice a few key things about update.
     φ = φ + β * dφ / len(batch)
 
 
+N-step TD and Generalized Advantage Estimation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Proximal Policy Optimization
-----------------------------
+In the previous subsection we used a *one-step* TD learning in Equation 32, which
+uses the rewards from :math:`t` in addition to a discounted value function for
+future returns.  In contrast, our Monte Carlo return from REINFORCE uses
+all the future rewards.  We can do something in between using a **n-step
+temporal-difference** (TD) learning:
 
-Generalized Advantage Estimation
---------------------------------
+.. math::
+
+   \hat{G}^{(1)}_t &= r_t + \gamma V_\phi(s_{t+1}) && \text{one-step TD}\\
+   \hat{G}^{(2)}_t &= r_t + \gamma r_{t+1} + \gamma^3 V_\phi(s_{t+2}) && \text{two-step TD} \\
+   \ldots \\
+   \hat{G}^{(n)}_t &= \sum_{k=0}^{n-1}\gamma^k r_{t+k} + \gamma^n V_\phi(s_{t+n}) && \text{n-step TD}\\
+   \tag{36}
+
+This naturally leads to an updated advantage estimator
+
+.. math::
+
+   \hat{A}_t^{TD(n)}  &= \hat{G}^{(n)}_t - V_\phi(s)  \\
+                      &= \sum_{k=0}^{n-1}\gamma^k r_{t+k} + \gamma^n V_\phi(s_{t+n}) 
+                         - V_\phi(s) \\
+    \tag{37} 
+
+The trade-off is similar to the one-step.  Instead of just bootstrapping after one step,
+we wait for :math:`n` reward observations in a trace, and then compute the
+policy gradient above.  Smaller :math:`n` is typically lower variance (similar
+to one-step TD learning) but higher bias, while larger :math:`n` is higher
+variance but lower bias (similar to full episode return using  REINFORCE).
+
+One challenge working with n-step TD learning is picking an :math:`n`.  We can instead
+have a smoother interpolation using **Generalized Advantage Estimation (GAE)**,
+which combines advantage estimates over multiple horizons.  Recall our one-step
+TD advantage estimate at time :math:`t`, introducing :math:`\delta_t` 
+(the "advantage error") notation for convenience:
+
+.. math::
+
+   \delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) \tag{38}
+
+This is an estimate for a single point in time :math:`t`.  We can combine this
+type of estimate for multiple horizons for however many observations we have as:
+
+.. math::
+
+   \hat{A}_t^{GAE} = \delta_t + \gamma\lambda\delta_{t+1} + (\gamma\lambda)^2\delta_{t+2} +\ldots \tag{39}
+
+Here we discount each of the TD error estimates using :math:`\gamma` as usual, but have
+an extra hyper parameter :math:`\lambda` to control interpolation between the
+two extremes.  :math:`\lambda=0` is equivalent to one-step TD learning while
+:math:`\lambda=1` is equivalent to the full episode return from REINFORCE.  To
+see the latter equivalence, notice that the :math:`V_\phi(s_t)` terms cancel
+out.  Similar to one-step and n-step TD learning, the bias arises from an
+estimated :math:`V_\phi(s)` in the :math:`\hat{G}_t^(n)` term.  With exact
+value functions, this would be unbiased.
+
+GAE allows a smoother interpolation and a more practical way to leverage TD
+learning without having to select a specific :math:`n`.  Algorithm 4 shows the
+pseudo-code for GAE.  A few things to notice:
+
+1. The overall form is similar to the one-step TD algorithm except we process
+   the transitions backwards in time to make things efficient similar to
+   Algorithm 2.
+2. Similar to Algorithm 2, we also take a gradient update for each partial
+   time-step in the inner loop: :math:`[1,n], [2,n], \ldots,[n,n]`.  Although
+   the updates are correlated, they give new information about each state
+   from each new :math:`\nabla \log \pi_\theta (a_t|s_t)`.
+3. The value update is derived in the same way as Equation 29, which just
+   turns out to be the advantage update :math:`\hat{A}_t^{GAE}` in front
+   of the value function gradient.
+
+Other than that, it's a relatively straight forward extension of the previous
+algorithms.  In practice, this form is used more often than the previous ones
+for the advantages mentioned above.
+
+**Algorithm 4: Actor-Critic with Generalized Advantage Estimation (GAE)**
+
+.. code-block:: python
+
+    for(max_iterations):
+        # Collect n_steps, continuing unfinished episodes
+        batch = collect_steps(π_θ, n_steps)
+    
+        dθ = 0
+        dφ = 0
+        gae = 0
+    
+        # Process transitions backwards in time
+        for (s_t, a_t, r_t, s_next, terminated, t) in reversed(batch):
+            V_next = 0 if terminated else V_φ(s_next)
+            δ = r_t + γ * V_next - V_φ(s_t)
+    
+            # GAE advantage estimator
+            gae = δ + γ * λ * (0 if terminated else gae)
+    
+            dθ += γ^t * gae * grad_θ(log π_θ(a_t | s_t))
+            dφ += gae * grad_φ(V_φ(s_t))
+    
+        θ = θ + α * dθ / len(batch)
+        φ = φ + β * dφ / len(batch)
+
+
+Entropy Regularization
+~~~~~~~~~~~~~~~~~~~~~~
+
+So far our loss function has been singularly focused on optimizing our policy
+based on our observed data.  However our observed data depends on our current
+policy interacting with an environment.  Early on in the training process,
+noisy environments or advantage estimates may cause our policy to prematurely
+settle into a local minimum.  In these cases, our policy keeps favoring high
+probability actions it knows about and doesn't discover potentially new ways
+that may lead to a more optimal policy.  To encourage exploration, we can 
+add a entropy regularization term to encourage exploration.  For a refresher on
+entropy, see my previous post on `maximum entropy distributions
+<link://slug/maximum-entropy-distributions>`__.
+
+Our policy defines a probability distribution over the action space (in a given
+state), thus the entropy can be defined as:
+
+.. math::
+
+   H(\pi_\theta(\cdot|s)) = -\sum_{a\in \mathcal{A}} \pi_\theta(a|s)\log \pi_\theta(a|s) \tag{40}
+
+A couple quick facts about entropy in this context.  For a discrete
+distribution (like our policy), maximum entropy occurs with a uniform
+distribution with value :math:`\log K` for a :math:`K` choice action space
+(plug in :math:`\frac{1}{K}` into Eq. 40).  Equivalently, maximizing entropy is
+equivalent to minimizing KL divergence from the uniform distribution :math:`U`
+(see my previous post for a more detailed treatment of `KL divergence <link://slug/variational-bayes-and-the-mean-field-approximation/>`__):
+
+.. math::
+
+   D_{KL}(\pi || U) &= \sum_{a\in \mathcal{A}} \pi \log(\frac{\pi}{U}) \\
+                    &= \sum_{a\in \mathcal{A}} \pi \log(\pi) 
+                       - \sum_{a\in \mathcal{A}} \pi \log(U) \\
+                    &= -H(\pi)
+                       - \sum_{a\in \mathcal{A}} \pi \log(\frac{1}{K}) && \text{uniform distribution} \\
+                    &= -H(\pi) - \log(\frac{1}{K}) && \pi \text{ is a probability distribution} \\
+                    &= \log(K) - H(\pi) \\
+                    \tag{41}
+
+Thus, our entropy regularizer is equivalent to biasing our loss towards the
+uniform distribution (hence exploring new states).  
+
+So now we can work this regularizer into our policy gradient.  One key "trick"
+that we pull here is that we introduce a **surrogate loss**.  This is not the
+true loss from the policy gradient theorem, but a loss function that is
+equivalent to our policy gradient variations:
+
+.. math::
+
+   \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta \log \pi_\theta (a_t|s_t)] && \text{Standard actor-critic policy gradient} \\ 
+   J(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \hat{A}_t \text{ const.} \\
+   \tag{42}
+
+This is convenient since practically we only work with expressions in this policy gradient form.
+With this surrogate loss function, we can easily add the entropy regularizer like so:
+
+.. math::
+
+   J(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t) + \beta H(\pi_\theta(\cdot|s_t)] \\ 
+   \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
+   \tag{43}
+
+Here :math:`\beta` is a hyperparameter that controls the strength of regularization.
+
+Next, let's look at the second term in Equation 43 and expand the gradient of the entropy regularizer:
+
+.. math::
+
+    \nabla_\theta H(\pi_\theta) &= -\nabla_\theta \sum_{a} \pi_\theta \log\pi_\theta(a) \\
+                  &= -\sum_{a} \nabla_\theta \pi_\theta (\log\pi_\theta(a) + 1) && \text{apply gradient}\\
+                  &= -\sum_{a} \nabla_\theta \pi_\theta \log\pi_\theta(a) -\nabla_\theta \sum_{a} \pi_\theta  \\
+                  &= -\sum_{a} \nabla_\theta \pi_\theta \log\pi_\theta(a) && \pi_\theta \text{ is a probability dist.} \\
+                  &= -\sum_{a}  \log\pi_\theta(a) \nabla_\theta \pi_\theta \\
+    \tag{44}
+
+which has a familiar form that looks like our policy gradient.  Plugging this into Equation 43, 
+we get a simplified expression:
+
+.. math::
+
+   \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
+                           &= E[(\hat{A}_t - \beta\log \pi_\theta(a_t|s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
+   \tag{45}
+
+From this point of view, our entropy term regularizes our advantage credit
+assignment.  When :math:`\pi_\theta(a|s)` is large, the term is small and
+negligible; when :math:`\pi_\theta(a|s)` is small, the term gets bigger and
+gives a bonus to the advantage.  Thus we push the policy towards low
+probability actions, effectively towards a uniform distribution.
+
+:math:`\beta=0.01` is a common starting point for the entropy hyperparameter
+although it very much depends on the problem.  Since it affects the advantage,
+you should correspondingly scale it for the desired effect.
+
+
+A2C (Advantage Actor-Critic)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+One of the drawbacks of the standard actor-critic framework is that it needs
+to update the model sequentially. 
+
+
+
+
+Proximal Policy Optimization (PPO)
+----------------------------------
+
 
 Appendix A: Policy Gradient Theorem - Replacing :math:`R(\tau)` with :math:`G_t`
 ================================================================================
