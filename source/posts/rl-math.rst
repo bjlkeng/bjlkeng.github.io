@@ -7,27 +7,23 @@
 .. description:
 .. type: text
 
-It's been a long time coming, but I finally got around to really internalizing
-a lot of the ideas from reinforcement learning.  In my experience, RL comes up a
-lot less often in real world problem compared to supervised learning so I really
-never spent a lot of time digging into it simply because I didn't need to.
-In cases where it might have fit, usually a simpler solution like a `contextual
+It's been a long time coming, but I finally got around to going deeper on
+reinforcement learning.  In my experience, RL comes up a lot less often in real
+world problem (that I've worked on) compared to other areas in ML so I really
+never spent a lot of time digging into it simply because I didn't need to.  In
+cases where it might have fit, usually a simpler solution like a `contextual
 bandits <https://en.wikipedia.org/wiki/Multi-armed_bandit#Contextual_bandit>`__
 or some more hacky supervised learning method was good enough.  But now
-that RL is used heavily in LLM post-training I thought I should have a deeper
-(read mathematical) understanding of it.
+that RL is used heavily in LLM post-training and related areas I thought I
+should have a deeper (read mathematical) understanding of it.
 
-In the spirit of trying to keeping things shorter [#]_, this post is going to be a
-concise primer on a few big ideas in reinforcement learning.  It uses a useful
-frame that I got while watching Nathan Lambert's RLHF course [Lambert]_ and,
-as usual, builds up the math for some of the key concepts to gain a deeper intuition.
-For me at least, I dislike it when you are just presented with disparate
-equations without understanding how you got to them.  Many ML explanations
-either skip over the derivation, which builds intuition, or go way overboard
-explaining the minutiae.  I'm hoping this post will strike a good balance to
-give you a clear framework to understand some of the big concepts in RL
-concisely with the usual caveat that this isn't my area of expertise and it
-won't be exhaustive.
+In the spirit of trying to keeping things shorter [#]_ (which I've failed at
+in this post), it's going to be a concise primer on just the policy gradients
+branch of reinforcement learning.  I got inspired to dig deeper after watching
+Nathan Lambert's RLHF course [Lambert]_.  As usual, I dig into the math and 
+put it in context to gain a deeper intuition.  I'm hoping this post will strike
+a good balance of intuition and rigour for some of the big concepts in RL,
+which have not been obvious to me until recently.
 
 
 .. TEASER_END
@@ -64,30 +60,31 @@ where :math:`f_P(\cdot)` is the probability density function of :math:`P`
 (similarly we can use a sum and probability mass function instead when
 :math:`P` is discrete).
 
-Equation 1 is often impossible to compute exactly because :math:`f_P(\cdot)` usually does not
-have a closed form.  In most cases, the only thing we do have are
-samples from our data distribution :math:`P`.  With these samples, we can
-approximate the expectation assuming IID samples :math:`x_i` from :math:`P`
-using `Monte Carlo estimation <https://en.wikipedia.org/wiki/Monte_Carlo_method>`__
-as such:
+Equation 1 is often impossible to compute exactly because either
+:math:`f_P(\cdot)` or its integral does not have a closed form.  In most cases,
+the only thing we do have are samples from our data distribution :math:`P`.
+With these samples, we can approximate the expectation assuming 
+`IID <https://en.wikipedia.org/wiki/Independent_and_identically_distributed_random_variables>`__ 
+samples :math:`x_i` from :math:`P` using 
+`Monte Carlo estimation <https://en.wikipedia.org/wiki/Monte_Carlo_method>`__
+like so:
 
 .. math::
 
-    E_{x\sim X}[\Psi(x)] &= \int f_P(x)\Psi(x) dx \\
-                      &\approx \frac{1}{N}\sum_{i=1}^N \Psi(x_i) \\
-                      \\ \tag{2}
+    E_{x\sim X}[\Psi(x)] = \int f_P(x)\Psi(x) dx \approx \frac{1}{N}\sum_{i=1}^N \Psi(x_i) \tag{2}
 
 Notice that if we have *any* integral of this form, we can do the same
-Monte Carlo approximation.  This shows up in
+Monte Carlo approximation.  
+
+This idea shows up in
 `importance sampling <https://en.wikipedia.org/wiki/Importance_sampling>`__
 where instead of sampling from :math:`x\sim P`, we sample from a different
-distribution (with the same support) :math:`x\sim Q` usually because it'll
-either reduce variance or when sampling from :math:`P` is difficult (but where
-we still have the functional form of the PDF :math:`f_P(x)`).
-
-Of course, you can't just sample from :math:`Y` and do nothing else, you need
-an weighting factor :math:`w(x)=\frac{f_P(x)}{f_Q(x)}` too.  Putting that
-together with Equation 2, we get:
+distribution (with the same support) :math:`x\sim Q` instead.  Usually this is
+because it'll either reduce variance or when sampling from :math:`P` is
+difficult (but where we still have the functional form of the PDF
+:math:`f_P(x)`).  Of course, you can't just sample from :math:`Q` and do
+nothing else, you need an weighting factor :math:`w(x)=\frac{f_P(x)}{f_Q(x)}`
+too.  Putting that together with Equation 2, we get:
 
 .. math::
 
@@ -108,14 +105,14 @@ Log Derivative Trick
 The `log derivative trick <https://math.stackexchange.com/questions/2554749/whats-the-trick-in-log-derivative-trick>`__
 is a common identity that is used in ML to rewrite our loss function to make
 our computation simpler.  First take the log-likelihood function that we
-typically get in ML :math:`\log \mathcal{L(\theta;x)} = \log p({\bf x | \theta})`, a
-function of our model parameters :math:`\bf \theta` (recall :math:`\bf x` are our
+typically get see in ML :math:`\log \mathcal{L(\theta;x)} = \log p({\bf x | \theta})`,
+which is function of our model parameters :math:`\bf \theta` (recall :math:`\bf x` are our
 training data thus constant).  We like to work in log-space because it converts
 multiplications into additions, making the computation much simpler.
 
 In neural networks and other areas, we often take the gradient of the
 log-likelihood, also known as the
-`score function <https://en.wikipedia.org/wiki/Informant_(statistics)>`__ :math:`s(\theta;x)`,
+`score function <https://en.wikipedia.org/wiki/Informant_(statistics)>`__ :math:`s(\theta;x)= \nabla \log p({\bf x | \theta})`,
 although that name isn't used in ML contexts too often.  We can derive the
 trick straight from the definition of the score:
 
@@ -142,7 +139,7 @@ is a branch of machine learning whose goal is to learn an intelligent agent
 that can take actions in a dynamic environment in order to maximize a reward
 signal.  The prototypical example of an (RL) agent is a game-playing AI that
 selects the next action (e.g. left, right, shoot, etc.) in a computer game where
-the reward is the score in the game with the goal to maximize it.
+the reward is the score in the game and with the goal to maximize the score.
 
 As usual, we'll formalize this concept with a **Markov Decision Process (MDP)**
 as a 5-tuple :math:`\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)`, where:
@@ -150,7 +147,7 @@ as a 5-tuple :math:`\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathc
 * :math:`\mathcal{S}` is a finite set of states.
 * :math:`\mathcal{A}` is a finite set of actions.
 * :math:`\mathcal{P}` is the state transition probability function: :math:`\mathcal{P}(s' \mid s, a) = P(S_{t+1} = s' \mid S_t = s, A_t = a)`
-* :math:`\mathcal{R}` is the reward function: :math:`\mathcal{R}(s, a) = E[R_{t+1} \mid S_t = s, A_t = a]`
+* :math:`\mathcal{R}` is the reward function: :math:`\mathcal{R}(s, a) = E[R_{t} \mid S_t = s, A_t = a]`
 * :math:`\gamma \in [0, 1]` is the discount factor.
 
 Even though it seems like a lot of math, it's actually pretty intuitive. Let's
@@ -162,7 +159,7 @@ state machine with probabilistic transitions".  See my `previous post
 <link://slug/markov-chain-monte-carlo-mcmc-and-the-metropolis-hastings-algorithm>`__
 for an example of Markov Chains.  In our game example, this defines the game
 state and how it evolves (potentially non-deterministically) over time (based
-on your input player actions).
+on the input player actions).
 
 Next, it's a **Decision Process** because the RL **agent** is concerned with not just
 traversing probabilistically through states (Markov chain) but also taking
@@ -171,7 +168,7 @@ successive actions :math:`\mathcal{A}` in those states to achieve goal (reward
 **environment** defined by the state transitions and rewards.
 The **discount factor** :math:`\gamma` defines how much we value rewards we collect
 later vs. now.  In our game example, the reward represents the goal of the player,
-which is to maximize the "score", and the environment is simply the actual game
+which is to maximize the "score", and the environment is simply the game engine
 and how it responds to your actions.
 
 The following table summarizes this game analogy more concisely.  We'll get more
@@ -215,7 +212,7 @@ into the mathematical details in the next subsection.
    * * **Agent**
      * The player controlled by the AI.
    * * **Environment**
-     * The game itself, including its rules, physics, enemies, and scoring system.
+     * The game engine itself, including its rules, physics, enemies, and scoring system.
    * * **State** (:math:`s \in \mathcal{S}`)
      * The current game situation, such as the player's position, health, inventory, and nearby enemies.
    * * **Action** (:math:`a \in \mathcal{A}`)
@@ -224,9 +221,9 @@ into the mathematical details in the next subsection.
        | ( :math:`\mathcal{P}(s' \mid s,a)`)
      * The rules governing how the game changes after the player takes an action. The result may be deterministic or involve randomness.
    * * **Reward function** (:math:`\mathcal{R}(s,a)`)
-     * The points or other feedback received after an action, such as earning points for defeating an enemy or losing points for taking damage.
+     * The points or other feedback received after an action, such as earning points for defeating an enemy or losing points for taking damage; it may also be random.
    * * **Discount factor** (:math:`\gamma`)
-     * How much the player values points earned later compared with points earned immediately.
+     * How much the AI player values points earned later compared with points earned immediately.
 
 
 Policies, Trajectories and Returns
@@ -236,12 +233,12 @@ Now with the formal definition of an MDP out of the way, let's look
 at how we actually create an RL agent.  The big idea is that all the
 agent does is iteratively *select the next action* :math:`a_t` at time :math:`t`.
 As it selects the next action, the environment (a blackbox) updates the state
-:math:`s_{t+1}` we observe and tells us our reward :math:`r_t` for taking the
+:math:`s_t \rightarrow s_{t+1}` we observe and tells us our reward :math:`r_t` for taking the
 action at that state (:math:`s_t, a_t`).
 Thus, an RL agent is just something that is able to to pick the next action
 given the current state.
 
-This is usually implemented as a mapping from state to a probability
+This is can be implemented as a mapping from state to a probability
 distribution over actions called a **policy**:
 
 .. math::
@@ -250,12 +247,15 @@ distribution over actions called a **policy**:
 
 This is typically implemented as a neural network :math:`\pi_{\theta}` parameterized
 by :math:`\theta` (you'll also see :math:`\pi^*`, where :math:`*` denotes the
-theoretical optimal policy i.e., perfect decisions).  So our agent is basically
-just a neural network that outputs probabilities on what action to take next.
+theoretical optimal policy i.e., perfect decisions).  So in this view, our
+agent is basically just a neural network that outputs probabilities on what
+action to take next. (Note: There are also other indirect ways to define a
+policy without having it being generated directly by neural network outputs
+that we won't cover here.)
 
 To train the policy, we'll need data.  Data is usually collected in
-**episodes**, which are runs in the environment from a clear beginning to end
-point (terminal state or success/failure).  The recorded data path of an
+**episodes**, which are runs in the environment from a clear beginning to an end
+point (terminal state of success/failure).  The recorded data path of an
 episode comes in the form of a **trajectory** (or **trace**) :math:`\tau` where
 you have observed an agent (not necessarily your agent) operating in the
 environment.
@@ -268,20 +268,21 @@ that shows up as a vector:
    \tau = (S_0, A_0, R_0, S_1, A_1, R_1, \dots S_T) \tag{6}
 
 This can be thought of as a "recording" of the session explored by the agent.
-In the case that the traces are collected beforehand for training (via another
-agent, an older version of our agent, by a human, or randomly etc.), it's usually known as
-**offline** training.  Otherwise if the agent is actively learning while
-interacting with the environment it's called **online** training.
+In the case that the traces are collected (via another
+agent, an older version of our agent, by a human, or randomly etc.) and used to train
+an agent *after*, it's usually known as **offline** training.  Otherwise if the
+agent is actively learning while interacting with the environment it's called
+**online** training.
 
 Finally, the expected **return** or cumulative discounted reward from time
 :math:`t` in state :math:`s` to the end of the trajectory is given by:
 
 .. math::
 
-   G_t = \sum_{k=0}^{T-t-1} \gamma^k r_{t+k+1} \tag{7}
+   G_t = \sum_{k=0}^{T-t-1} \gamma^k r_{t+k} \tag{7}
 
 The return :math:`G_t` at time :math:`t` basically adds up all the
-rewards from now into the future discounted by appropriately by powers of
+rewards from now into the future, discounted by an appropriate powers of
 :math:`\gamma`.
 When talking about the return for a full trajectory :math:`\tau`, we often use
 this notation:
@@ -297,7 +298,7 @@ like so:
 
 .. math::
 
-   p_\theta(\tau) = P(s_0)\Pi_{t=0}^{T-1} \pi_\theta(a_t | s_t) P(s_{t+1}|s_t,a_t) \tag{9}
+   p_\theta(\tau) = P(s_0)\prod_{t=0}^{T-1} \pi_\theta(a_t | s_t) P(s_{t+1}|s_t,a_t) \tag{9}
 
 where :math:`P(s_{t+1}|s_t,a_t)` is the probability of our environment moving
 from :math:`s_t` to :math:`s_{t+1}` given action :math:`a_t`.  Notice the environmental
@@ -326,16 +327,16 @@ estimates the expected future return from time :math:`t`:
 
    V^\pi(s) = E_\pi [ G_t | S_t = s ] \tag{11}
 
-During training, we'll need an estimate of the return from current and next
-states to be able to robustly generate a stable learning signal efficiently.
+During training, we'll need an estimate of the return from current and future
+states to be able to robustly generate a stable learning signal.
 Notice that the value function is with respect to a policy since changing the
-policy will change the future return.  Similarly, we rarely have the exact
+policy will change the future returns.  Similarly, we rarely have the exact
 value function for a policy, so similarly, we often will learn the value
 function parameterized by :math:`\phi` and denote it as :math:`V_\phi(s)`.
 
-Next, we have the **Q-function** or action-value function is similar to the
-value function except it estimates the return in state :math:`s` from taking
-action :math:`a` given by:
+Next, we have the **Q-function** or action-value function, which is similar to the
+value function in that it estimates the future return by specifically taking
+action :math:`a` in state :math:`s`.  It's given by:
 
 .. math::
 
@@ -346,22 +347,20 @@ action :math:`a` given by:
 where :math:`s'` is the next state resulting from taking action :math:`a` in
 state :math:`s`.  The Q function can be written in terms of the value function
 since its return is just the current action/state's return plus the future
-returns from the next state.  We need the expectation because the environment
-can be stochastic so we need to average over the future potential
-rewards/trajectories.
-
-Similar to the value function, the Q-function can also be learned and used to
-help understand how a policy is doing, although it's less commonly used than
-the value function.  More often the Q-function is used directly to
-derive a policy since if you have a good estimate of the q-function, you can
-just take the most profitable action at any given state.
+returns from the next state.  We need the expectation in both cases because the
+environment and returns can be stochastic so we need to average over the future
+potential rewards/trajectories.  Similar to the value function, the Q-function
+can also be learned and used to help understand how a policy is doing.  In some
+algorithms, the Q-function is used directly to derive a policy since if you
+have a good estimate of the Q-function, you can just take the most profitable
+action at any given state.
 
 Moving on, MDPs have `optimal substructure
 <https://en.wikipedia.org/wiki/Optimal_substructure>`__ because of its Markov
 property, which means that you can construct an optimal solution to a bigger
 problem given optimal solutions to its subproblems.  All dynamic programming
 problems have optimal substructure.  This means for our sequential decision
-making RL problem, we can use **Bellman's equation**, shown here for the
+making RL problem, we can use **Bellman's equation** shown here for the
 optimal (:math:`*`) and policy (:math:`\pi`) versions of the Q-function:
 
 .. math::
@@ -372,14 +371,14 @@ optimal (:math:`*`) and policy (:math:`\pi`) versions of the Q-function:
    \tag{13}
 
 Similar to dynamic programming, we can iteratively apply the Bellman equations
-to get convergence.  The optimal version guarantees convergence to optimality,
-but the policy version has a weaker guarantee to converge to the true value of
-the policy.  We'll use these to derive an update rule for our learning
-algorithms later.
+to get convergence.  The optimal version guarantees convergence to optimality
+if we have sufficient visits to every action-state pair.  The policy version
+has a weaker guarantee to converge to the true action-value of the policy if when
+visiting states according to a policy :math:`\pi`.
 
 Lastly, we have the **advantage function** :math:`A^\pi` [#]_, which defines how much
 better a specific action is over the average in a current state.  Using the
-above equations we can write it out and expand for given policy :math:`\pi`:
+above equations we can write it out and expand for a given policy :math:`\pi`:
 
 .. math::
 
@@ -387,34 +386,20 @@ above equations we can write it out and expand for given policy :math:`\pi`:
     &= E_\pi[r_t + \gamma V^\pi(s') | S_t = s, A_t = a] - V^\pi(s) && \text{Equation 12} \\
    \tag{14}
 
-We'll use the second version along with a separate value function network in
-later sections to help make a lower variance estimator compared to Equation 10.
-
+We'll use a variation of the second version in later sections to help make a
+lower variance estimator compared to Equation 10.
 
 Policy Gradients
 ================
 
-Policy gradients [#]_ are a type of reinforcement learning that directly aim to
-learn a policy :math:`\pi_\theta(a|s)`, usually a neural network parameterized
+Policy gradients [#]_ are a type of reinforcement learning that aim to
+directly learn a policy :math:`\pi_\theta(a|s)`, usually a neural network parameterized
 by :math:`\theta`.  Its input is the observed current state of the environment
 :math:`s` and its output is a probability distribution over possible actions
 :math:`a`.  This forms the agent which sequentially makes decisions to maximize
-rewards in a given environment.
-
-As with most neural network based approaches, we update :math:`\pi_\theta`
-with a scaled version of its gradient (hence the name policy gradients) based
-on a loss derived from total expected return of our policy in Equation 10.
-The general form of the update is:
-
-.. math::
-
-    \Delta \theta \propto \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{15}
-
-where :math:`\Psi_t` relates to how good :math:`a_t` was as an action
-(implicitly being related to the return).  It's non-obvious why Equation 15 is
-our update so we'll spend time deriving it in the first sub-section.  The rest
-of the subsections will focus on the :math:`\Psi` and other "tricks" to make
-Equation 15 more viable as a policy gradient.
+rewards in a given environment.  We'll first cover the main theoretical result called
+the Policy Gradient Theorem and then some more practical discussion and intuition on
+how to use it.
 
 The Policy Gradient Theorem
 ---------------------------
@@ -500,6 +485,36 @@ pair :math:`(a_t, s_t)`:
    \tag{21}
 
 
+True Objective vs. Surrogate Objective
+--------------------------------------
+
+As with most neural network based approaches, we update :math:`\pi_\theta`
+iteratively using its gradient (hence the name policy gradients). One confusing
+point is that 
+
+
+based on a
+loss derived from total expected return of our policy in Equation 10. 
+
+
+Before
+There are two
+
+
+The
+general form of the update is:
+
+.. math::
+
+    \Delta \theta \propto \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{15}
+
+where :math:`\Psi_t` relates to how good :math:`a_t` was as an action
+(implicitly being related to the return).  It's non-obvious why Equation 15 is
+our update so we'll spend time deriving it in the first sub-section.  The rest
+of the subsections will focus on the :math:`\Psi` and other "tricks" to make
+Equation 15 more viable as a policy gradient.
+
+
 Policy Gradient Estimators and Credit Assignment
 ------------------------------------------------
 
@@ -564,11 +579,8 @@ Theorem.
      - Low, with a good :math:`V`
      - None
 
-
-
-
 REINFORCE: Monte Carlo Policy Gradients
----------------------------------------
+=======================================
 
 REINFORCE (REward Increment = Non-negative Factor × Offset Reinforcement ×
 Characteristic Eligibility) [Sutton]_ is one of the earliest algorithms that is
@@ -603,7 +615,7 @@ things that we can change in later algorithms.
 
 
 REINFORCE with a Baseline
-~~~~~~~~~~~~~~~~~~~~~~~~~
+-------------------------
 
 Another variation on REINFORCE is using a baseline that is a function of the
 current state.  Using :math:`\Psi_t = G_t - b(s_t)` our gradient update
@@ -778,7 +790,7 @@ action/state in this sample (:math:`G_t`) vs. average estimate for this state
 Algorithm 2.  This will come up again in the next section.
 
 Actor-Critic
-------------
+============
 
 One of the main drawbacks of REINFORCE is that you to wait until the end of an
 episode in order to update the model.  If your environment takes a long time to
@@ -797,7 +809,7 @@ enabled by Temporal-Difference (TD) Learning and some extensions of it,
 which we'll be covering in this section.
 
 From REINFORCE to Actor-Critic Temporal-Difference Learning
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------------------------------------------
 
 Let's start by looking at REINFORCE with a value baseline from Equation 23.
 We'll relabel :math:`G_t - V_\phi(s_t)` as :math:`\hat{A_t^{MC}}` to represent
@@ -926,7 +938,7 @@ so we can update more frequently even before an episode ends and we're using
 
 
 N-step TD and Generalized Advantage Estimation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+----------------------------------------------
 
 In the previous subsection we used a *one-step* TD learning in Equation 32, which
 uses the rewards from :math:`t` in addition to a discounted value function for
@@ -1030,7 +1042,7 @@ for the advantages mentioned above.
 
 
 Entropy Regularization
-~~~~~~~~~~~~~~~~~~~~~~
+----------------------
 
 So far our loss function has been singularly focused on optimizing our policy
 based on our observed data.  However our observed data depends on our current
@@ -1125,7 +1137,7 @@ you should correspondingly scale it for the desired effect.
 
 
 A2C (Advantage Actor-Critic)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+----------------------------
 
 One of the drawbacks of the standard actor-critic framework is that it needs
 to update the model sequentially. 
@@ -1134,7 +1146,7 @@ to update the model sequentially.
 
 
 Proximal Policy Optimization (PPO)
-----------------------------------
+==================================
 
 
 Appendix A: Policy Gradient Theorem - Replacing :math:`R(\tau)` with :math:`G_t`
