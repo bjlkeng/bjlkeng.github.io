@@ -392,14 +392,39 @@ lower variance estimator compared to Equation 10.
 Policy Gradients
 ================
 
-Policy gradients [#]_ are a type of reinforcement learning that aim to
-directly learn a policy :math:`\pi_\theta(a|s)`, usually a neural network parameterized
+Policy gradients [#]_ are a type of reinforcement learning that aim to directly
+learn a policy :math:`\pi_\theta(a|s)`, usually a neural network parameterized
 by :math:`\theta`.  Its input is the observed current state of the environment
 :math:`s` and its output is a probability distribution over possible actions
 :math:`a`.  This forms the agent which sequentially makes decisions to maximize
-rewards in a given environment.  We'll first cover the main theoretical result called
-the Policy Gradient Theorem and then some more practical discussion and intuition on
-how to use it.
+rewards in a given environment.  
+
+We're going to start with Equation 12, repeated here for convenience:
+
+.. math::
+
+    E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \tag{12}
+
+Unfortunately, this is a bit unwieldly to use directly because you have to work
+on an *episode* at a time and compute the joint trajectory distribution from
+Eq. 9, which includes many different factors that need to be multiplied
+together.  Ideally, we could work in :math:`\log` space turning the
+multiplications into additions, and correspondingly work on the unit of
+individual state transitions rather than the whole episode.  Fortunately,
+the Policy Gradient Theorem gives us the theoretical foundation for it, and
+with some additions (in later sections) we can create a much more streamlined
+algorithm.  This will transform Equation 12 into a simplified gradient update
+we can apply as:
+
+.. math::
+
+    \Delta \theta \propto \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{15}
+
+where :math:`\nabla_\theta \log \pi_\theta(a_t|s_t)` is the gradient, and
+:math:`\Psi_t` can be thought of a "credit assignment" to scale it.  We can see
+how this works in later subsections.  We'll begin with deriving the Policy
+Gradient Theorem and then move on to some discussion and others ways to
+understand the update.
 
 The Policy Gradient Theorem
 ---------------------------
@@ -409,7 +434,7 @@ We start at our total expected return in Equation 10  as our loss function:
 
 .. math::
 
-   J(\theta) = E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \tag{16}
+   J(\theta) := E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \tag{16}
 
 Now taking the gradient:
 
@@ -421,7 +446,7 @@ Now taking the gradient:
 
 At this stage, we can't derive a Monte Carlo estimator like in Equation 2 because
 :math:`\nabla_\theta p_\theta(\tau)` is not a probability distribution after we apply the
-gradient operation.  But we can apply our log derivative trick from Equation 4 to get:
+gradient operator.  But we can apply our log derivative trick from Equation 4 to get:
 
 .. math::
 
@@ -429,16 +454,19 @@ gradient operation.  But we can apply our log derivative trick from Equation 4 t
    &=  \int R(\tau) p_\theta (\tau) \nabla_\theta \log p_\theta(\tau) d\tau && \text{Equation 4}   \\
    \tag{18}
 
-And that gives us a Monte Carlo estimator that we can use just like in Equation 2!
-However, notice that our gradient update in Equation 15 uses actions :math:`a` and states :math:`s`,
-not full trajectories :math:`\tau`.  To solve that, we'll need to use Equation 9 which writes
-the probability of the full trajectory in terms of the state-action transitions.  Starting
-from the gradient of the log policy probability from Equation 18:
+This transformation brings back a :math:`p_\theta(\cdot)` factor, which allows
+us to define a Monte Carlo estimator just like in Equation 2, which gets us one
+step closer!
+However, notice that Equation 18 is still in terms of the full trajectory :math:`\tau`,
+which we mentioned is a bit unwieldly to use.  To solve that, we'll need to use
+Equation 9, which writes the probability of the full trajectory in terms of the
+state-action transitions.  Starting from the gradient of the log policy
+probability from Equation 18:
 
 .. math::
 
    \nabla_\theta \log p_\theta(\tau)
-   &= \nabla_\theta \log \big[ P(s_0)\Pi_{t=0}^{T-1} \pi_\theta(a_t | s_t) P(s_{t+1}|s_t,a_t) \big] && \text{Equation 9} \\
+   &= \nabla_\theta \log \big[ P(s_0)\prod_{t=0}^{T-1} \pi_\theta(a_t | s_t) P(s_{t+1}|s_t,a_t) \big] && \text{Equation 9} \\
    &= \nabla_\theta \big( \log P(s_0) + \sum_{t=0}^{T-1} \log \pi_\theta(a_t | s_t) + \log P(s_{t+1}|s_t,a_t) \big) \\
    &= \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t | s_t) && \text{only }\pi_\theta \text{ is a function of } \theta \\
    \tag{19}
@@ -451,8 +479,9 @@ This is means we're rewarding (or penalizing) a particular action for things
 that had already occurred in the past for time :math:`<t`.  Since the action at
 time :math:`t` has no control over previously gained rewards, the expected value of rewards
 :math:`<t` should be :math:`0`.  In other words, we should replace total
-trajectory return :math:`R(\tau)` with only the future rewards we can affect :math:`G_t`.
-The proof of this is a bit detailed, so I put it in Appendix A if you're interested.
+trajectory return :math:`R(\tau)` with only the future rewards we can affect
+:math:`G_t` (Eq. 7).  The proof of this is a bit detailed, so I put it in
+Appendix A if you're interested.
 
 By replacing :math:`R(\tau)` with :math:`\gamma^t G_t` (in expectation) with
 the :math:`\gamma` to ensure discounting is correct, we can now derive the
@@ -488,31 +517,29 @@ pair :math:`(a_t, s_t)`:
 True Objective vs. Surrogate Objective
 --------------------------------------
 
-As with most neural network based approaches, we update :math:`\pi_\theta`
-iteratively using its gradient (hence the name policy gradients). One confusing
-point is that 
-
-
-based on a
-loss derived from total expected return of our policy in Equation 10. 
-
-
-Before
-There are two
-
-
-The
-general form of the update is:
+It's very convenient that our true objective as the total expected return in
+Eq. 16 has such a simple gradient update shown in Eq. 15/21, repeated here:
 
 .. math::
 
-    \Delta \theta \propto \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{15}
+   J(\theta) &:= E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \\
+    \nabla_\theta J(\theta) &= \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \\
+    \tag{22}
 
-where :math:`\Psi_t` relates to how good :math:`a_t` was as an action
-(implicitly being related to the return).  It's non-obvious why Equation 15 is
-our update so we'll spend time deriving it in the first sub-section.  The rest
-of the subsections will focus on the :math:`\Psi` and other "tricks" to make
-Equation 15 more viable as a policy gradient.
+One of the simplifying "tricks" that we'll use later is that we can *imagine*
+that our loss function is actually just the anti-derivative of this expression
+assuming a constant :math:`\Psi_t`. This is usually known as a **surrogate loss**
+which can be written as:
+
+.. math::
+
+   J(\theta) &= E[\Psi_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \hat{A}_t \text{ const.} \\
+   \tag{23}
+
+Practically, we only ever work with expressions like the gradient update in
+Equation 22 so this allows us to modify ("hack"?) the loss more easily.  We'll
+use this tactic later on when we modify the gradient without going back to the
+policy gradient theorem.
 
 
 Policy Gradient Estimators and Credit Assignment
@@ -520,15 +547,18 @@ Policy Gradient Estimators and Credit Assignment
 
 As we saw in Equation 21, the policy gradient estimator ends up having two
 parts: a credit assignment (:math:`G_t`), and the gradient of the policy in
-log space.  The credit assignment tells us "how good was this action?"
-(e.g.  very positive to very negative), and the gradient tells us which
-parameters we need to update and in what proportions.  We'll generalize the
-credit assignment and call it :math:`\Psi_t` and show how each one can be
-related to the original Policy Gradient Algorithm
+log space.  Another way to look at this split is that the credit assignment
+tells us "how good was this action?" (e.g.  very positive to very negative),
+and the gradient tells us which parameters we need to update and in what
+proportions.  In later methods, we'll see that the latter shows up in each
+method we'll introduce with only changes to the credit assignment.
+We'll denote the credit assignment by :math:`\Psi_t` and in later sections
+show how it is related to the original Policy Gradient Algorithm.  Repeating
+the main equation here:
 
 .. math::
 
-   \nabla_\theta J(\theta) \approx \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{22}
+     \nabla_\theta J(\theta) = \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{24}
 
 Table 2 shows some of the general forms of :math:`\Psi_t` and how they affect
 bias and variance.  Bias refers to whether our estimator in expectation matches
@@ -539,45 +569,61 @@ differences in the credit assignment as well as mention other differences in
 the algorithm.  All of them can trace their roots back to the Policy Gradient
 Theorem.
 
+We'll cover these methods in this and following sections but I'll connect the
+rows to each later section so you can follow along:
+
+* `The Policy Gradient Theorem`_: Row 1/2
+* `REINFORCE with a Baseline`_: Row 3
+* `Actor-Critic Temporal-Difference Learning`_: Row 4
+* `N-step TD and Generalized Advantage Estimation`_: Row 5/6
+
 .. list-table:: **Table 2: Common Policy Gradient Learning Signals and Their Bias-Variance Trade-offs**
    :header-rows: 1
-   :widths: 30 40 15 15
+   :widths: 5 30 40 15 15
    :class: rl-table
 
-   * - :math:`\Psi_t`
+   * - 
+     - :math:`\Psi_t`
      - Description
      - Variance
      - Bias
 
-   * - :math:`R(\tau) = \sum_{t=0}^{T} r_t`
+   * - 1.
+     - :math:`R(\tau) = \sum_{t=0}^{T} \gamma^t r_t`
      - Total trajectory reward (REINFORCE)
-     - Highest
+     - Very high
      - None
 
-   * - :math:`G_t = \sum_{t'=t}^{T} r_{t'}`
+   * - 2.
+     - :math:`G_t = \sum_{t'=t}^{T} \gamma^{t'-t} r_{t'}`
      - Future return from :math:`t` (REINFORCE with reward to go)
      - High
      - None
 
-   * - :math:`G_t - b(s_t)`
+   * - 3.
+     - :math:`G_t - b(s_t)`
      - Baselined return (REINFORCE with baseline)
-     - Lower
+     - Lower with a good baseline
      - None
 
-   * - :math:`r_t + \gamma V(s_{t+1}) - V(s_t)`
-     - Temporal-Difference residual
-     - Low
-     - Some
+   * - 4.
+     - :math:`r_t + \gamma \hat{V}(s_{t+1}) - \hat{V}(s_t)`
+     - One-step TD advantage estimator (Actor-critic)
+     - Typically low
+     - Potential
 
-   * - :math:`Q^\pi(s_t, a_t)`
-     - State-action value function
-     - Medium
-     - Depends
+   * - 5.
+     - :math:`\hat{A}_t^{(n)} = \sum_{l=0}^{n-1} \gamma^l r_{t+l} + \gamma^n \hat{V}(s_{t+n}) - \hat{V}(s_t)`
+     - :math:`n`-step TD advantage estimator
+     - Tunable with :math:`n`
+     - Potential, tunable with :math:`n`
 
-   * - :math:`A^\pi(s_t, a_t) = Q^\pi(s_t, a_t) - V^\pi(s_t)`
-     - Advantage function
-     - Low, with a good :math:`V`
-     - None
+   * - 6.
+     - :math:`\hat{A}_t^{\text{GAE}(\gamma,\lambda)} = \sum_{l=0}^{T-t} (\gamma\lambda)^l \delta_{t+l}^{\hat{V}}`
+     - Generalized Advantage Estimation (GAE)
+     - Tunable with :math:`\lambda`
+     - Potential, tunable with :math:`\lambda`
+
 
 REINFORCE: Monte Carlo Policy Gradients
 =======================================
@@ -808,8 +854,8 @@ updates that do not require a full episode to be completed.  This last bit is
 enabled by Temporal-Difference (TD) Learning and some extensions of it,
 which we'll be covering in this section.
 
-From REINFORCE to Actor-Critic Temporal-Difference Learning
------------------------------------------------------------
+Actor-Critic Temporal-Difference Learning
+-----------------------------------------
 
 Let's start by looking at REINFORCE with a value baseline from Equation 23.
 We'll relabel :math:`G_t - V_\phi(s_t)` as :math:`\hat{A_t^{MC}}` to represent
