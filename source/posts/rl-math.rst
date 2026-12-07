@@ -510,8 +510,10 @@ pair :math:`(a_t, s_t)`:
 .. math::
 
    \nabla_\theta J(\theta) &= E_{\pi_\theta} [Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a \mid s)] \\
-   &\approx \frac{1}{N} \sum_{i=1}^N G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \\
+            &\approx \hat{g}_\theta := \frac{1}{N} \sum_{i=1}^N G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \\
    \tag{21}
+
+where :math:`\hat{g}_\theta` is our estimate for the policy gradient from a trajectory or batch.
 
 
 True Objective vs. Surrogate Objective
@@ -523,8 +525,8 @@ Eq. 16 has such a simple gradient update shown in Eq. 15/21, repeated here:
 .. math::
 
    J(\theta) &:= E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \\
-    \nabla_\theta J(\theta) &= \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \\
-    \tag{22}
+   \nabla_\theta J(\theta) &\approx \hat{g}_{\theta,t} = \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \\
+   \tag{22}
 
 One of the simplifying "tricks" that we'll use later is that we can *imagine*
 that our loss function is actually just the anti-derivative of this expression
@@ -533,7 +535,7 @@ which can be written as:
 
 .. math::
 
-   J(\theta) &= E[\Psi_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \hat{A}_t \text{ const.} \\
+   J(\theta) &= E[\Psi_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \Psi_t \text{ const.} \\
    \tag{23}
 
 Practically, we only ever work with expressions like the gradient update in
@@ -558,24 +560,23 @@ the main equation here:
 
 .. math::
 
-     \nabla_\theta J(\theta) = \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{24}
+     \hat{g}_{\theta,t} = \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{24}
 
 Table 2 shows some of the general forms of :math:`\Psi_t` and how they affect
 bias and variance.  Bias refers to whether our estimator in expectation matches
 the true gradient :math:`\nabla_\theta J(\theta)`; variance refers to how noisy
-the gradient estimator is around its expected value.  In the next subsections,
+the gradient estimator is around its expected value.  In the next sections,
 we'll go through a few popular classes of policy gradient algorithms to discuss
 differences in the credit assignment as well as mention other differences in
 the algorithm.  All of them can trace their roots back to the Policy Gradient
 Theorem.
 
-We'll cover these methods in this and following sections but I'll connect the
-rows to each later section so you can follow along:
+Here's the mapping to sections so you can follow along:
 
-* `The Policy Gradient Theorem`_: Row 1/2
-* `REINFORCE with a Baseline`_: Row 3
-* `Actor-Critic Temporal-Difference Learning`_: Row 4
-* `N-step TD and Generalized Advantage Estimation`_: Row 5/6
+* `The Policy Gradient Theorem`_, `REINFORCE: Monte Carlo Policy Gradients`_: REINFORCE, REINFORCE with reward to go (row 1, 2)
+* `REINFORCE with a Baseline`_: REINFORCE with baseline (row 3)
+* `Actor-Critic Temporal-Difference Learning`_: One-step TD advantage estimator (Actor-critic) (row 4)
+* `N-step TD and Generalized Advantage Estimation`_: :math:`n`-step TD advantage estimator, Generalized Advantage Estimation (GAE) (row 5, 6)
 
 .. list-table:: **Table 2: Common Policy Gradient Learning Signals and Their Bias-Variance Trade-offs**
    :header-rows: 1
@@ -651,7 +652,7 @@ modifications).
 
        θ = θ + α * dθ / len(episodes)
 
-An important note is that Algorithm 1 collects collects trajectories over the
+Notice that Algorithm 1 collects collects trajectories over the
 current policy :math:`\pi_\theta`.  The outer loop is basically run some
 episodes, compute gradients, and update the model.  It relies on having full
 episodes from the model you are training.  Specifically, you need the full
@@ -659,16 +660,20 @@ episode in order to compute :math:`G_t` or :math:`R(\tau)`, and the math
 assumes these are sampled from the same policy :math:`\pi_\theta`.  These are
 things that we can change in later algorithms.
 
+Since basic REINFORCE is pretty much an instantiation of the Policy Gradient
+Theorem, there isn't much more to say about Algorithm 1.  However, one
+important variation is described in the next subsection that will also set us
+up for more modern methods later in the post.
 
 REINFORCE with a Baseline
 -------------------------
 
-Another variation on REINFORCE is using a baseline that is a function of the
-current state.  Using :math:`\Psi_t = G_t - b(s_t)` our gradient update
-:math:`\hat{g_\theta}` becomes:
+Another variation on REINFORCE is using a baseline that is *specifically a
+function of (only) the current state*.  Using :math:`\Psi_t = G_t - b(s_t)` our
+gradient update :math:`\hat{g_\theta}` becomes:
 
 .. math::
-    \hat{g_\theta} = \big(G_t - b(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{23}
+    \hat{g_\theta} = \big(G_t - b(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{24}
 
 The intuition here is that the expectation of the gradient will stay the same
 but the variance will be smaller because of the baseline subtraction.  For
@@ -718,13 +723,13 @@ our belt, let's first show the expected gradient is the same with or without
 baseline (i.e., it has no bias), and then show the value function is usually a
 good choice for :math:`b(s_t)` but not necessarily minimal.
 
-First, let's take the expectation of our baseline gradient expression from Equation 23:
+First, let's take the expectation of our baseline gradient expression from Equation 24:
 
 .. math::
 
     E[\hat{g_\theta}] &= E[\big(G_t - b(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
                 &= E[G_t \nabla_\theta \log \pi_\theta (a_t|s_t)] - E[b(s_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
-                &= E[\hat{g}] - E[b(s_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] \\ \tag{24}
+                &= E[\hat{g}] - E[b(s_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] \\ \tag{25}
 
 The first term is exactly our sans-gradient rewards to go gradient, so it suffices to show that
 the second term is 0.  Starting from there:
@@ -738,10 +743,10 @@ the second term is 0.  Starting from there:
     &= b(s_t) \nabla_\theta 1 && \pi_\theta \text{ is a probability distribution}\\
     &= b(s_t) \cdot 0 \\
     &= 0 \\
-    \tag{25}
+    \tag{26}
 
 Crucially, :math:`b(s_t)` must only depend on the current state :math:`s_t`,
-not on the current action :math:`a_t` as shown in Equation 25.
+not on the current action :math:`a_t` as shown in Equation 26.
 
 Next, let's show how the variance of the gradient changes with the baseline.
 Starting with the variance:
@@ -749,8 +754,8 @@ Starting with the variance:
 .. math::
 
     Var(\hat{g_\theta}) &= E[\lVert \hat{g_\theta} \rVert^2] - \lVert E[\hat{g_\theta}]] \rVert^2 \\
-                  &= E[\lVert \hat{g_\theta} \rVert^2] - \lVert E[\hat{g}]] \rVert^2 &&& Eq. 25 \text{ result}\\
-        \tag{26}
+                  &= E[\lVert \hat{g_\theta} \rVert^2] - \lVert E[\hat{g}]] \rVert^2 &&& Eq. 26 \text{ result}\\
+        \tag{27}
 
 We can see that only the first term changes with the baseline following from our first result
 that the expectation of the gradients are the same.  Let's now solve for the optimal baseline
@@ -762,9 +767,9 @@ starting from the expression we want to minimize:
    &= \operatorname*{arg\,min}_{b} E[\lVert \hat{g_\theta} \rVert^2] \\
    &= \operatorname*{arg\,min}_{b} E[\big(G_t - b(s_t)\big)^2 \lVert \nabla_\theta\log \pi_\theta (a_t|s_t) \rVert^2] \\
    &= \operatorname*{arg\,min}_{b} E[\big(G_t - b\big)^2 \lVert z \rVert^2 \Big| s_t] &&& \text{relabel and condition on } s_t \text{ for convenience} \\
-   \tag{27}
+   \tag{28}
 
-Now let's take the derivative from Equation 27 with respect to :math:`b` and set it to :math:`0`,
+Now let's take the derivative from Equation 28 with respect to :math:`b` and set it to :math:`0`,
 dropping the :math:`|s_t` for clarity:
 
 .. math::
@@ -775,9 +780,9 @@ dropping the :math:`|s_t` for clarity:
     b(s_t)&= \frac{E[G_t \lVert z \rVert^2]]}{E[\lVert z \rVert^2] } \\
     b(s_t)&= \frac{E[G_t]E[\lVert z \rVert^2] + Cov(G_t, z)}{E[\lVert z \rVert^2] } &&& \text{covariance identity}\\
     b(s_t)&= V(s_t) + \frac{Cov(G_t, z)}{E[\lVert z \rVert^2] } &&& \text{Eq. 11}\\
-    \tag{28}
+    \tag{29}
 
-From Equation 28, we can see that the if the covariance between the future returns and the squared
+From Equation 29, we can see that the if the covariance between the future returns and the squared
 score-gradient magnitude (:math:`\lVert \nabla_\theta\log \pi_\theta (a_t|s_t) \rVert^2`) is low
 the value function is a close to optimal as we intuitively described above.
 
@@ -827,7 +832,7 @@ expression in the gradient update:
 
 .. math::
 
-    \hat{g_\phi} = (G_t - b(s_t)) \nabla_\phi V_\phi(s_t) \tag{29}
+    \hat{g_\phi} = (G_t - b(s_t)) \nabla_\phi V_\phi(s_t) \tag{30}
 
 Another way to think about this quantity is as the Monte Carlo advantage
 estimator :math:`\hat{A}^{MC}` how much better or worse the current choice
@@ -857,14 +862,14 @@ which we'll be covering in this section.
 Actor-Critic Temporal-Difference Learning
 -----------------------------------------
 
-Let's start by looking at REINFORCE with a value baseline from Equation 23.
+Let's start by looking at REINFORCE with a value baseline from Equation 24.
 We'll relabel :math:`G_t - V_\phi(s_t)` as :math:`\hat{A_t^{MC}}` to represent
 the Monte Carlo (fancy word for estimated from samples) estimate of the advantage:
 
 .. math::
     \hat{g_\phi^{MC}} &= \big(G_t - V_\phi(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \\
                       &= \hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t) \\
-    \tag{30}
+    \tag{31}
 
 The first thing to notice is the fact that we use :math:`G_t` means that we
 need to wait until an entire episode finishes so that we can compute all the
@@ -884,9 +889,9 @@ from our definition of advantage in Equation 14 leading us to the one-step
 
    A(s_t,a_t) &= Q(s_t, a_t) - V^\pi(s_t) \\
               &= E[r_t + \gamma V^\pi(s_{t+1}) | s_t,a_t] - V^\pi(s) && \text{By def'n} \\
-              &= E[G_t | s_t,a_t] - V^\pi(s) && \text{By REINFORCE alg.} \tag{31}\\
+              &= E[G_t | s_t,a_t] - V^\pi(s) && \text{By REINFORCE alg.} \tag{32}\\
    \hat{A}_t^{TD}  &= \hat{G_t} - V_\phi(s)  \\
-                   &= r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s) \tag{32} 
+                   &= r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s) \tag{33} 
 
 This step of replacing future returns :math:`G_t` with an estimate (i.e., :math:`\hat{G_t} = r_t + \gamma V_\phi(s_t)`)
 is called **boostrapping** (NOT to be confused with 
@@ -899,7 +904,7 @@ update be:
 
 .. math::
 
-    \hat{g_\phi^{TD}} = \hat{A}_t^{TD} \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{33}
+    \hat{g_\phi^{TD}} = \hat{A}_t^{TD} \nabla_\theta\log \pi_\theta (a_t|s_t) \tag{34}
 
 Notice a few key things about this update.  First, we solved the noisy future return
 problem because we not longer rely on a specific observed episode's reward
@@ -914,7 +919,7 @@ doing is basically replacing the future returns :math:`G_t` with the current
 reward and the value function.  The updates remain essentially the same.
 
 This update isn't without trade-offs though.  It usually will reduce the
-variance, but will introduce some bias.  We know from Equation 24/25 that using
+variance, but will introduce some bias.  We know from Equation 25/26 that using
 future returns with a baseline does not introduce any bias to the gradient
 update, summarizing what we covered before:
 
@@ -923,33 +928,33 @@ update, summarizing what we covered before:
     \nabla_\theta J(\theta) &= E[Q^\pi(s_t, a_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 20 - Policy Gradient Theorem} \\
                             &= E[(Q^\pi(s_t,a_t) - V^\pi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{PGT with value baseline} \\
                             &= E[(G_t - V_\phi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{REINFORCE with value baseline} \\
-                            \tag{34}
+                            \tag{35}
 
 REINFORCE satisfies the equality because we're estimating :math:`Q^\pi` with
 :math:`G_t`, which results in no bias similarly with adding the value baseline
 (note: this is only true in expectation, not any individual gradient update).
 Now instead of using using :math:`G_t`, let's start with our bootstrapping from
-Equation 32 and analyze how it related to Equation 34:
+Equation 33 and analyze how it related to Equation 35:
 
 .. math::
     \nabla_\theta J(\theta) &\approx E[\hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
-                            &= E[\big(r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \text{Eq. 32} \\
+                            &= E[\big(r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \text{Eq. 33} \\
                             &= E[\big(r_t + \gamma V^\pi(s_{t+1}) + \gamma\epsilon(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \epsilon(s) := V_\phi(s) - V^\pi(s) \\
                             &= E[\big(r_t + \gamma V^\pi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
                                + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
                             &= E[\big(Q^\pi(s_t,a_t) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
                                + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{By definition}\\ 
                             &= E[\big(G_t - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
-                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 34} \\ 
-                            &= \nabla_\theta J(\theta) + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 34}\\
-                            \tag{35}
+                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 35} \\ 
+                            &= \nabla_\theta J(\theta) + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 35}\\
+                            \tag{36}
 
 We introduced an error function :math:`\epsilon(s)` to denotes how far our
 approximation is from the exact value function.  Notice that our baseline can
 still use our approximation :math:`V_\phi` since baselines (that are only dependent on current state)
 do not add bias. 
 
-From Equation 35, we can see our gradient update is biased by :math:`\gamma
+From Equation 36, we can see our gradient update is biased by :math:`\gamma
 E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)]` from the exact one.
 In practice, the trade-off of having lower variance per update and being able
 to update more frequently more than compensates for this error.
@@ -986,7 +991,7 @@ so we can update more frequently even before an episode ends and we're using
 N-step TD and Generalized Advantage Estimation
 ----------------------------------------------
 
-In the previous subsection we used a *one-step* TD learning in Equation 32, which
+In the previous subsection we used a *one-step* TD learning in Equation 33, which
 uses the rewards from :math:`t` in addition to a discounted value function for
 future returns.  In contrast, our Monte Carlo return from REINFORCE uses
 all the future rewards.  We can do something in between using a **n-step
@@ -998,7 +1003,7 @@ temporal-difference** (TD) learning:
    \hat{G}^{(2)}_t &= r_t + \gamma r_{t+1} + \gamma^3 V_\phi(s_{t+2}) && \text{two-step TD} \\
    \ldots \\
    \hat{G}^{(n)}_t &= \sum_{k=0}^{n-1}\gamma^k r_{t+k} + \gamma^n V_\phi(s_{t+n}) && \text{n-step TD}\\
-   \tag{36}
+   \tag{37}
 
 This naturally leads to an updated advantage estimator
 
@@ -1007,7 +1012,7 @@ This naturally leads to an updated advantage estimator
    \hat{A}_t^{TD(n)}  &= \hat{G}^{(n)}_t - V_\phi(s)  \\
                       &= \sum_{k=0}^{n-1}\gamma^k r_{t+k} + \gamma^n V_\phi(s_{t+n}) 
                          - V_\phi(s) \\
-    \tag{37} 
+    \tag{38} 
 
 The trade-off is similar to the one-step.  Instead of just bootstrapping after one step,
 we wait for :math:`n` reward observations in a trace, and then compute the
@@ -1023,14 +1028,14 @@ TD advantage estimate at time :math:`t`, introducing :math:`\delta_t`
 
 .. math::
 
-   \delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) \tag{38}
+   \delta_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) \tag{39}
 
 This is an estimate for a single point in time :math:`t`.  We can combine this
 type of estimate for multiple horizons for however many observations we have as:
 
 .. math::
 
-   \hat{A}_t^{GAE} = \delta_t + \gamma\lambda\delta_{t+1} + (\gamma\lambda)^2\delta_{t+2} +\ldots \tag{39}
+   \hat{A}_t^{GAE} = \delta_t + \gamma\lambda\delta_{t+1} + (\gamma\lambda)^2\delta_{t+2} +\ldots \tag{40}
 
 Here we discount each of the TD error estimates using :math:`\gamma` as usual, but have
 an extra hyper parameter :math:`\lambda` to control interpolation between the
@@ -1052,7 +1057,7 @@ pseudo-code for GAE.  A few things to notice:
    time-step in the inner loop: :math:`[1,n], [2,n], \ldots,[n,n]`.  Although
    the updates are correlated, they give new information about each state
    from each new :math:`\nabla \log \pi_\theta (a_t|s_t)`.
-3. The value update is derived in the same way as Equation 29, which just
+3. The value update is derived in the same way as Equation 30, which just
    turns out to be the advantage update :math:`\hat{A}_t^{GAE}` in front
    of the value function gradient.
 
@@ -1106,12 +1111,12 @@ state), thus the entropy can be defined as:
 
 .. math::
 
-   H(\pi_\theta(\cdot|s)) = -\sum_{a\in \mathcal{A}} \pi_\theta(a|s)\log \pi_\theta(a|s) \tag{40}
+   H(\pi_\theta(\cdot|s)) = -\sum_{a\in \mathcal{A}} \pi_\theta(a|s)\log \pi_\theta(a|s) \tag{41}
 
 A couple quick facts about entropy in this context.  For a discrete
 distribution (like our policy), maximum entropy occurs with a uniform
 distribution with value :math:`\log K` for a :math:`K` choice action space
-(plug in :math:`\frac{1}{K}` into Eq. 40).  Equivalently, maximizing entropy is
+(plug in :math:`\frac{1}{K}` into Eq. 41).  Equivalently, maximizing entropy is
 equivalent to minimizing KL divergence from the uniform distribution :math:`U`
 (see my previous post for a more detailed treatment of `KL divergence <link://slug/variational-bayes-and-the-mean-field-approximation/>`__):
 
@@ -1124,7 +1129,7 @@ equivalent to minimizing KL divergence from the uniform distribution :math:`U`
                        - \sum_{a\in \mathcal{A}} \pi \log(\frac{1}{K}) && \text{uniform distribution} \\
                     &= -H(\pi) - \log(\frac{1}{K}) && \pi \text{ is a probability distribution} \\
                     &= \log(K) - H(\pi) \\
-                    \tag{41}
+                    \tag{42}
 
 Thus, our entropy regularizer is equivalent to biasing our loss towards the
 uniform distribution (hence exploring new states).  
@@ -1138,7 +1143,7 @@ equivalent to our policy gradient variations:
 
    \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta \log \pi_\theta (a_t|s_t)] && \text{Standard actor-critic policy gradient} \\ 
    J(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \hat{A}_t \text{ const.} \\
-   \tag{42}
+   \tag{43}
 
 This is convenient since practically we only work with expressions in this policy gradient form.
 With this surrogate loss function, we can easily add the entropy regularizer like so:
@@ -1147,11 +1152,11 @@ With this surrogate loss function, we can easily add the entropy regularizer lik
 
    J(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t) + \beta H(\pi_\theta(\cdot|s_t)] \\ 
    \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
-   \tag{43}
+   \tag{44}
 
 Here :math:`\beta` is a hyperparameter that controls the strength of regularization.
 
-Next, let's look at the second term in Equation 43 and expand the gradient of the entropy regularizer:
+Next, let's look at the second term in Equation 44 and expand the gradient of the entropy regularizer:
 
 .. math::
 
@@ -1160,16 +1165,16 @@ Next, let's look at the second term in Equation 43 and expand the gradient of th
                   &= -\sum_{a} \nabla_\theta \pi_\theta \log\pi_\theta(a) -\nabla_\theta \sum_{a} \pi_\theta  \\
                   &= -\sum_{a} \nabla_\theta \pi_\theta \log\pi_\theta(a) && \pi_\theta \text{ is a probability dist.} \\
                   &= -\sum_{a}  \log\pi_\theta(a) \nabla_\theta \pi_\theta \\
-    \tag{44}
+    \tag{45}
 
-which has a familiar form that looks like our policy gradient.  Plugging this into Equation 43, 
+which has a familiar form that looks like our policy gradient.  Plugging this into Equation 44, 
 we get a simplified expression:
 
 .. math::
 
    \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
                            &= E[(\hat{A}_t - \beta\log \pi_\theta(a_t|s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
-   \tag{45}
+   \tag{46}
 
 From this point of view, our entropy term regularizes our advantage credit
 assignment.  When :math:`\pi_\theta(a|s)` is large, the term is small and
