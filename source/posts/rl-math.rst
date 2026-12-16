@@ -206,6 +206,7 @@ into the mathematical details in the next subsection.
    :widths: 35 65
    :header-rows: 1
    :class: rl-table
+   :class: table-bordered
 
    * * Reinforcement Learning
      * Game Analogy
@@ -619,6 +620,7 @@ Here's the mapping to sections so you can follow along:
    :header-rows: 1
    :widths: 5 30 40 15 15
    :class: rl-table
+   :class: table-bordered
 
    * - 
      - :math:`\Psi_t`
@@ -721,6 +723,7 @@ example, if on one sample episode we had a rewards to go of :math:`101` with bas
 .. list-table:: **Table 3: Example of Baseline's Effect on Variance**
    :header-rows: 1
    :widths: 20 25 25 25
+   :class: table-bordered
 
    * -
      - Without baseline :math:`G_t`
@@ -1258,7 +1261,7 @@ be not worth the added complexity because worker threads start to have
 inconsistent policies and stale gradients.  It appears A2C has superseded it
 for the most part.
 
-**Algorithm 5: Advantage Actor-Critic**
+**Algorithm 5: Advantage Actor-Critic with GAE**
 
 .. code-block:: python
 
@@ -1345,9 +1348,9 @@ Performance Difference Lemma
 First, we'll need to define a *new* surrogate objective that will help set up
 PPO (as well as TRPO, which we don't cover here).  Since we want to reuse a
 batch of data multiple times, we need to look at the difference between our
-objective with a new policy :math:`\pi':=\pi_\theta'` vs. old policy
-:math:`\pi=\pi_{\theta_{old}}`.  This leads us to the **performance difference
-lemma** is usually stated as:
+objective with a new policy :math:`\pi':=\pi_\theta'` (that we're learning) vs.
+old policy :math:`\pi=\pi_{\theta_{old}}` (that we sampled data from).  This
+leads us to the **performance difference lemma** is usually stated as:
 
 .. math::
 
@@ -1471,6 +1474,122 @@ Iteration** (CPI) surrogate loss.
 
 PPO-Clip
 --------
+
+To arrive at the PPO-Clip algorithm, we'll start with the CPI loss from
+Equation 53, but label the importance sampling ratio as :math:`\rho_t(\theta)` (not to be confused with :math:`\rho_\gamma^\pi(s)`):
+
+.. math::
+
+   \mathcal{L^{CPI}} &= E[\frac{\pi_{new}(a|s)}{\pi_{old}(a|s)}\hat{A}_t^{old}]  \\
+        &= E[\rho_t(\theta) \hat{A}_t^{old}] && \text{where } 
+   \rho_t(\theta) = \frac{\pi_{new}(a|s)}{\pi_{old}(a|s)} \\
+   \tag{54}
+
+As we saw before, this attempts to maximize the improvement from the new policy
+we're learning over the old one using sampled data from the old policy.  The
+key assumption though is that the new policy is similar to the old policy.
+This is the motivation for PPO-clip: don't let the current policy stray too far
+away the current one.
+
+The main idea is that we'll modify :math:`\mathcal{L^{CPI}}` such that a
+favorable update for a given action (for a given sample) gets "clipped" so it
+doesn't change our policy too much.  Conversely, an unfavorable action passes
+through our CPI gradient update because we want to fully correct any poor
+behaviors of the new policy.  This is most clearly laid out in Table 4, which
+shows the different cases for each of the factors of Eq. 54.  Note that
+PPO-clip doesn't have a formal mathematical basis but seems to work out well in
+practice.
+
+.. list-table:: **Table 4: How PPO-Clip handles changes in action probability**
+   :header-rows: 1
+   :stub-columns: 1
+   :widths: 20 40 40
+   :class: table-bordered
+
+   * - Advantage
+     - :math:`\rho_t < 1 - \epsilon`
+     - :math:`\rho_t > 1 + \epsilon`
+   * - :math:`\hat{A}_t > 0`
+     - **Unfavorable.** A good action becomes less likely.
+       Use the original penalty without any clipping.
+     - **Favorable.** A good action becomes more likely.
+       We wish to clip how much the new policy's increases this good action by
+       :math:`(1 + \epsilon)\hat{A}_t`.
+   * - :math:`\hat{A}_t < 0`
+     - **Favorable.** A bad action becomes less likely.
+       We want to clip how much the new policy downweights this bad action by
+       :math:`(1 - \epsilon)\hat{A}_t`.
+     - **Unfavorable.** A bad action becomes more likely.
+       Use the original penalty without any clipping.
+
+Putting this all together, we can come up for an expression for the PPO-clip
+loss as:
+
+.. math::
+
+   \mathcal{L}^{CLIP} = E[min(\rho_t(\theta)\hat{A}_t^{old},
+        clip(\rho_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t^{old}) \tag{55}
+
+With the new PPO-clip loss, we can now more practically re-use a batch of data.
+The pseudocode is shown in Algorithm 6.  A few things to notice.  First, we can
+gather data and pre-compute a bunch of values to reuse later during the
+"rollout" where we use the same batch of data multiple times.  Next,
+the first PPO-clip update in the inner loop is identical to not using PPO
+because :math:`\pi_{new} = \pi_{old}` so :math:`\rho_t=1`.  It's the subsequent
+updates that could lead to large gradient updates and that we want to clip.
+Last, we can combine PPO-clip with any of the previous methods we talked about.
+The pseudocode combines it with A2C, GAE, and entropy regularization (a typical
+combination).  For the most part, PPO-clip is orthogonal to the other methods.
+In the end, the final algorithm isn't too complicated but that's only after going
+through a bunch of theory to get to such a simple computation.
+
+**Algorithm 6: PPO-Clip with A2C/GAE**
+.. code-block:: python
+
+    for iteration in range(max_iterations):
+        # Collect experience from parallel environments
+        batches = parallel_collect_steps(π_θ, n_envs, n_steps)
+        samples = [[] for _ in batches]
+    
+        # Compute GAE and value targets before updating either network
+        parallel for i, batch in enumerate(batches):
+            gae = 0
+    
+            for (s_t, a_t, r_t, s_next, terminated, t) in reversed(batch):
+                V_old = V_φ(s_t)
+                V_next = 0 if terminated else V_φ(s_next)
+                δ = r_t + γ * V_next - V_old
+                gae = δ + γ * λ * (0 if terminated else gae)
+    
+                log_p_old = log π_θ(a_t | s_t)
+                V_target = V_old + gae
+                samples[i].append((s_t, a_t, t, log_p_old, gae, V_target))
+    
+        # Freeze rollout data for all optimization epochs
+        data = detach(concatenate(samples))
+    
+        for epoch in range(n_epochs):
+            for minibatch in shuffle_and_split(data, minibatch_size):
+                dθ = 0
+                dφ = 0
+    
+                for (s_t, a_t, t, log_p_old, A_t, V_target) in minibatch:
+                    # Clipped surrogate objective
+                    log_p = log π_θ(a_t | s_t)
+                    ρ = exp(log_p - log_p_old)
+                    ρ_clip = clip(ρ, 1 - ε, 1 + ε)
+                    L_clip = min(ρ * A_t, ρ_clip * A_t)
+    
+                    # Entropy-regularized actor gradient
+                    H = entropy(π_θ, s_t)
+                    dθ += γ**t * grad_θ(L_clip + β_H * H)
+    
+                    # Critic gradient using the current value estimate
+                    dφ += (V_target - V_φ(s_t)) * grad_φ(V_φ(s_t))
+    
+                # Update both networks after each minibatch
+                θ = θ + α * dθ / len(minibatch)
+                φ = φ + β * dφ / len(minibatch)
 
 
 
