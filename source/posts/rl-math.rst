@@ -493,59 +493,93 @@ the :math:`\gamma` to ensure discounting is correct, we can now derive the
 .. math::
 
    \nabla_\theta J(\theta) &= \int R(\tau) p_\theta (\tau) \nabla_\theta \log p_\theta(\tau) d\tau  \\
-   &= \int R(\tau) p_\theta (\tau) \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t | s_t) d\tau && \text{Equation 19}\\
-   &= \int p_\theta (\tau) \sum_{t=0}^{T-1} R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t) d\tau \\
-   &= E_{\tau \sim p_\theta}[\sum_{t=0}^{T-1} R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t)] \\
-   &= \sum_{t=0}^{T-1} E_{\tau \sim p_\theta}[R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t)] \\
-   &= \sum_{t=0}^{T-1} E_{\tau \sim p_\theta}[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t)] && \text{replace }R(\tau)\text{ with } \gamma^t G_t \text{ in expectation}\\
-   &= \sum_{t=0}^{T-1} E\big[E[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \big| a_t, s_t]\big] && \text{law of iterated expecetations} \\
-   &= \sum_{t=0}^{T-1} E\big[E[\gamma^t G_t | a_t, s_t] \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \nabla_\theta \log \pi_\theta(a_t | s_t) \text{ fixed given } a_t, s_t \\
-   &= \sum_{t=0}^{t-1} \gamma^t E\big[ Q_t^{\pi_\theta}(s_t,a_t) \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \text{Equation 12} \\
-   &= E_{s \sim \rho_\gamma^{\pi_\theta}, a \sim \pi_\theta(\cdot \mid s)}
-        [Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a \mid s)] && \text{where }\rho_\gamma^\pi(s) = \sum_{t=0}^{T-1} \gamma^t p_\pi(s_t = s)
+   &= \int R(\tau) p_\theta (\tau) \sum_{t=0}^{\infty} \nabla_\theta \log \pi_\theta(a_t | s_t) d\tau && \text{Equation 19}\\
+   &= \int p_\theta (\tau) \sum_{t=0}^{\infty} R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t) d\tau \\
+   &= E_{\tau \sim p_\theta}[\sum_{t=0}^{\infty} R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t)] \\
+   &= \sum_{t=0}^{\infty} E_{\tau \sim p_\theta}[R(\tau) \nabla_\theta \log \pi_\theta(a_t | s_t)] \\
+   &= \sum_{t=0}^{\infty} E_{\tau \sim p_\theta}[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t)] && \text{replace }R(\tau)\text{ with } \gamma^t G_t \text{ in expectation}\\
+   &= \sum_{t=0}^{\infty} E\big[E[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \big| a_t, s_t]\big] && \text{law of iterated expecetations} \\
+   &= \sum_{t=0}^{\infty} E\big[E[\gamma^t G_t | a_t, s_t] \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \nabla_\theta \log \pi_\theta(a_t | s_t) \text{ fixed given } a_t, s_t \\
+   &= \sum_{t=0}^{\infty} \gamma^t E\big[ Q_t^{\pi_\theta}(s_t,a_t) \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \text{Equation 12} \\
+   &= \sum_{t=0}^{\infty} \gamma^t E\big[ Q^{\pi_\theta}(s_t,a_t) \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && Q_t^{\pi_\theta}(s_t,a_t) = Q^{\pi_\theta}(s_t,a_t) \text{by stationarity and infinite time horizon} \\
+   &= \sum_{t=0}^{\infty} \gamma^t 
+        \sum_{s} p_{\pi_\theta}(s_t=s) \sum_{a} \pi_\theta(a|s) \cdot
+            Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a | s)  \\
+   &= \sum_{s} \big(\sum_{t=0}^{\infty} \gamma^t p_{\pi_\theta}(s_t=s) \big)
+        \sum_{a} \pi_\theta(a|s) \cdot
+            Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a | s)  \\
+   &= \sum_{s} \rho_\gamma^\pi(s) \sum_{a} \pi_\theta(a|s) \cdot
+            Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a | s)  
+           && \text{where }\rho_\gamma^\pi(s) = \sum_{t=0}^{\infty} \gamma^t p_\pi(s_t = s) \\
+   &= \frac{1}{1-\gamma}\sum_{s} d^\pi(s) \sum_{a} \pi_\theta(a|s) \cdot
+            Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a | s)  
+           && \text{where }d^\pi(s) = (1-\gamma)\sum_{t=0}^{\infty} \gamma^t p_\pi(s_t = s) \\
+   &= \frac{1}{1-\gamma}E_{s \sim d^{\pi_\theta}, a \sim \pi_\theta(\cdot \mid s)}
+        [Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a \mid s)] \\
    \tag{20}
 
 The final line is the usual statement of the Policy Gradient Theorem.
-Using a more compact notation for the expectation, we can use this to derive a
-Monte Carlo Estimator where each data point is a sample from a state-action
-pair :math:`(a_t, s_t)`:
+The derivation introduces a couple of intermediate values for
+:math:`\rho_\gamma^\pi` and :math:`d^\pi` which are the **discounted state
+visitation frequency** and **normalized discounted state visitation
+distribution**, respectively.  We also replaced
+:math:`Q_t^{\pi_\theta}(s_t,a_t) = Q^{\pi_\theta}(s_t,a_t)`, which is valid for
+a stationary policy with a infinite horizon MDP.  Finally, I've also glossed
+over some of the technical details for using an infinite time horizon because
+I don't think it's all that important for understanding the main concept.
+
+Having done all that, we actually don't need the full derivation in Equation 20
+to derive our Monte Carlo estimator.  We can start with the intermediate line
+from Equation 20 to derive our Monte Carlo estimator:
 
 .. math::
 
-   \nabla_\theta J(\theta) &= E_{\pi_\theta} [Q^{\pi_\theta}(s,a) \nabla_\theta \log \pi_\theta(a \mid s)] \\
-            &\approx \hat{g}_\theta := \frac{1}{N} \sum_{i=1}^N G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \\
+   \nabla_\theta J(\theta) &= \sum_{t=0}^\infty E_{\tau\sim p_\theta} [\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)] \\
+   &=E_{\tau\sim p_\theta} [\sum_{t=0}^\infty \gamma^t G_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)] \\
+   &\approx \hat{g}_\theta := \sum_{i=1}^N \sum_{t=0}^{T_i} \gamma^t G_t^{(i)} \nabla_\theta \log \pi_\theta(a_t | s_t) \\
    \tag{21}
 
-where :math:`\hat{g}_\theta` is our estimate for the policy gradient from a trajectory or batch.
+where :math:`\hat{g}_\theta` is our estimate for the policy gradient from a
+trajectory or batch.  The inner expression structure forms the basis of all the
+policy gradient methods we present here.
 
 
 True Objective vs. Surrogate Objective
 --------------------------------------
 
-It's very convenient that our true objective as the total expected return in
-Eq. 16 has such a simple gradient update shown in Eq. 15/21, repeated here:
+It's very convenient that our true objective in Eq. 16 has such a simple
+gradient update *per timestep* shown in Eq. 15/21, rewritten here:
 
 .. math::
 
-   J(\theta) &:= E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \\
-   \nabla_\theta J(\theta) &\approx \hat{g}_{\theta,t} = \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \\
+   J(\theta) &= E_{\tau \sim p_\theta}[R(\tau)] = \int R(\tau) p_\theta(\tau) d\tau \\
+   \hat{g}_\theta &= \sum_{i=1}^N \sum_{t=0}^{T_i} \gamma^t \hat{g}_{\theta,t} \\
+   \hat{g}_{\theta,t} &= \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \\
    \tag{22}
 
-One of the simplifying "tricks" that we'll use later is that we can *imagine*
-that our loss function is actually just the anti-derivative of this expression
-assuming a constant :math:`\Psi_t`. This is usually known as a **surrogate loss**
-which can be written as:
+Two things to call out in this form.  First, In Eq. 21 we defined the trajectory/batch
+form of the gradient.  We're also defining the *per timestep* gradient
+:math:`\hat{g}_{\theta,t}` that is computed with respect to a given
+state/action.  This is the predominant form we'll be working with throughout
+the post.  Second, we conveniently left the :math:`\gamma^t` in the second line
+so that we don't have to keep carrying it around when we do our analysis of the 
+per timestep gradient.
+
+Once we have the simple gradient expression in Equation 22, we'll often
+want to use a "trick" where we can *imagine* that our loss function is actually
+just the anti-derivative of this expression assuming a constant :math:`\Psi_t`.
+This is usually known as a **surrogate loss** which can be written as:
 
 .. math::
 
-   J(\theta) &= E[\Psi_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \Psi_t \text{ const.} \\
+   \mathcal{L} = E[\Psi_t \log \pi_\theta (a_t|s_t)] && \text{Surrogate loss, assuming } \Psi_t \text{ const.} \\
    \tag{23}
 
 Practically, we only ever work with expressions like the gradient update in
 Equation 22 so this allows us to modify ("hack"?) the loss more easily.  We'll
 use this tactic later on when we modify the gradient without going back to the
-policy gradient theorem.
-
+policy gradient theorem.  This is also only one type of surrogate loss.  We'll
+also see another variant later on as well.
 
 Policy Gradient Estimators and Credit Assignment
 ------------------------------------------------
@@ -945,32 +979,32 @@ reward and the value function.  The updates remain essentially the same.
 This update isn't without trade-offs though.  It usually will reduce the
 variance, but will introduce some bias.  We know from Equation 25/26 that using
 future returns with a baseline does not introduce any bias to the gradient
-update, summarizing what we covered before:
+update:
 
 .. math::
 
-    \nabla_\theta J(\theta) &= E[Q^\pi(s_t, a_t) \nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 20 - Policy Gradient Theorem} \\
-                            &= E[(Q^\pi(s_t,a_t) - V^\pi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{PGT with value baseline} \\
-                            &= E[(G_t - V_\phi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{REINFORCE with value baseline} \\
+    E[G_t \nabla_\theta\log \pi_\theta (a_t|s_t)]
+    &= E[(G_t - V_\phi(s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
+    &= E[\hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
                             \tag{35}
 
 REINFORCE satisfies the equality because we're estimating :math:`Q^\pi` with
-:math:`G_t`, which results in no bias and similarly with adding the value baseline
-(note: this is only true in expectation, not any individual gradient update).
+:math:`G_t`, which results in no bias and similarly with adding the value
+baseline (note: this is only true in expectation, any individual gradient
+update will likely be different).
 Now instead of using using :math:`G_t`, let's start with our bootstrapping from
 Equation 33 and analyze how it related to Equation 35:
 
 .. math::
-    \nabla_\theta J(\theta) &\approx E[\hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t)] \\
-                            &= E[\big(r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \text{Eq. 33} \\
+    E[\hat{A}_t^{TD} \nabla_\theta\log \pi_\theta (a_t|s_t)] &= E[\big(r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \text{Eq. 33} \\
                             &= E[\big(r_t + \gamma V^\pi(s_{t+1}) + \gamma\epsilon(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  && \epsilon(s) := V_\phi(s) - V^\pi(s) \\
                             &= E[\big(r_t + \gamma V^\pi(s_{t+1}) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
                                + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
                             &= E[\big(Q^\pi(s_t,a_t) - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
                                + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{By definition}\\ 
                             &= E[\big(G_t - V_\phi(s_t)\big)\nabla_\theta\log \pi_\theta (a_t|s_t)]  
-                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 35} \\ 
-                            &= \nabla_\theta J(\theta) + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 35}\\
+                               + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 12} \\ 
+                            &= E[G_t \nabla_\theta\log \pi_\theta (a_t|s_t)] + \gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)] && \text{Eq. 35}\\
                             \tag{36}
 
 We introduced an error function :math:`\epsilon(s)` to denote how far our
@@ -981,7 +1015,7 @@ do not add bias.
 From Equation 36, we can see our gradient update is biased by :math:`\gamma
 E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)]` from the exact one.
 In practice, the trade-off of having lower variance per update and being able
-to update more frequently more than compensates for this error.
+to update more frequently more than compensates for this bias.
 
 Algorithm 3 shows some pseudo-code for actor-critic with one-step temporal
 difference learning.  We can see that it's very similar to Algorithm 2 REINFORCE
@@ -1164,8 +1198,8 @@ loss function, we can easily add the entropy regularizer like so:
 
 .. math::
 
-   J(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t) + \beta H(\pi_\theta(\cdot|s_t)] \\ 
-   \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
+   \mathcal{L}(\theta) &= E[\hat{A}_t \log \pi_\theta (a_t|s_t) + \beta H(\pi_\theta(\cdot|s_t)] \\ 
+   \nabla_\theta\mathcal{L}(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
    \tag{43}
 
 Here :math:`\beta` is a hyperparameter that controls the strength of regularization, and
@@ -1184,12 +1218,11 @@ Next, let's look at the second term in Equation 43 and expand the gradient of th
                   &= -E[\log\pi_\theta(a) \nabla_\theta \log \pi_\theta] \\
     \tag{44}
 
-which has a familiar form that looks like our policy gradient.  Plugging this into Equation 43, 
-we get a simplified expression:
+which has a familiar form that looks like our policy gradient.  Plugging this into Equation 43, we get a simplified expression:
 
 .. math::
 
-   \nabla_\theta J(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
+   \nabla_\theta \mathcal{L}(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t)] \\
                            &= E[(\hat{A}_t - \beta\log \pi_\theta(a_t|s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
    \tag{45}
 
@@ -1306,9 +1339,138 @@ policy.  The idea then is to "clip" the gradient in a smart way to ensure that
 we don't stray too far away from our current policy.  Let's make this more
 concrete.
 
+Performance Difference Lemma
+----------------------------
 
+First, we'll need to define a *new* surrogate objective that will help set up
+PPO (as well as TRPO, which we don't cover here).  Since we want to reuse a
+batch of data multiple times, we need to look at the difference between our
+objective with a new policy :math:`\pi':=\pi_\theta'` vs. old policy
+:math:`\pi=\pi_{\theta_{old}}`.  This leads us to the **performance difference
+lemma** is usually stated as:
 
+.. math::
 
+    J(\pi') - J(\pi) =  \frac{1}{1-\gamma}E_{s\sim d^{\pi'}, a\sim \pi'}\big[A^\pi(s,a)\big] \tag{46}
+   
+It is not at all obvious how this lemma came about.  So let's derive it!
+Starting with the LHS and our exact objective:
+
+.. math::
+
+    J(\pi') - J(\pi) = 
+        E_{\tau\sim p_{\pi'}}\big[ \sum_{t=0}^\infty \gamma^t r_{t} \big] 
+      - E_{\tau\sim p_{\pi}}\big[ \sum_{t=0}^\infty \gamma^t r_{t} \big] \\
+        \tag{47}
+
+Here the complication is that we're taking two expectations over different
+distributions.  So we'll break it down into smaller pieces.  Let's imagine we
+follow the new policy :math:`\pi'` for :math:`t` steps, and then follow the old
+policy afterwards.  We can write the incremental performance difference as:
+
+.. math::
+
+   J_{t+1} - J{t} &= \gamma^t E_{\tau\sim p_{\pi'}}\big[Q^\pi(s_t, a_t) - V^\pi(s_t)\big] \\
+    &= \gamma^t E_{\tau\sim p_{\pi'}}\big[A^\pi(s_t, a_t)\big] \\ 
+    \tag{48}
+
+where :math:`s_t` and :math:`a_t` are arrived at according to our new policy
+:math:`\pi'`.  Equation 48 says that the incremental benefit for step
+:math:`t` is the expected value of taking the new policy's action (:math:`a_t`)
+in state :math:`s_t`, and then following the old policy afterwards
+(:math:`Q^\pi(s_t,a_t)`) minus the expected benefit from the current state
+(:math:`V^\pi(s_t)`) i.e., the advantage of taking action :math:`a_t` in state
+:math:`s_t`.  The expectation is over the new policy because we're using it
+to get to :math:`s_t, a_t`, at which point we're then using the old policy's
+:math:`Q` and value functions.
+
+Remember, this is just for time :math:`t`, so we can sum up all the advantages across time steps as:
+
+.. math::
+
+    J(\pi') - J(\pi) &= \sum_{t=0}^\infty (J_{t+1} - J_t) \\
+                     &= \sum_{t=0}^\infty \gamma^t E_{\tau\sim p_{\pi'}}\big[A^\pi(s_t, a_t)\big] &&& \text{Eq.} 48\\ 
+                     &= E_{\tau\sim p_{\pi'}}\big[\sum_{t=0}^\infty \gamma^t A^\pi(s_t, a_t)\big] \\ 
+                     \tag{49}
+
+Equation 49 is one of the forms of the performance difference lemma. Here we
+see why our expectation is over the new policy but we use the old policy's
+advantage function.  In this derivation, it stems from the fact that we're
+summing the performance difference at each time step of switching from the old
+policy to the new policy.  Alternatively, you can also derive Equation 49
+directly using the objective definitions and some manipulation.  I'll leave
+that as an exercise (or for your LLM solve).
+
+The expectation in Equation 49 is still with respect to the entire trace so
+we're going to have to expand and simplify just like we did for the policy
+gradient theorem:
+
+.. math::
+
+    J(\pi') - J(\pi) &= E_{\tau\sim p_{\pi'}}\big[\sum_{t=0}^\infty \gamma^t A^\pi(s_t, a_t)\big] \\ 
+        &= \sum_{t=0}^\infty \gamma^t \sum_s P^{\pi'}_t(s) \sum_a \pi'(a|s) A^\pi(s_t, a_t) \\
+        &= \sum_s \big(\sum_{t=0}^\infty \gamma^t P^{\pi'}_t(s)\big) \sum_a \pi'(a|s) A^\pi(s_t, a_t) \\
+        &= \sum_s \big(\frac{d^{\pi'(s)}}{1-\gamma}\big)\sum_a \pi'(a|s) A^\pi(s_t, a_t) && \text{Def'n of normalized discounted state visitation distribution}\\
+        &= \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi'}, a\sim\pi'(\cdot|s)}[A^\pi(s_t, a_t)] \\
+                     \tag{50}
+
+Similar to the policy gradient theorem, we used the definition of the
+normalized discounted state visitation distribution :math:`d^{\pi'(s)}` to
+arrive at the standard form for the performance difference lemma.
+The whole point of showing this lemma is that we're going to define a new
+surrogate objective that *approximately* maximizes this quantity, ensuring
+that our new policy is as close to optimal as we can.
+
+Conservative Policy Iteration (CPI) Surrogate Objective
+-------------------------------------------------------
+
+The keen observer will notice that we can't use the performance difference
+lemma directly as a objective function.  Writing down what we would ideally like
+to maximize as our objective:
+
+.. math::
+
+   \max_{\theta} \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{new}}, a\sim\pi_{new}(\cdot|s)}[A^{\pi_{old}}(s_t, a_t)] \tag{51}
+
+The first issue is that the expectation samples states from the *new policy* -- 
+the whole point of PPO is to re-use sampled data from the *old policy*.  So
+this is the first approximation we're going to use: we'll assume the 
+normalized discounted state visitation distribution of the old policy is similar to the new one:
+
+.. math::
+
+   d^{\pi_{new}} \approx d^{\pi_{old}} \tag{52}
+
+The second issue is that the actions are still drawn from new policy, which
+again we don't have yet.  This we can fix exactly with
+`importance sampling <https://en.wikipedia.org/wiki/Importance_sampling>`__.
+Putting these two together, we get:
+
+.. math::
+
+   J(\pi_{new}) - J(\pi) &= \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{new}}, a\sim\pi_{new}(\cdot|s)}[A^{\pi_{old}}(s_t, a_t)] \\
+   &\approx \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{old}}, a\sim\pi_{new}(\cdot|s)}[A^{\pi_{old}}(s_t, a_t)] && \text{Assumption from Eq.} 52 \\
+   &= \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{old}}}\big[\sum_a \pi_{new}(a|s)A^{\pi_{old}}(s_t, a_t)\big] \\
+   &= \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{old}}}\big[
+        \sum_a \pi_{old}(a|s) \frac{\pi_{new}(a|s)}{\pi_{old}(a|s)}A^{\pi_{old}}(s_t, a_t)
+    \big] \\
+   &= \frac{1}{1-\gamma}\sum_s E_{s\sim d^{\pi_{old}}, a\sim\pi_{old}(\cdot|s)}\big[
+        \frac{\pi_{new}(a|s)}{\pi_{old}(a|s)}A^{\pi_{old}}(s_t, a_t)
+    \big] \\
+   \tag{53}
+
+With all those modifications, we can take Equation 53, use our estimated
+advantage and drop the constant factor to get our new surrogate loss:
+
+.. math::
+
+   \mathcal{L^{CPI}} = E[\frac{\pi_{new}(a|s)}{\pi_{old}(a|s)}\hat{A}_t^{old}] \tag{53}
+
+This surrogate loss is sometimes called the **Conservative Policy
+Iteration** (CPI) surrogate loss.
+
+PPO-Clip
+--------
 
 
 
