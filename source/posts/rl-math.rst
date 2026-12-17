@@ -1544,6 +1544,7 @@ In the end, the final algorithm isn't too complicated but that's only after goin
 through a bunch of theory to get to such a simple computation.
 
 **Algorithm 6: PPO-Clip with A2C/GAE**
+
 .. code-block:: python
 
     for iteration in range(max_iterations):
@@ -1591,6 +1592,123 @@ through a bunch of theory to get to such a simple computation.
                 θ = θ + α * dθ / len(minibatch)
                 φ = φ + β * dφ / len(minibatch)
 
+Two more points that I'll mention about practically implementing PPO-clip.
+Recall that our original aim with clipping was to ensure that :math:`\pi_{new}`
+didn't stray too far from :math:`\pi_{old}` as we re-used data.  The clipping
+help of course, but doesn't guarantee anything.  In Algorithm 6, we do a fixed
+number of epochs on each batch of data.  It's possible the clipped steps lead
+us to far.  We can do better by having an early stopping condition.
+
+The **KL-divergence based early stopping criteria** monitors the average KL 
+divergence between the original policy :math:`\pi_{old}` and the new one
+:math:`\pi_{new}`:
+
+.. math::
+
+    D_{KL}(\theta_old, \theta) &= E[D_{KL}(\pi_{old}(\cdot|s_t), \pi_{new}(\cdot|s_t))] \\
+        &= E[\sum_a \pi_{old}(a_t|s_t) \log\frac{\pi_{old}(a_t|s_t)}{\pi_{new}(a_t|s_t)}] && \text{Def'n of KL Divergence} \\
+        &= E[E_{a\sim \pi_{old}}[\log\frac{\pi_{old}(a_t|s_t)}{\pi_{new}(a_t|s_t)}]] \\
+        &\approx E[\log\frac{\pi_{old}(a_t|s_t)}{\pi_{new}(a_t|s_t)}] && \text{Monte Carlo estimator} \\
+        &= E[-\log\rho_t(\theta_{new})] \\
+        \tag{56}
+
+This is relatively easy to implement since we have :math:`\rho_t` already computed.
+Typical threshold values might be around :math:`0.01` [OpenAI]_.
+
+The other implementation trick is **advantage normalization** which standardizes
+to have zero mean and unit variance across a batch or minibatch of data:
+
+.. math::
+
+    \tilde{A}_t = \frac{\hat{A}_t - \mu_{\hat{A}}}{\sigma_{\hat{A}} + \epsilon} \tag{57}
+
+where :math:`\epsilon` is a small number to avoid blowups as usual.  This
+should only be done for the actor gradient.  The value gradient remains
+unchanged.
+
+Plugging this change into our batch gradient:
+
+.. math::
+
+   \hat{g}_\theta = \frac{1}{\sigma_{B}+\epsilon} \sum_{t=1}^T (\hat{A}_t - \mu_B)\nabla_\theta \log\pi_\theta(a_t|s_t) \tag{58}
+
+We can see that this looks like adding an additional baseline :math:`\mu_B`
+and the :math:`\frac{1}{\sigma_{B}+\epsilon}` term can be thought of as a
+dynamic adjustment to the learning rate.  This can help stabilize gradients
+and make the training less sensitive to reward magnitudes.  This is particularly
+important in RL because the distribution of the training data can change on every
+outer loop. This may lead to large fluctuations in the magnitude of advantage
+estimates, and thus policy gradients, potentially destabilizing training.
+
+
+Experiments
+===========
+
+With the help of my AI agents, I was able to implement a couple of classic
+problems in reinforcement learning below: CartPole and Lunar Lander.
+Each has an interactive HTML page (embedded below).  The first tab
+shows the learning curve of the algorithms that were run, and the second
+shows a couple of examples of the actual run with selectors for where in the
+training it happens.  I've added some commentary to each below.
+
+CartPole: learning curves and episode playback
+----------------------------------------------
+
+.. raw:: html
+
+    <iframe src="/files/rl-math/cartpole.html"
+            title="CartPole learning curves and episode playback"
+            width="100%" height="550" loading="lazy"
+            style="border:0;max-width:100%;"></iframe>
+
+`Open the CartPole figure separately </files/rl-math/cartpole.html>`__.
+
+Looking at the learning curves, we can see many of the policy gradient methods
+are able to max out the score (500) by keeping the pole up the whole time.
+The REINFORCE methods weren't able to do so well likely because there is too
+much noise, while all the others eventually were able to reach the max score.
+
+If you click on the "Show seed SD" to show the runs across seeds, you'll see
+that PPO-clip has one of the lowest per-seed standard deviation as it ramps up.
+You'll also notice the curve looks smoother than the others.  This is as
+expected and practically one of the reasons why it's so popular compared to the
+other non-clipped methods.  The PPO-clip in this problem used KL early stopping
+but not advantage normalization.
+
+Lunar Lander: learning curves and episode playback
+--------------------------------------------------
+
+.. raw:: html
+
+    <iframe src="/files/rl-math/lunar.html"
+            title="Lunar Lander learning curves and episode playback"
+            width="100%" height="550" loading="lazy"
+            style="border:0;max-width:100%;"></iframe>
+
+`Open the Lunar Lander figure separately </files/rl-math/lunar.html>`__.
+
+We can see that Lunar Lander is a harder problem compared to CartPole.
+REINFORCE basically was not able to learn how to properly land.  We see
+PPO-clip really shining here being able to both learn faster and reach a 
+bigger score.  If you look at the "Episdoe time" tab to see simulations, 
+you'll also notice a much bigger qualitative difference too.  
+
+The PPO-clip implementation had both the KL early stopping and advantage
+normalization.  Some other tuning (that my agent suggested) was also needed
+that included:
+
+* **Longer planning horizons**: Raising :math:`\gamma` from :math:`0.99` to
+  `0.999` for all methods, and GAE/PPO :math:`\lambda` from :math:`0.95` to :math:`0.99`.
+* **A revised PPO setup**: Increased rollout length from **128 to 1,024 steps
+  per environment** across 16 environments, shrank minibatches from **256 to
+  64**, and changed the actor learning rate from a constant **0.001** to
+  **0.0003 decaying linearly to zero**. We also added an entropy bonus with
+  coefficient **0.01**.
+* **Smaller REINFORCE batches.** We went from **16 to 4 complete episodes** per
+  update batch so the Monte Carlo baseline method could update sooner.
+
+As mentioned, RL problems can be finicky and so even for this relatively easy
+problem, it still requires a decent amount of tuning.
 
 
 Appendix A: Policy Gradient Theorem - Replacing :math:`R(\tau)` with :math:`G_t`
