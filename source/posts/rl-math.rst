@@ -545,10 +545,7 @@ Let's start with `Equation 18 <eq-18_>`__, get rid of the past rewards as in
 I'll write :math:`G_{t,T}` and :math:`R_T(\tau)` for the returns in
 `Equations 7 <eq-7_>`__ and `8 <eq-8_>`__ cut off at :math:`T`, and
 :math:`J_T(\theta) = E[R_T(\tau)]` for our `objective <eq-16_>`__ up to
-that point.  To save myself some typing in the
-first few lines, let's call the `gradient of the log policy <eq-15_>`__
-:math:`z_t := \nabla_\theta \log \pi_\theta(a_t|s_t)`.  I'll assume it's
-bounded as well so we can take the `limit below <eq-20_>`__.
+that point.  
 
 .. math::
    :name: eq-20
@@ -751,9 +748,7 @@ a direct instantiation of the `Policy Gradient Theorem <pg-theorem_>`__.  It is 
 Python-flavoured pseudocode listed in `Algorithm 1 <algorithm-1_>`__, which uses the *reward to go*
 variation with :math:`\Psi_t = G_t`.  For the full-return version
 (`row 1 of Table 2 <table-2_>`__), we'd compute :math:`R(\tau)` once per
-episode and use it for every action in that episode.  In this case we'd
-leave out the :math:`\gamma^t` in the `gradient update <eq-22_>`__ since
-`the full return <eq-8_>`__ already discounts each reward from time zero.
+episode and use it for every action in that episode.
 
 .. _algorithm-1:
 
@@ -773,8 +768,8 @@ leave out the :math:`\gamma^t` in the `gradient update <eq-22_>`__ since
        θ = θ + α * dθ / len(episodes)
 
 Notice that `Algorithm 1 <algorithm-1_>`__ collects trajectories over the
-current policy :math:`\pi_\theta`.  The outer loop is basically to run some
-episodes, compute gradients, and update the model.  It relies on having full
+current policy :math:`\pi_\theta`.  The outer loop basically collects
+episodes, computes gradients, and updates the model.  It relies on having full
 episodes from the model you are training.  Specifically, you need the full
 episode in order to compute :math:`G_t` or :math:`R(\tau)`, and the math
 assumes these are sampled from the same policy :math:`\pi_\theta`.  These are
@@ -888,8 +883,8 @@ to our estimator.
 
 Next, let's show how the variance of the gradient changes with the baseline.
 Since our gradient is a vector, we'll use the sum of the variances of its
-components.  As in `Equation 20 <eq-20_>`__, let's call the policy score
-:math:`z_t := \nabla_\theta\log\pi_\theta(a_t|s_t)`.  Taking expectations
+components.  Let's label the policy score :math:`z_t :=
+\nabla_\theta\log\pi_\theta(a_t|s_t)` to save some typing.  Taking expectations
 over trajectories sampled from our policy, we get:
 
 .. math::
@@ -946,8 +941,8 @@ So when is the value function a good baseline?  From `Equation 30 <eq-30_>`__,
 it's when the covariance between the return and the *squared length* of
 the policy score in that state is small relative to the denominator.
 In particular, if they're uncorrelated, the value function is optimal.
-(If the denominator is zero, the score is zero almost surely in that state
-so any baseline will do.)
+(If the denominator is zero, the score is zero in that state so any baseline
+will do.)
 
 One technical point to note is that this argument depends on using *only*
 :math:`b(s_t)` without any sort of dependence on :math:`a_t` -- this also means
@@ -1014,16 +1009,16 @@ One of the main drawbacks of `REINFORCE <reinforce_>`__ is that you have to wait
 episode in order to update the model.  If your environment takes a long time to
 simulate (e.g., a physical system) or doesn't have a specific
 ending (e.g., long-horizon repeated interactions with a customer), `REINFORCE <reinforce_>`__ is
-not ideal.  Additionally, `REINFORCE <reinforce_>`__ (even with `baselines <baseline_>`__) still has one source
-of variance that can be reduced further `as we shall see <one-step-td_>`__.
+not ideal.  Additionally, `REINFORCE <reinforce_>`__ (even with `baselines <baseline_>`__) still has one source of variance that can be reduced further `as we shall see <one-step-td_>`__.
 
 Actor-critic reinforcement learning techniques are a broad family of algorithms
-that have two components: the policy network (**"actor"**) that selects the
-next action, and the value network (**"critic"**) that helps evaluate the
-policy.  The keen observer will notice that `REINFORCE with a value baseline <baseline_>`__ fits
-this definition precisely.  While true, actor-critic techniques are
-generally expected to also allow incremental updates that do not require a full
-episode to be completed.  This last bit is enabled by `Temporal-Difference (TD) <one-step-td_>`__
+that help address this limitation.  They have two components: the policy
+network (**"actor"**) that selects the next action, and the value network
+(**"critic"**) that helps evaluate the policy.  The keen observer will notice
+that `REINFORCE with a value baseline <baseline_>`__ fits this definition
+precisely.  While true, actor-critic techniques are generally expected to also
+allow incremental updates that do not require a full episode to be completed.
+This last bit is enabled by `Temporal-Difference (TD) <one-step-td_>`__
 Learning and some extensions of it, which we'll be covering in this section.
 
 .. _one-step-td:
@@ -1061,8 +1056,8 @@ advantage in `Equation 14 <eq-14_>`__ leading us to the one-step **temporal-diff
    :name: eq-34
 
    A^\pi(s_t,a_t) &= Q^\pi(s_t, a_t) - V^\pi(s_t) \\
-              &= E_\pi[r_t + \gamma V^\pi(s_{t+1}) | s_t,a_t] - V^\pi(s_t) && \href{#eq-14}{\text{Advantage function}} \\
-              &= E_\pi[G_t | s_t,a_t] - V^\pi(s_t) && \href{#eq-12}{\text{Q-function}} \tag{33}\\
+              &= E_\pi[r_t + \gamma V^\pi(s_{t+1}) | s_t,a_t] - V^\pi(s_t) && \text{By def'n of }\href{#eq-14}{\text{Advantage function}} \\
+              &= E_\pi[G_t | s_t,a_t] - V^\pi(s_t) && \text{By def'n of }\href{#eq-12}{\text{Q-function}} \tag{33}\\
    \hat{A}_t^{TD}  &= \hat{G}_t - V_\phi(s_t) \\
                    &= r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t) \tag{34}
 
@@ -1071,7 +1066,7 @@ This step of replacing future returns :math:`G_t` with an estimate
 is called **bootstrapping** (NOT to be confused with
 `statistical bootstrapping <https://en.wikipedia.org/wiki/Bootstrapping_(statistics)>`__; totally
 different concept).  Also notice that we generally don't have the exact value function :math:`V^\pi`
-and instead use a learned approximation :math:`V_\phi`, which we will discuss further `below <eq-37_>`__.
+and instead use a learned approximation :math:`V_\phi`, which we will discuss further below.
 Now with this `new advantage estimator <eq-34_>`__, we can directly plug it into our `credit assignment framework <credit-assignment_>`__
 :math:`\Psi_t = \hat{A}_t^{TD}` and have our gradient
 update be:
@@ -1084,7 +1079,7 @@ update be:
 Notice a few key things about `this update <eq-35_>`__.  First, we solved the noisy future return
 problem because we no longer rely on a specific observed episode's reward
 (:math:`G_t`) to assign credit.  Instead, we use our value function
-(:math:`V(s)`) to estimate the average reward from future states.  This
+(:math:`V_\phi(s)`) to estimate the average reward from future states.  This
 obviously depends on having a good value function, but generally works well in
 this context.  Second, since we got rid of our dependency on observed future
 returns, we can incrementally update the model without having to finish an
@@ -1131,14 +1126,8 @@ We introduced an error function :math:`\epsilon(s)` to denote how far our
 approximation is from the exact value function.  Notice that our baseline can
 still use our approximation :math:`V_\phi` since baselines (that are only dependent on the current state)
 do not add bias. 
-
 From `Equation 37 <eq-37_>`__, we can see that the bias is
 :math:`\gamma E[\epsilon(s_{t+1})\nabla_\theta\log \pi_\theta (a_t|s_t)]`.
-Can this be zero even if our value function is off?  Sure!  Suppose our
-value function overestimates the next state's value by 5 points on average
-no matter which state we're in or which action we take.  Those 5 points
-wash out just like a `baseline <eq-27_>`__.
-
 In practice, the trade-off of having lower variance per update and being able
 to update more frequently more than compensates for this bias.
 
@@ -1146,11 +1135,11 @@ to update more frequently more than compensates for this bias.
 difference learning.  We can see that it's very similar to `Algorithm 2
 <algorithm-2_>`__ (REINFORCE with a value baseline).  The main difference is
 that we're using bootstrapping so we can update more frequently even before an
-episode ends.  This is still a bit of an approximation because we can pick up
-an episode midway through at a certain state, but that state was generated with
-the old policy.  This leads to a potential mismatch compared to replaying the
-entire episode in REINFORCE.  This is a bit theoretical since in practice
-actor-critic policy gradients work a lot better.
+episode ends.  As a technical note, this is a type of approximation
+because we can pick up episodes midway through a trajectory at a certain state,
+but that state was generated with the old policy.  This leads to a potential
+mismatch compared to replaying the entire episode in REINFORCE.  This is a bit
+theoretical since in practice actor-critic policy gradients work a lot better.
 
 .. _algorithm-3:
 
@@ -1238,7 +1227,7 @@ two extremes.  :math:`\lambda=0` is equivalent to `one-step TD learning <one-ste
 :math:`\lambda=1` is equivalent to the full episode return from `REINFORCE <reinforce_>`__.  To
 see the latter equivalence, notice that the :math:`V_\phi(s_t)` terms cancel
 out.  Similar to `one-step <one-step-td_>`__ and `n-step TD learning <eq-38_>`__, the bias arises from an
-estimated :math:`V_\phi(s)` in the :math:`\hat{G}_t^(n)` term.  With exact
+estimated :math:`V_\phi(s_{t+n})` in the :math:`\hat{G}_t^{(n)}` term.  With exact
 value functions, this would be unbiased.
 
 `GAE <eq-41_>`__ allows a smoother interpolation and a more practical way to leverage TD
@@ -1448,11 +1437,12 @@ changes to the basic `REINFORCE <reinforce_>`__ policy gradient to improve the b
 `A2C <a2c_>`__ improves computational efficiency by parallelizing things.  One area that
 we have not yet talked about is *sample efficiency*.
 
-You'll notice that in `Algorithms 1 <algorithm-1_>`__ through `5 <algorithm-5_>`__, we basically throw away
-collected episode data right after we use it so that the data used matches the
+You'll notice that in `Algorithms 1 <algorithm-1_>`__ through `5
+<algorithm-5_>`__, we basically throw away collected episode data right after
+we use it so that it matches the
 policy it was generated from.  This is the crux of these on-policy methods
-we've been discussing.  However, we can use these policy gradient algorithms
-to re-use *some* of the data without moving to full-blown off-policy methods.
+we've been discussing.  However, we can do *a bit* of re-use of the data
+without moving to full-blown off-policy methods.
 
 This section will discuss a modification to the optimization of policy gradient
 algorithms called **Proximal Policy Optimization (PPO)** [PPOPaper]_ that can
