@@ -1442,13 +1442,13 @@ You'll notice that in `Algorithms 1 <algorithm-1_>`__ through `5
 we use it so that it matches the
 policy it was generated from.  This is the crux of these on-policy methods
 we've been discussing.  However, we can do *a bit* of re-use of the data
-without moving to full-blown off-policy methods.
+without moving to full-blown off-policy methods allowing us to improve sample efficiency.
 
 This section will discuss a modification to the optimization of policy gradient
 algorithms called **Proximal Policy Optimization (PPO)** [PPOPaper]_ that can
 improve sample efficiency.  The context is that we are able to gather online
 batches from the current policy, but gathering them is relatively expensive (e.g.  robotics,
-expensive simulations, LLMs), so we would like to be able to re-use *some*
+expensive simulations, LLMs), so we would like to be able to have *some* re-use of
 data.  We can use any of the previously presented topics with PPO like
 `actor-critic <Actor-Critic_>`__, `GAE <gae_>`__ and `A2C <a2c_>`__, which is a popular combination.
 
@@ -1466,8 +1466,9 @@ data.  We can use any of the previously presented topics with PPO like
     to the loss function, which could be used directly in gradient-based
     learning algorithms.  Empirically, it seems that both of these have been
     superseded by `PPO-clip <PPO-Clip_>`__ because it performs better.  Also, the former two
-    methods have a lot of math that is only loosely connected with `PPO-clip <PPO-Clip_>`__ so
-    I think it's fine to omit them for this treatment.
+    methods have a lot of technical details that is only loosely connected with
+    `PPO-clip <PPO-Clip_>`__ so I think it's fine to omit them for this
+    treatment.
     
 We'll be focusing on the `PPO-clip <PPO-Clip_>`__ variant of PPO because that seems to be the most
 popular variant.  The main objective we're trying to achieve is that for each batch
@@ -1476,9 +1477,9 @@ On a theoretical level, our policy gradient algorithms only let us update our
 policy based on data from the policy that generated the data.  On a practical
 level, if we re-use the batch data too much, we potentially could destroy the
 performance of our policy by making updates that stray too far from our current
-policy.  The idea then is to "clip" the gradient in a smart way to ensure that
-we don't stray too far away from our current policy.  Let's make this more
-concrete.
+policy causing the training process to destabilize and potentially collapse.
+The idea then is to "clip" the gradient in a smart way to ensure that we don't
+stray too far away from our current policy.  Let's make this more concrete.
 
 Performance Difference Lemma
 ----------------------------
@@ -1554,7 +1555,8 @@ in state :math:`s_t`, and then following the old policy afterwards
 (:math:`V^\pi(s_t)`) i.e., the advantage of taking action :math:`a_t` in state
 :math:`s_t`.  The expectation is over the new policy because we're using it
 to get to :math:`s_t, a_t`, at which point we're then using the old policy's
-`Q-function <eq-12_>`__ and `value function <eq-11_>`__.
+`Q-function <eq-12_>`__ and `value function <eq-11_>`__ to approximate the
+future (and thus don't need an expectation over the old distribution).
 
 Notice from `Table 4 <table-4_>`__ that :math:`J_0 = J(\pi)`.  As we let
 :math:`t` go to infinity, :math:`J_t` approaches :math:`J(\pi')`.  So when
@@ -1574,7 +1576,7 @@ see why our expectation is over the new policy but we use the old policy's
 advantage function.  In this derivation, it stems from the fact that we're
 summing the performance difference at each time step of switching from the old
 policy to the new policy.  Alternatively, you can also derive `Equation 50 <eq-50_>`__
-directly using the `objective definitions <eq-48_>`__ and some manipulation.  I'll leave
+directly using `Equation 48 <eq-48_>`__ and some manipulation.  I'll leave
 that as an exercise (or for your LLM to solve).
 
 The expectation in `Equation 50 <eq-50_>`__ is still with respect to the entire trace so
@@ -1596,7 +1598,7 @@ Similar to the `policy gradient theorem <pg-theorem_>`__, we used the definition
 arrive at the standard form for the `performance difference lemma <eq-47_>`__.
 The whole point of showing this lemma is that we're going to define a new
 `surrogate objective <cpi_>`__ that *approximately* maximizes `this quantity <eq-51_>`__, ensuring
-that our new policy is as close to optimal as we can.
+that our new policy is maximizing the incremental performance compared to the old policy.
 
 .. _cpi:
 
@@ -1613,7 +1615,7 @@ to maximize as our objective:
    \max_{\theta} \frac{1}{1-\gamma}E_{s\sim d^{\pi_{new}}, a\sim\pi_{new}(\cdot|s)}[A^{\pi_{old}}(s,a)]
       \qquad \text{where }\pi_{new} = \pi_\theta \tag{52}
 
-The first issue is that the `expectation <eq-52_>`__ samples states from the *new policy* --
+The first issue is that the `expectation <eq-52_>`__ samples states from the *new policy* whereas
 the whole point of PPO is to re-use sampled data from the *old policy*.  So
 this is the first approximation we're going to use: we'll assume the 
 `normalized discounted state visitation distribution <eq-20_>`__ of the old policy is similar to that of the new one:
@@ -1657,29 +1659,36 @@ PPO-Clip
 --------
 
 To arrive at the PPO-Clip algorithm, we'll start with the `CPI loss <cpi_>`__ from
-`Equation 55 <eq-55_>`__, but label the `importance sampling ratio <eq-3_>`__ as :math:`\rho_t(\theta)` (not to be confused with :math:`\rho_\gamma^\pi(s)`):
+`Equation 55 <eq-55_>`__ along with its gradient, but label the `importance sampling ratio <eq-3_>`__ as :math:`\rho_t(\theta)` (not to be confused with :math:`\rho_\gamma^\pi(s)`):
 
 .. math::
    :name: eq-56
 
-   \mathcal{L}^{CPI}(\theta) &= E_{\pi_{old}}\big[\frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)}\hat{A}_t^{old}\big]  \\
-        &= E_{\pi_{old}}[\rho_t(\theta) \hat{A}_t^{old}] && \text{where }
-   \rho_t(\theta) = \frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)} \\
+   \mathcal{L}^{CPI}(\theta) &= E_{\pi_{old}}\big[\frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)}\hat{A}_t^{old}\big] = E_{\pi_{old}}[\rho_t(\theta) \hat{A}_t^{old}] && \text{where }
+   \rho_t(\theta) = \frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)} \\ 
+   \nabla \mathcal{L}^{CPI}(\theta) &= E_{\pi_{old}}\big[\frac{\hat{A}_t^{old}}{\pi_{old}(a_t|s_t)}\nabla \pi_{new}(a_t|s_t) \big]  \\ 
+   &= E_{\pi_{old}}\big[\frac{\hat{A}_t^{old}}{\pi_{old}(a_t|s_t)}
+   \pi_{new}(a_t|s_t) \nabla \log \pi_{new}(a_t|s_t) \big]  && \text{Log derivative trick} \\ 
+   &= E_{\pi_{old}}\big[\frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)} \hat{A}_t^{old}
+    \nabla \log \pi_{new}(a_t|s_t) \big]  \\ 
+   &= E_{\pi_{old}}\big[\rho_t(\theta) \hat{A}_t^{old} \nabla_\theta \log \pi_{new}(a_t|s_t) \big]  \\ 
    \tag{56}
 
-As we saw `before <cpi_>`__, this attempts to maximize the `improvement <eq-47_>`__ from the new policy
-we're learning over the old one using sampled data from the old policy.  The
-`key assumption <eq-53_>`__ though is that the new policy is similar to the old policy.
-This is the motivation for PPO-clip: don't let the new policy stray too far
-away from the current one.
+The gradient here has a familiar form matching all of our policy gradients methods except with
+an additional :math:`\rho_t(\theta)` factor.  As we saw `before <cpi_>`__, this
+attempts to maximize the `improvement <eq-47_>`__ from the new policy we're
+learning over the old one using sampled data from the old policy.  The `key
+assumption <eq-53_>`__ though is that the new policy is similar to the old
+policy.  This is the motivation for PPO-clip: don't let the new policy stray
+too far away from the current one.
 
 The main idea is that we'll modify :math:`\mathcal{L^{CPI}}` such that a
 favorable update for a given action (for a given sample) gets "clipped" so it
-doesn't change our policy too much.  Conversely, an unfavorable action passes
-through our `CPI gradient update <eq-56_>`__ because we want to fully correct any poor
-behaviors of the new policy.  This is most clearly laid out in `Table 5 <table-5_>`__, which
-shows the different cases for each of the factors of `Eq. 56 <eq-56_>`__.  Note that
-PPO-clip only gives us a weak guarantee of being a lower bound on the unclipped surrogate.
+doesn't change our policy too much.  Conversely, let any unfavorable action pass unclipped
+because we want to fully correct any poor behaviors of the new policy.  This is
+most clearly laid out in `Table 5 <table-5_>`__, which shows the different
+cases for each of the factors of `Eq. 56 <eq-56_>`__.  Note that PPO-clip only
+gives us a weak guarantee of being a lower bound on the unclipped surrogate.
 
 .. list-table:: **Table 5: How PPO-Clip handles changes in action probability**
    :name: table-5
@@ -1705,21 +1714,29 @@ PPO-clip only gives us a weak guarantee of being a lower bound on the unclipped 
        Use the original penalty without any clipping.
 
 Putting this all together, we can come up with an expression for the PPO-clip
-loss as:
+loss and it's gradient:
 
 .. math::
    :name: eq-57
 
-   \mathcal{L}^{CLIP} = E[min(\rho_t(\theta)\hat{A}_t^{old},
-        clip(\rho_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t^{old})] \tag{57}
+   \mathcal{L}^{CLIP} &= E[min(\rho_t(\theta)\hat{A}_t^{old},
+        clip(\rho_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t^{old})] \\
+   \nabla_\theta \mathcal{L}^{CLIP} &= E \big[
+        I_t(\theta) \rho_t(\theta) \hat{A}_t^{old} \nabla_\theta \log \pi_\theta(a_t | s_t)
+    \big] \\
+    \tag{57}
 
-With the `new PPO-clip loss <eq-57_>`__, we can now more practically re-use a batch of data.
+where :math:`I_{t,\overline{clip}}(\theta)` is the indicator function based on whether we did *not*
+clip.  The gradient is 0 whenever we clip because it no longer depends on
+:math:`\rho_t(\theta)`, and thus :math:`\pi_{new}=\pi(\theta)`, so the gradient is zero.
+Otherwise, we just use the same gradient as the CPI loss.
+
 The pseudocode is shown in `Algorithm 6 <algorithm-6_>`__.  A few things to notice.  First, we can
 gather data and pre-compute a bunch of values to reuse later during the
 "rollout" where we use the same batch of data multiple times.  Next,
 the first PPO-clip update in the inner loop is identical to not using PPO
 because :math:`\pi_{new} = \pi_{old}` so :math:`\rho_t=1`.  It's the subsequent
-updates that could lead to large gradient updates and that we want to clip.
+updates that could lead to large gradient updates and we want to clip.
 Last, we can combine PPO-clip with any of the previous methods we talked about.
 The pseudocode combines it with `A2C <a2c_>`__, `GAE <gae_>`__, and `entropy regularization <Entropy Regularization_>`__ (a typical
 combination).  For the most part, PPO-clip is orthogonal to the other methods.
@@ -1781,7 +1798,7 @@ Two more points that I'll mention about practically implementing PPO-clip.
 Recall that our `original aim <ppo_>`__ with clipping was to ensure that :math:`\pi_{new}`
 didn't stray too far from :math:`\pi_{old}` as we re-used data.  The clipping
 helps, of course, but doesn't guarantee anything.  In `Algorithm 6 <algorithm-6_>`__, we do a fixed
-number of epochs on each batch of data.  It's possible the clipped steps lead
+number of epochs on each batch of data.  It's possible the clipped steps still lead
 us too far.  We can do better by having an early stopping condition.
 
 .. _kl-stopping:
@@ -1843,11 +1860,11 @@ to save some space, we get:
         \tag{60}
 
 Subtracting :math:`\mu_{\mathcal B}` looks a lot like adding an
-`additional baseline <baseline_>`__.  There's a catch though.  The very
-sample we're updating on helped determine the batch mean, so the argument
-we made in `Equation 27 <eq-27_>`__ doesn't automatically apply here.
-In fact, subtracting the mean can even change the sign of the advantage,
-which changes which side gets clipped (see `Table 5 <table-5_>`__).
+`additional baseline <baseline_>`__, but it's not exactly the same
+since the current batch sample (which contains rewards into future steps)
+doesn't satisfy the assumptions we made in `Equation 27 <eq-27_>`__.
+Even though we don't have the theoretical guarantees, it still practically
+works well .
 
 The factor :math:`1/(\sigma_{\mathcal B}+\epsilon_{norm})` is a bit like
 dynamically adjusting the learning rate.  This can help stabilize gradients
@@ -1863,9 +1880,7 @@ Experiments
 With the help of my AI agents, I was able to implement a couple of classic
 problems in reinforcement learning below: `CartPole <cartpole_>`__ and `Lunar Lander <lunar-lander_>`__.
 Each has an interactive HTML page (embedded below).  I'm plotting the
-undiscounted scores.  So keeping the pole up for 500 steps gives me 500 points
-even though the `discounted return <eq-8_>`__ at :math:`\gamma=0.99` is only
-about 99.
+undiscounted scores.
 
 The first tab shows the learning curve of the algorithms that were run, and
 the second shows a couple of examples of the actual run with selectors for
@@ -1873,7 +1888,7 @@ where in the training it happens.  I've added some commentary to each below.
 
 .. _cartpole:
 
-CartPole: learning curves and episode playback
+CartPole: Learning Curves and Episode Playback
 ----------------------------------------------
 
 .. raw:: html
@@ -1899,7 +1914,7 @@ but not `advantage normalization <adv-normalization_>`__.
 
 .. _lunar-lander:
 
-Lunar Lander: learning curves and episode playback
+Lunar Lander: Learning Curves and Episode Playback
 --------------------------------------------------
 
 .. raw:: html
@@ -1916,24 +1931,26 @@ We can see that Lunar Lander is a harder problem compared to `CartPole <cartpole
 a higher score.  At the last checkpoint the average scores were about 235
 for PPO-clip, 162 for `GAE <gae_>`__ and -60 for
 `REINFORCE with a baseline <baseline_>`__.  If you look at the "Episode time"
-tab, you'll see the lander crash in both of the REINFORCE examples at that
-checkpoint.  Of course, two examples don't tell us how often it landed.
+tab, you'll see the lander crash in the REINFORCE examples, while they land
+very quickly and smoothly in the PPO examples.
 
 The `PPO-clip <PPO-Clip_>`__ implementation used both `KL early stopping <kl-stopping_>`__
 and `advantage normalization <adv-normalization_>`__.  One difference from
-`Algorithm 6 <algorithm-6_>`__ is that for Lunar Lander I weighted the
-transitions equally for all three methods instead of multiplying each
-actor update by :math:`\gamma^t`.  I still used :math:`\gamma` to discount
-future rewards.  Some other tuning (that my agent suggested) was also needed.
-That included:
+`Algorithm 6 <algorithm-6_>`__ is that for Lunar Lander each actor update
+omitted the :math:`\gamma^t` factor.  The intuition here is that the landing
+is one of the most important parts, so we want to make sure we fully utilize
+those updates which are typically at the end of an episode.  We still used
+:math:`\gamma` to discount though in the advantage calculation.  Some other
+tuning (that my agent suggested) was also needed.  That included:
 
 * **Longer planning horizons**: Raising :math:`\gamma` from :math:`0.99` to
-  :math:`0.999` for all methods, and `GAE <gae_>`__/`PPO <ppo_>`__ :math:`\lambda` from :math:`0.95` to :math:`0.98`.
+  :math:`0.999` for all methods, and `GAE <gae_>`__/`PPO <ppo_>`__
+  :math:`\lambda` from :math:`0.95` to :math:`0.98`.
 * **A revised PPO setup**: Increased rollout length from **128 to 1,024 steps
   per environment** across 16 environments, shrank minibatches from **256 to
   64**, and changed the actor learning rate from a constant **0.001** to
-  **0.0003 decaying linearly to zero**. We also added an `entropy bonus <Entropy Regularization_>`__ with
-  coefficient **0.01**.
+  **0.0003 decaying linearly to zero**. We also added an 
+  `entropy bonus <Entropy Regularization_>`__ with coefficient **0.01**.
 * **Smaller REINFORCE batches.** We went from **16 to 4 complete episodes** per
   update batch so the `Monte Carlo baseline method <baseline_>`__ could update sooner.
 
