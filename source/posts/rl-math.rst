@@ -1,7 +1,7 @@
 .. title: A Primer on Policy Gradients
 .. slug: rl-math
-.. date: 2026-12-20 19:30:46 UTC-04:00
-.. tags: rl, reinforcement learning, policy gradients, math, mathjax
+.. date: 2026-12-20 20:49:46 UTC-04:00
+.. tags: rl, reinforcement learning, policy gradients, REINFORCE, actor-critic, TD Learning, GAE, PPO, math, mathjax
 .. category:
 .. link:
 .. description:
