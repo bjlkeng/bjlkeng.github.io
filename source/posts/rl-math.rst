@@ -1,6 +1,6 @@
 .. title: A Primer on Policy Gradients
 .. slug: rl-math
-.. date: 2026-10-22 15:30:46 UTC-04:00
+.. date: 2026-12-20 19:30:46 UTC-04:00
 .. tags: rl, reinforcement learning, policy gradients, math, mathjax
 .. category:
 .. link:
@@ -20,8 +20,8 @@ should have a deeper (read mathematical) understanding of it.
 In the spirit of trying to keep things shorter [#]_ (which I've failed at
 in this post), it's going to be a concise primer on just the policy gradients
 branch of reinforcement learning.  I got inspired to dig deeper after watching
-Nathan Lambert's RLHF course [Lambert]_.  As usual, I dig into the math to gain
-a deeper intuition and ran some toy experiments to demonstrate some of the
+Nathan Lambert's RLHF course [Lambert]_.  As usual, I dug into the math to gain
+a deeper intuition and ran some `toy experiments <Experiments_>`__ to demonstrate some of the
 algorithms.  I'm hoping this post will strike a good balance of intuition and
 rigour for some of the big concepts in RL, which have not been obvious to me
 until recently.
@@ -79,11 +79,11 @@ like so:
     E_{x\sim P}[\Psi(x)] = \int f_P(x)\Psi(x) dx \approx \frac{1}{N}\sum_{i=1}^N \Psi(x_i) \tag{2}
 
 Notice that if we have *any* integral of this form, we can do the same
-Monte Carlo approximation.
+`Monte Carlo approximation <eq-2_>`__.
 
 This idea shows up in
 `importance sampling <https://en.wikipedia.org/wiki/Importance_sampling>`__
-where instead of sampling from :math:`x\sim P`, we sample from a different
+where instead of drawing :math:`x\sim P`, we sample from a different
 distribution :math:`Q`.  We just need :math:`f_Q(x)>0` wherever
 :math:`f_P(x)>0`.  Usually we do this either to reduce variance or because
 sampling from :math:`P` is difficult (but we still have the functional form
@@ -115,8 +115,8 @@ The `log derivative trick <https://math.stackexchange.com/questions/2554749/what
 is a common identity that is used in ML to rewrite our loss function to make
 our computation simpler.  First take the log-likelihood function that we
 typically see in ML :math:`\log \mathcal{L(\theta;x)} = \log p({\bf x | \theta})`,
-which is a function of our model parameters :math:`\bf \theta` (recall that :math:`\bf x` are our
-training data and thus constant).  We like to work in log-space because it converts
+which is a function of our model parameters :math:`\bf \theta` (recall that :math:`\bf x` denotes our
+training data and is thus constant).  We like to work in log-space because it converts
 multiplications into additions, making the computation much simpler.
 
 In neural networks and other areas, we often take the gradient of the
@@ -258,11 +258,12 @@ This can be implemented as a mapping from state to a probability
 distribution over actions called a **policy**:
 
 .. math::
+    :name: eq-5
 
     \pi(a|s) = P(A_t=a | S_t=s) \tag{5}
 
-This is typically implemented as a neural network :math:`\pi_{\theta}` parameterized
-by :math:`\theta` (you'll also see :math:`\pi^*`, where :math:`*` denotes the
+This `policy <eq-5_>`__ is typically implemented as a neural network
+:math:`\pi_{\theta}` parameterized by :math:`\theta` (you'll also see :math:`\pi^*`, where :math:`*` denotes the
 theoretically optimal policy, i.e., perfect decisions).  So in this view, our
 agent is basically just a neural network that outputs probabilities on what
 action to take next. (Note: There are also other indirect ways to define a
@@ -281,12 +282,13 @@ get :math:`r_{T-1}` and end up in :math:`s_T`.  Formally, that shows up
 as a vector:
 
 .. math::
+   :name: eq-6
 
    \tau = (S_0, A_0, R_0, S_1, A_1, R_1, \dots, S_T) \tag{6}
 
-This can be thought of as a "recording" of the session explored by the agent.
+This `trajectory <eq-6_>`__ can be thought of as a "recording" of the session explored by the agent.
 To keep the notation simple, I'll assume that once the current state, action
-and next state are known, the rewards are deterministic but this doesn't really
+and next state are known, the rewards are deterministic, but this doesn't really
 affect all that much else.
 
 In the case that the traces are collected (via another
@@ -358,7 +360,7 @@ estimates the expected future return from time :math:`t`:
 
    V^\pi(s) = E_\pi [ G_t | S_t = s ] \tag{11}
 
-We'll use this to compare the reward from a given action versus
+We'll use the `value function <eq-11_>`__ to compare the reward from a given action versus
 the "average action" taken, which will help us reduce the variance of our gradient updates.
 Notice that the value function is with respect to a policy :math:`\pi` since
 changing the policy will change the future returns.  Similarly, we rarely have
@@ -459,7 +461,7 @@ we can create a much more streamlined algorithm.  This will transform
 
     \Delta \theta \propto \Psi_t \nabla_\theta \log \pi_\theta(a_t|s_t) \tag{15}
 
-where :math:`\nabla_\theta \log \pi_\theta(a_t|s_t)` is our policy gradient, and
+where :math:`\nabla_\theta \log \pi_\theta(a_t|s_t)` is the score for the action we took, and
 :math:`\Psi_t` can be thought of as a `"credit assignment" <credit-assignment_>`__ to scale it.  We can see
 how this works in `later subsections <surrogate_>`__.  We'll begin with deriving the
 `Policy Gradient Theorem <pg-theorem_>`__ and then move on to some discussion and other ways to
@@ -517,14 +519,14 @@ probability from `Equation 18 <eq-18_>`__:
    &= \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t | s_t) && \text{only }\pi_\theta \text{ is a function of } \theta \\
    \tag{19}
 
-Which shows how we got to the gradient of the log policy from `Equation 15
+This shows how we got to the gradient of the log policy from `Equation 15
 <eq-15_>`__.  We still have to work out how much credit to give each action though.
 
-Now before we get to the actual estimator, we should notice that the `return <eq-8_>`__
+Now before we get to the `actual estimator <eq-21_>`__, we should notice that the `return <eq-8_>`__
 :math:`R(\tau)` depends on the whole trajectory (steps :math:`0,\ldots,T-1`),
 but we're going to update our policy on a single state-action pair (or a batch of them) at time :math:`t`.
 This means we're rewarding (or penalizing) a particular action for things
-that had already occurred in the past for time :math:`<t`.
+that had already occurred in the past at times :math:`<t`.
 Since the action at time :math:`t` has no control over previously gained
 rewards, its expected contribution to the policy gradient is the same whether
 we include those rewards or leave them out.
@@ -536,25 +538,25 @@ you're interested.
 So far we've assumed a finite trajectory stopping at :math:`T`.  For deriving
 the Policy Gradient Theorem, it's a bit cleaner to let the trajectory go on
 forever.  We can imagine a simple modification to the environment such that
-terminal state just remains there forever with zero additional reward.
-Additionally, we'll also assume bounded rewards, a stationary policy and
+we just stay in the terminal state forever with zero additional reward.
+We'll also assume bounded rewards, a stationary policy and
 environment, and :math:`0 \leq \gamma < 1`.
 
-Let's start with `Equation 18 <eq-18_>`__, get rid of the past rewards as in
-`Appendix A <appendix-a_>`__, and *then* let :math:`T` go to infinity.
-I'll write :math:`G_{t,T}` and :math:`R_T(\tau)` for the returns in
-`Equations 7 <eq-7_>`__ and `8 <eq-8_>`__ cut off at :math:`T`, and
-:math:`J_T(\theta) = E[R_T(\tau)]` for our `objective <eq-16_>`__ up to
-that point.  
+Let's start with `Equation 18 <eq-18_>`__ for an episode cut off at :math:`T`
+steps, with `return <eq-8_>`__ :math:`R_T(\tau)`.  We'll let :math:`T` go to
+infinity and call the resulting return :math:`R(\tau)` and its `expectation <eq-16_>`__
+:math:`J(\theta)`.  Then we'll drop the past rewards as in `Appendix A <appendix-a_>`__.
+We'll also gloss over some technical details here and assume we can interchange
+the gradient and limit.
 
 .. math::
    :name: eq-20
 
    \nabla_\theta J(\theta)
-   &= E\Big[R_T(\tau) \nabla_\theta \log \pi_\theta(\tau)\Big] \\
-   &= E\Big[R_T(\tau) \sum_{t=0}^{\infty} \nabla_\theta \log \pi_\theta(a_t | s_t)\Big] && \href{#eq-19}{\text{Trajectory score}} \\
-   &= \sum_{t=0}^{\infty} E[R_t \nabla_\theta \log \pi_\theta(a_t | s_t)] \\
-   &= \sum_{t=0}^{\infty} E[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t)] && \href{#appendix-a}{\text{Replace }} R_t \text{ with } G_t \\
+   &= \lim_{T\to\infty} E\Big[R_T(\tau)\nabla_\theta\log p_\theta(\tau)\Big] && \href{#eq-18}{\text{Trajectory gradient}} \\
+   &= \lim_{T\to\infty}\sum_{t=0}^{T-1} E[R_T(\tau)\nabla_\theta\log\pi_\theta(a_t|s_t)] && \href{#eq-19}{\text{Trajectory score}} \\
+   &= \sum_{t=0}^{\infty} E[R(\tau)\nabla_\theta\log\pi_\theta(a_t|s_t)] \\
+   &= \sum_{t=0}^{\infty} E[\gamma^t G_t\nabla_\theta\log\pi_\theta(a_t|s_t)] && \href{#eq-a-4}{\text{Reward to go}} \\
    &= \sum_{t=0}^{\infty} E\big[E[\gamma^t G_t \nabla_\theta \log \pi_\theta(a_t | s_t) \big| a_t, s_t]\big] && \text{law of iterated expectations} \\
    &= \sum_{t=0}^{\infty} E\big[E[\gamma^t G_t | a_t, s_t] \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \nabla_\theta \log \pi_\theta(a_t | s_t) \text{ fixed given } a_t, s_t \\
    &= \sum_{t=0}^{\infty} \gamma^t E\big[ Q_t^{\pi_\theta}(s_t,a_t) \nabla_\theta \log \pi_\theta(a_t | s_t) \big] && \href{#eq-12}{\text{Q-function}} \\
@@ -631,12 +633,14 @@ predominant form we'll be working with throughout the post.  Second, we
 conveniently left the :math:`\gamma^t` in the `second line <eq-22_>`__ so
 that we don't have to keep carrying it around when we do our analysis of
 the per timestep gradient.  Lastly, we use the placeholder :math:`\Psi_t` to
-represent the rewards.  We'll look at this in a bit more detail in the next subsection.
+represent the rewards.  We'll look at this in a bit more detail in the `next subsection <credit-assignment_>`__.
 
 Once we have the simple gradient expression in `Equation 22 <eq-22_>`__, we'll
 often want to use a "trick" where we can *imagine* that our loss function is
 actually just the anti-derivative of this expression holding :math:`s_t`,
 :math:`a_t` and :math:`\Psi_t` fixed.
+One small detail.  We're maximizing this expression for the actor, so if
+you're using gradient descent, stick a minus sign in front of it.
 This is usually known as a **surrogate loss** which can be written as:
 
 .. math::
@@ -702,19 +706,19 @@ Here's the mapping to sections so you can follow along:
 
    * - 1\.
      - :math:`R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_t`
-     - Full return, no extra :math:`\gamma^t` (`REINFORCE <reinforce_>`__)
+     - `Full return <eq-8_>`__, no extra :math:`\gamma^t` (`REINFORCE <reinforce_>`__)
      - Very high
      - None
 
    * - 2\.
      - :math:`G_t = \sum_{t'=t}^{T-1} \gamma^{t'-t} r_{t'}`
-     - Future return from :math:`t` (`REINFORCE with reward to go <reinforce_>`__)
+     - `Future return <eq-7_>`__ from :math:`t` (`REINFORCE with reward to go <reinforce_>`__)
      - High
      - None
 
    * - 3\.
      - :math:`G_t - b(s_t)`
-     - Baselined return (`REINFORCE with baseline <baseline_>`__)
+     - `Baselined return <eq-25_>`__ (`REINFORCE with baseline <baseline_>`__)
      - Lower with a good baseline
      - None
 
@@ -746,7 +750,7 @@ REINFORCE (REward Increment = Non-negative Factor × Offset Reinforcement ×
 Characteristic Eligibility) [Sutton]_ is one of the earliest algorithms that is
 a direct instantiation of the `Policy Gradient Theorem <pg-theorem_>`__.  It is shown in
 Python-flavoured pseudocode listed in `Algorithm 1 <algorithm-1_>`__, which uses the *reward to go*
-variation with :math:`\Psi_t = G_t`.  For the full-return version
+variation with :math:`\Psi_t = G_t`.  For the `full-return version <eq-8_>`__
 (`row 1 of Table 2 <table-2_>`__), we'd compute :math:`R(\tau)` once per
 episode and use it for every action in that episode.
 
@@ -829,7 +833,7 @@ example, if in one sample episode we had a reward to go of :math:`101` with a ba
 
 In `this example <table-3_>`__, the mean weight is the same with or without the baseline,
 but the variance has been dramatically reduced.  Of course, we still have to
-multiply each weight by the gradient of the log policy to get the actual
+multiply each weight by the `gradient of the log policy <eq-24_>`__ to get the actual
 gradient update.  We'll work out what happens to its variance `below <eq-28_>`__.
 
 It's not guaranteed that the baseline will reduce variance -- it's quite
@@ -996,8 +1000,8 @@ gives us the direction we want to move in to reduce the loss:
 
     \hat{g}_{\phi,t} = -\nabla_\phi L(\phi) = (G_t - V_\phi(s_t)) \nabla_\phi V_\phi(s_t) \tag{31}
 
-Another way to think about this prediction residual is as the Monte Carlo advantage
-estimator :math:`\hat{A}^{MC}`.  How much better or worse was the current
+Another way to think about this prediction residual is as the `Monte Carlo advantage
+estimator <eq-32_>`__ :math:`\hat{A}^{MC}`.  How much better or worse was the current
 action/state in this sample (:math:`G_t`) vs. the average estimate for this state
 (:math:`V_\phi(s_t)`)?  The advantage is used in both gradient updates for
 `Algorithm 2 <algorithm-2_>`__.  This will come up again in the `next section <Actor-Critic_>`__.
@@ -1031,6 +1035,8 @@ We'll relabel :math:`G_t - V_\phi(s_t)` as :math:`\hat{A_t^{MC}}` to represent
 the Monte Carlo (fancy word for estimated from samples) estimate of the advantage:
 
 .. math::
+    :name: eq-32
+
     \hat{g}_{\theta,t}^{MC} &= \big(G_t - V_\phi(s_t)\big) \nabla_\theta\log \pi_\theta (a_t|s_t) \\
                       &= \hat{A}_t^{MC} \nabla_\theta\log \pi_\theta (a_t|s_t) \\
     \tag{32}
@@ -1066,7 +1072,7 @@ This step of replacing future returns :math:`G_t` with an estimate
 is called **bootstrapping** (NOT to be confused with
 `statistical bootstrapping <https://en.wikipedia.org/wiki/Bootstrapping_(statistics)>`__; totally
 different concept).  Also notice that we generally don't have the exact value function :math:`V^\pi`
-and instead use a learned approximation :math:`V_\phi`, which we will discuss further below.
+and instead use a learned approximation :math:`V_\phi`, which we will discuss further `below <eq-37_>`__.
 Now with this `new advantage estimator <eq-34_>`__, we can directly plug it into our `credit assignment framework <credit-assignment_>`__
 :math:`\Psi_t = \hat{A}_t^{TD}` and have our gradient
 update be:
@@ -1088,7 +1094,7 @@ Lastly, this is not a big departure from `REINFORCE with baselines <baseline_>`_
 doing is basically replacing the future returns :math:`G_t` with the current
 reward and the value function.  The updates remain essentially the same.
 
-This update isn't without trade-offs though.  It usually reduces the
+`This update <eq-35_>`__ isn't without trade-offs though.  It usually reduces the
 variance, but it *can* introduce some bias.  We know from `Equations 26 <eq-26_>`__/`27 <eq-27_>`__ that using
 future returns with a baseline does not introduce any bias to the gradient
 update:
@@ -1131,8 +1137,8 @@ From `Equation 37 <eq-37_>`__, we can see that the bias is
 In practice, the trade-off of having lower variance per update and being able
 to update more frequently more than compensates for this bias.
 
-`Algorithm 3 <algorithm-3_>`__ shows some pseudo-code for actor-critic with one-step temporal
-difference learning.  We can see that it's very similar to `Algorithm 2
+`Algorithm 3 <algorithm-3_>`__ shows some pseudo-code for actor-critic with `one-step temporal
+difference learning <one-step-td_>`__.  We can see that it's very similar to `Algorithm 2
 <algorithm-2_>`__ (REINFORCE with a value baseline).  The main difference is
 that we're using bootstrapping so we can update more frequently even before an
 episode ends.  As a technical note, this is a type of approximation
@@ -1241,7 +1247,7 @@ pseudo-code for GAE.  A few things to notice:
    time-step in the inner loop: :math:`[1,n], [2,n], \ldots,[n,n]`.  Although
    the updates are correlated, they give new information about each state
    from each new :math:`\nabla \log \pi_\theta (a_t|s_t)`.
-3. The value update is derived in the same way as `Equation 31 <eq-31_>`__, which just
+3. The `value update <algorithm-4_>`__ is derived in the same way as `Equation 31 <eq-31_>`__, which just
    turns out to be the advantage update :math:`\hat{A}_t^{GAE}` in front
    of the value function gradient.
 
@@ -1285,7 +1291,7 @@ So far our loss function has been singularly focused on optimizing our policy
 based on our observed data.  However, our observed data depends on our current
 policy interacting with an environment.  Early on in the training process,
 noisy environments or advantage estimates may cause our policy to prematurely
-settle into a local minimum.  In these cases, our policy keeps favoring
+settle on a poor policy.  In these cases, our policy keeps favoring
 high-probability actions it knows about and doesn't discover potentially new states
 that may lead to a more optimal policy.  To encourage exploration, we can 
 add an entropy regularization term.  For a refresher on
@@ -1354,12 +1360,13 @@ Next, let's look at the second term in `Equation 44 <eq-44_>`__ and expand the g
 which has a familiar form that looks like our policy gradient.  Plugging `Equation 45 <eq-45_>`__ into `Equation 44 <eq-44_>`__, we get a simplified expression:
 
 .. math::
+   :name: eq-46
 
    \nabla_\theta \mathcal{L}(\theta) &= E[\hat{A}_t \nabla_\theta\log \pi_\theta (a_t|s_t) + \beta \nabla_\theta H(\pi_\theta(\cdot|s_t))] \\
                            &= E[(\hat{A}_t - \beta\log \pi_\theta(a_t|s_t))\nabla_\theta\log \pi_\theta (a_t|s_t)] \\
    \tag{46}
 
-From this point of view, our entropy term regularizes our advantage credit
+From this point of view, our `entropy term <eq-46_>`__ regularizes our advantage credit
 assignment.  When :math:`\pi_\theta(a|s)` is large, the term is small and
 negligible; when :math:`\pi_\theta(a|s)` is small, the term gets bigger and
 gives a bonus to the advantage.  Thus we push the policy towards low
@@ -1382,7 +1389,7 @@ collected in parallel.  Many implementations will use `n-step TD learning <eq-38
 
 `Algorithm 5 <algorithm-5_>`__ shows pseudo-code for A2C.  It should look familiar except the
 data collection and gradient computations are done in parallel.  It also adds
-in `entropy regularization <Entropy Regularization_>`__.  The main benefit is that you can practically run
+in `entropy regularization <eq-46_>`__.  The main benefit is that you can practically run
 multiple independent environments, which can reduce the variance by averaging
 out the gradient updates.
 
@@ -1442,7 +1449,7 @@ You'll notice that in `Algorithms 1 <algorithm-1_>`__ through `5
 we use it so that it matches the
 policy it was generated from.  This is the crux of these on-policy methods
 we've been discussing.  However, we can do *a bit* of re-use of the data
-without moving to full-blown off-policy methods allowing us to improve sample efficiency.
+without moving to full-blown off-policy methods, allowing us to improve sample efficiency.
 
 This section will discuss a modification to the optimization of policy gradient
 algorithms called **Proximal Policy Optimization (PPO)** [PPOPaper]_ that can
@@ -1464,11 +1471,14 @@ data.  We can use any of the previously presented topics with PPO like
     <https://spinningup.openai.com/en/latest/algorithms/ppo.html>`__ [OpenAI]_, which built
     upon that by changing the hard constraint into a soft one that could be added
     to the loss function, which could be used directly in gradient-based
-    learning algorithms.  Empirically, it seems that both of these have been
-    superseded by `PPO-clip <PPO-Clip_>`__ because it performs better.  Also, the former two
-    methods have a lot of technical details that is only loosely connected with
-    `PPO-clip <PPO-Clip_>`__ so I think it's fine to omit them for this
-    treatment.
+    learning algorithms.  There's also a simpler variant called
+    `PPO-clip <PPO-Clip_>`__.  My guess is that a big part of why it's
+    so popular is that with a bit of tuning it can
+    do just as well as TRPO on some problems [Engstrom]_.  And it's a lot
+    simpler to implement since we can use good old stochastic gradient descent
+    [PPOPaper]_.  Also, the former two methods have a lot of technical details
+    that are only loosely connected with `PPO-clip <PPO-Clip_>`__ so we'll
+    be omitting them for this treatment.
     
 We'll be focusing on the `PPO-clip <PPO-Clip_>`__ variant of PPO because that seems to be the most
 popular variant.  The main objective we're trying to achieve is that for each batch
@@ -1477,14 +1487,15 @@ On a theoretical level, our policy gradient algorithms only let us update our
 policy based on data from the policy that generated the data.  On a practical
 level, if we re-use the batch data too much, we potentially could destroy the
 performance of our policy by making updates that stray too far from our current
-policy causing the training process to destabilize and potentially collapse.
-The idea then is to "clip" the gradient in a smart way to ensure that we don't
-stray too far away from our current policy.  Let's make this more concrete.
+policy, causing the training process to destabilize and potentially collapse.
+The idea then is to clip the probability ratio in the objective.  At some
+point we stop getting extra credit for pushing a good action's probability up
+or a bad one's down.  Let's make this more concrete.
 
 Performance Difference Lemma
 ----------------------------
 
-First, we'll need to define a *new* surrogate objective that will help set up
+First, we'll need to define a *new* `surrogate objective <cpi_>`__ that will help set up
 `PPO <ppo_>`__ (as well as `TRPO <trpo_>`__, which we don't cover here).  Since we want to reuse a
 batch of data multiple times, we need to look at the difference between our
 objective with a new policy :math:`\pi':=\pi_\theta'` (that we're learning) vs.
@@ -1552,10 +1563,10 @@ where :math:`s_t` and :math:`a_t` are arrived at according to our new policy
 :math:`t` is the expected value of taking the new policy's action (:math:`a_t`)
 in state :math:`s_t`, and then following the old policy afterwards
 (:math:`Q^\pi(s_t,a_t)`) minus the expected benefit from the current state
-(:math:`V^\pi(s_t)`) i.e., the advantage of taking action :math:`a_t` in state
+(:math:`V^\pi(s_t)`) i.e., the `advantage <eq-14_>`__ of taking action :math:`a_t` in state
 :math:`s_t`.  The expectation is over the new policy because we're using it
 to get to :math:`s_t, a_t`, at which point we're then using the old policy's
-`Q-function <eq-12_>`__ and `value function <eq-11_>`__ to approximate the
+`Q-function <eq-12_>`__ and `value function <eq-11_>`__ to estimate the
 future (and thus don't need an expectation over the old distribution).
 
 Notice from `Table 4 <table-4_>`__ that :math:`J_0 = J(\pi)`.  As we let
@@ -1652,14 +1663,16 @@ advantage and drop the constant factor to get our new surrogate loss:
 
    \mathcal{L}^{CPI}(\theta) = E_{\pi_{old}}\big[\frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)}\hat{A}_t^{old}\big] \tag{55}
 
-This surrogate loss is sometimes called the **Conservative Policy
-Iteration** (CPI) surrogate loss.
+`This surrogate loss <eq-55_>`__ is sometimes called the **Conservative Policy
+Iteration** (CPI) surrogate loss [KakadeLangford]_.
 
 PPO-Clip
 --------
 
 To arrive at the PPO-Clip algorithm, we'll start with the `CPI loss <cpi_>`__ from
-`Equation 55 <eq-55_>`__ along with its gradient, but label the `importance sampling ratio <eq-3_>`__ as :math:`\rho_t(\theta)` (not to be confused with :math:`\rho_\gamma^\pi(s)`):
+`Equation 55 <eq-55_>`__ along with its gradient, but label the `importance sampling ratio <eq-3_>`__ as
+:math:`\rho_t(\theta)` (not to be confused with the
+`discounted state visitation frequency <eq-20_>`__ :math:`\rho_\gamma^\pi(s)`):
 
 .. math::
    :name: eq-56
@@ -1668,14 +1681,14 @@ To arrive at the PPO-Clip algorithm, we'll start with the `CPI loss <cpi_>`__ fr
    \rho_t(\theta) = \frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)} \\ 
    \nabla \mathcal{L}^{CPI}(\theta) &= E_{\pi_{old}}\big[\frac{\hat{A}_t^{old}}{\pi_{old}(a_t|s_t)}\nabla \pi_{new}(a_t|s_t) \big]  \\ 
    &= E_{\pi_{old}}\big[\frac{\hat{A}_t^{old}}{\pi_{old}(a_t|s_t)}
-   \pi_{new}(a_t|s_t) \nabla \log \pi_{new}(a_t|s_t) \big]  && \text{Log derivative trick} \\ 
+   \pi_{new}(a_t|s_t) \nabla \log \pi_{new}(a_t|s_t) \big]  && \href{#eq-4}{\text{Log derivative trick}} \\
    &= E_{\pi_{old}}\big[\frac{\pi_{new}(a_t|s_t)}{\pi_{old}(a_t|s_t)} \hat{A}_t^{old}
     \nabla \log \pi_{new}(a_t|s_t) \big]  \\ 
    &= E_{\pi_{old}}\big[\rho_t(\theta) \hat{A}_t^{old} \nabla_\theta \log \pi_{new}(a_t|s_t) \big]  \\ 
    \tag{56}
 
-The gradient here has a familiar form matching all of our policy gradients methods except with
-an additional :math:`\rho_t(\theta)` factor.  As we saw `before <cpi_>`__, this
+The `gradient here <eq-56_>`__ has a familiar form matching all of our policy
+gradient methods except with an additional :math:`\rho_t(\theta)` factor.  As we saw `before <cpi_>`__, this
 attempts to maximize the `improvement <eq-47_>`__ from the new policy we're
 learning over the old one using sampled data from the old policy.  The `key
 assumption <eq-53_>`__ though is that the new policy is similar to the old
@@ -1688,7 +1701,7 @@ doesn't change our policy too much.  Conversely, let any unfavorable action pass
 because we want to fully correct any poor behaviors of the new policy.  This is
 most clearly laid out in `Table 5 <table-5_>`__, which shows the different
 cases for each of the factors of `Eq. 56 <eq-56_>`__.  Note that PPO-clip only
-gives us a weak guarantee of being a lower bound on the unclipped surrogate.
+gives us a weak guarantee of being a lower bound on the `unclipped surrogate <eq-55_>`__.
 
 .. list-table:: **Table 5: How PPO-Clip handles changes in action probability**
    :name: table-5
@@ -1714,7 +1727,7 @@ gives us a weak guarantee of being a lower bound on the unclipped surrogate.
        Use the original penalty without any clipping.
 
 Putting this all together, we can come up with an expression for the PPO-clip
-loss and it's gradient:
+loss and its gradient:
 
 .. math::
    :name: eq-57
@@ -1726,10 +1739,10 @@ loss and it's gradient:
     \big] \\
     \tag{57}
 
-where :math:`I_{t,\overline{clip}}(\theta)` is the indicator function based on whether we did *not*
-clip.  The gradient is 0 whenever we clip because it no longer depends on
-:math:`\rho_t(\theta)`, and thus :math:`\pi_{new}=\pi(\theta)`, so the gradient is zero.
-Otherwise, we just use the same gradient as the CPI loss.
+where :math:`I_t(\theta)` is zero in the two favorable cases in `Table 5 <table-5_>`__.
+That's when this sample stops contributing to the gradient of the clipped
+objective.  Otherwise :math:`I_t(\theta)=1` and we get the usual
+`CPI gradient <eq-56_>`__ for that sample (ignoring the corners of the clip).
 
 The pseudocode is shown in `Algorithm 6 <algorithm-6_>`__.  A few things to notice.  First, we can
 gather data and pre-compute a bunch of values to reuse later during the
@@ -1862,16 +1875,16 @@ to save some space, we get:
 Subtracting :math:`\mu_{\mathcal B}` looks a lot like adding an
 `additional baseline <baseline_>`__, but it's not exactly the same
 since the current batch sample (which contains rewards into future steps)
-doesn't satisfy the assumptions we made in `Equation 27 <eq-27_>`__.
-Even though we don't have the theoretical guarantees, it still practically
-works well .
-
+doesn't satisfy the assumptions we made in `Equation 27 <eq-27_>`__ but
+does make some intuitive sense.
 The factor :math:`1/(\sigma_{\mathcal B}+\epsilon_{norm})` is a bit like
 dynamically adjusting the learning rate.  This can help stabilize gradients
 and make training less sensitive to reward magnitudes.  This is particularly
 important in RL because the distribution of the training data can change on
 every outer loop.  This may lead to large fluctuations in the magnitude of advantage
 estimates, and thus policy gradients, potentially destabilizing training.
+The generalized benefit of advantage normalization isn't super clear as
+evidenced in [Andrychowicz]_.
 
 
 Experiments
@@ -1929,10 +1942,11 @@ Lunar Lander: Learning Curves and Episode Playback
 We can see that Lunar Lander is a harder problem compared to `CartPole <cartpole_>`__.
 `PPO-clip <PPO-Clip_>`__ really shines here, both learning faster and reaching
 a higher score.  At the last checkpoint the average scores were about 235
-for PPO-clip, 162 for `GAE <gae_>`__ and -60 for
-`REINFORCE with a baseline <baseline_>`__.  If you look at the "Episode time"
-tab, you'll see the lander crash in the REINFORCE examples, while they land
-very quickly and smoothly in the PPO examples.
+for `PPO-clip <PPO-Clip_>`__, 162 for `GAE <gae_>`__ and -60 for
+`REINFORCE with a baseline <baseline_>`__.  If you go to the "Episode time"
+tab and pick "Final" under "Training snapshot", you'll see the lander crash in
+the `REINFORCE <baseline_>`__ examples, while it lands very quickly and smoothly
+in the `PPO <ppo_>`__ examples.
 
 The `PPO-clip <PPO-Clip_>`__ implementation used both `KL early stopping <kl-stopping_>`__
 and `advantage normalization <adv-normalization_>`__.  One difference from
@@ -1940,7 +1954,7 @@ and `advantage normalization <adv-normalization_>`__.  One difference from
 omitted the :math:`\gamma^t` factor.  The intuition here is that the landing
 is one of the most important parts, so we want to make sure we fully utilize
 those updates which are typically at the end of an episode.  We still used
-:math:`\gamma` to discount though in the advantage calculation.  Some other
+:math:`\gamma` to discount future rewards in the advantage calculation, though.  Some other
 tuning (that my agent suggested) was also needed.  That included:
 
 * **Longer planning horizons**: Raising :math:`\gamma` from :math:`0.99` to
@@ -1949,13 +1963,13 @@ tuning (that my agent suggested) was also needed.  That included:
 * **A revised PPO setup**: Increased rollout length from **128 to 1,024 steps
   per environment** across 16 environments, shrank minibatches from **256 to
   64**, and changed the actor learning rate from a constant **0.001** to
-  **0.0003 decaying linearly to zero**. We also added an 
+  **0.0003 decaying linearly to zero**. We also added an
   `entropy bonus <Entropy Regularization_>`__ with coefficient **0.01**.
 * **Smaller REINFORCE batches.** We went from **16 to 4 complete episodes** per
   update batch so the `Monte Carlo baseline method <baseline_>`__ could update sooner.
 
-As mentioned, RL problems can be finicky and so even for this relatively easy
-problem, it still requires a decent amount of tuning.
+As mentioned, RL problems can be finicky and so even this relatively easy
+problem still requires a decent amount of tuning.
 
 
 .. _appendix-a:
@@ -2030,7 +2044,7 @@ References
 
 .. [Williams] Williams, R. J. (1992). `Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning <https://link.springer.com/article/10.1007/BF00992696>`__. Machine Learning, 8, 229–256.
 
-.. [WuBaseline] Wu, C., Rajeswaran, A., Duan, Y., Kumar, V., Bayen, A. M., Kakade, S., Mordatch, I., and Abbeel, P. (2018). `Variance Reduction for Policy Gradient with Action-Dependent Factorized Baselines <https://arxiv.org/pdf/1803.07246#page=11>`__. ICLR. See Appendix A.
+.. [WuBaseline] Wu, C., Rajeswaran, A., Duan, Y., Kumar, V., Bayen, A. M., Kakade, S., Mordatch, I., and Abbeel, P. (2018). `Variance Reduction for Policy Gradient with Action-Dependent Factorized Baselines <https://arxiv.org/abs/1803.07246>`__. ICLR. See `Appendix A <https://arxiv.org/pdf/1803.07246#page=11>`__.
 
 .. [WuA2C] Wu, Y., Mansimov, E., Liao, S., Radford, A., and Schulman, J. (2017). `OpenAI Baselines: ACKTR & A2C <https://openai.com/index/openai-baselines-acktr-a2c/>`__. OpenAI.
 
@@ -2041,6 +2055,10 @@ References
 .. [SchulmanTRPO] Schulman, J., Levine, S., Abbeel, P., Jordan, M., and Moritz, P. (2015). `Trust Region Policy Optimization <https://proceedings.mlr.press/v37/schulman15.html>`__. ICML, 1889–1897.
 
 .. [KakadeLangford] Kakade, S., and Langford, J. (2002). `Approximately Optimal Approximate Reinforcement Learning <https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/KakadeLangford-icml2002.pdf>`__. ICML.
+
+.. [Engstrom] Engstrom, L., Ilyas, A., Santurkar, S., Tsipras, D., Janoos, F., Rudolph, L., and Madry, A. (2020). `Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO <https://arxiv.org/abs/2005.12729>`__. ICLR. See `Table 2 <https://arxiv.org/pdf/2005.12729#page=7>`__.
+
+.. [Andrychowicz] Andrychowicz, M., Raichuk, A., Stańczyk, P., Orsini, M., Girgin, S., Marinier, R., Hussenot, L., Geist, M., Pietquin, O., Michalski, M., Gelly, S., and Bachem, O. (2020). `What Matters In On-Policy Reinforcement Learning? A Large-Scale Empirical Study <https://arxiv.org/abs/2006.05990>`__. See `choice C67 <https://arxiv.org/pdf/2006.05990#page=6>`__.
 
 
 Notes
