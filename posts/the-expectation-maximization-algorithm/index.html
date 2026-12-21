@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/the-expectation-maximization-algorithm/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../probabilistic-interpretation-of-regularization/" title="A Probabilistic Interpretation of Regularization" type="text/html">
 <link rel="next" href="../lagrange-multipliers/" title="Lagrange Multipliers" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -111,8 +98,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to talk about a widely used method to find the
+    <p>This post is going to talk about a widely used method to find the
 maximum likelihood (MLE) or maximum a posteriori (MAP) estimate of parameters
 in latent variable models called the Expectation-Maximization algorithm.  You
 have probably heard about the most famous variant of this algorithm called the
@@ -122,7 +108,7 @@ algorithm works, I never quite got the intuition right.  Now that I've taken
 the time to work through the math, I'm going to <em>attempt</em> to explain the
 algorithm hopefully with a bit more clarity.  We'll start by going back to the
 basics with latent variable models and the likelihood functions, then moving on
-to showing the math with a simple Gaussian mixture model <a class="footnote-reference brackets" href="#id5" id="id1">1</a>.</p>
+to showing the math with a simple Gaussian mixture model <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <!-- TEASER_END -->
 <p><br></p>
 <h4> Background </h4>
@@ -181,7 +167,7 @@ from <a class="reference external" href="http://dirichletprocess.weebly.com/clus
 that decided which of the Gaussians (neighborhoods) it came from.</p>
 <p>Following along with this housing price example, let's represent the price of
 each house as real-valued random variable <span class="math">\(x_i\)</span> and the unobserved
-neighborhood it belongs to as a discrete valued random variable <span class="math">\(z_i\)</span> <a class="footnote-reference brackets" href="#id6" id="id2">2</a>.
+neighborhood it belongs to as a discrete valued random variable <span class="math">\(z_i\)</span> <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.
 Further, let's suppose we have <span class="math">\(K\)</span> neighborhoods, therefore
 <span class="math">\(z_i\)</span> can be modelled as a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Categorical_distribution">categorical distribution</a>
@@ -205,7 +191,7 @@ need to <a class="reference external" href="https://en.wikipedia.org/wiki/Margin
 them out to get the density of the observed variables (<span class="math">\(x_i\)</span>).
 Translating Equation 1 to
 plainer language: we model the price distribution of each house as a linear
-combination <a class="footnote-reference brackets" href="#id7" id="id3">3</a> ("mixture model") of our <span class="math">\(K\)</span> Gaussians (neighborhoods).</p>
+combination <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> ("mixture model") of our <span class="math">\(K\)</span> Gaussians (neighborhoods).</p>
 <p>Now we have a couple of relevant inference problems, given different
 assumptions:</p>
 <ol class="arabic">
@@ -264,49 +250,49 @@ coverage of the parameter space.</p>
 estimating them (i.e. problem 2(a) from the previous section).
 To start, we have a bunch of observed variables (<span class="math">\(x_i\)</span>).  Since
 we've decided on using a GMM model, we also have to pick the hyper parameter
-<span class="math">\(K\)</span> that decides how many Gaussians we want in our model <a class="footnote-reference brackets" href="#id8" id="id4">4</a>.
+<span class="math">\(K\)</span> that decides how many Gaussians we want in our model <a class="brackets" href="#footnote-4" id="footnote-reference-4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.
 That's about all the information we have.  Given that, the next algorithm
 (using pseudo-Python) describes how we would estimate the relevant unknowns:</p>
-<pre class="code python"><a name="rest_code_e953350951c7441e9efb14494d20ae36-1"></a><span class="c1"># Assume we have function to compute density of Gaussian</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-2"></a><span class="c1"># at point x_i given mu, sigma: G(x_i, mu, sigma); and</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-3"></a><span class="c1"># a function to compute the log-likelihoods: L(x, mu, sigma, pi)</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-4"></a><span class="k">def</span> <span class="nf">estimate_gmm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-5"></a>    <span class="sd">''' Estimate GMM parameters.</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-6"></a><span class="sd">        :param x: list of observed real-valued variables</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-7"></a><span class="sd">        :param K: integer for number of Gaussian</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-8"></a><span class="sd">        :param tol: tolerated change for log-likelihood</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-9"></a><span class="sd">        :return: mu, sigma, pi parameters</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-10"></a><span class="sd">    '''</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-11"></a>    <span class="c1"># 0. Initialize theta = (mu, sigma, pi)</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-12"></a>    <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-13"></a>    <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span><span class="p">,</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-14"></a>    <span class="n">pi</span> <span class="o">=</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-15"></a>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-16"></a>    <span class="n">curr_L</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-17"></a>    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iter</span><span class="p">):</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-18"></a>        <span class="n">prev_L</span> <span class="o">=</span> <span class="n">curr_L</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-19"></a>        <span class="c1"># 1. E-step: responsibility = p(z_i = k | x_i, theta^(t-1))</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-20"></a>        <span class="n">r</span> <span class="o">=</span> <span class="p">{}</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-21"></a>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-22"></a>            <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">pi</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">G</span><span class="p">(</span><span class="n">x_i</span><span class="p">,</span> <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">sigma</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)]</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-23"></a>            <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-24"></a>            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">k</span><span class="p">:</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-25"></a>                <span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-26"></a>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-27"></a>        <span class="c1"># 2. M-step: Update mu, sigma, pi values</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-28"></a>        <span class="n">rk</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">([</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)]</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-29"></a>        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">):</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-30"></a>            <span class="n">pi</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">N</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-31"></a>            <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span> <span class="o">/</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-32"></a>            <span class="n">sigma</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-33"></a>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-34"></a>        <span class="c1"># 3. Check exit condition</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-35"></a>        <span class="n">curr_L</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">pi</span><span class="p">)</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-36"></a>        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">prev_L</span> <span class="o">-</span> <span class="n">curr_L</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-37"></a>            <span class="k">break</span>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-38"></a>
-<a name="rest_code_e953350951c7441e9efb14494d20ae36-39"></a>    <span class="k">return</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">pi</span>
-</pre>
+<div class="code"><pre class="code python"><a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-1" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-1" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-1"></a><span class="c1"># Assume we have function to compute density of Gaussian</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-2" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-2" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-2"></a><span class="c1"># at point x_i given mu, sigma: G(x_i, mu, sigma); and</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-3" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-3" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-3"></a><span class="c1"># a function to compute the log-likelihoods: L(x, mu, sigma, pi)</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-4" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-4" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">estimate_gmm</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-5" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-5" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-5"></a><span class="w">    </span><span class="sd">''' Estimate GMM parameters.</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-6" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-6" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-6"></a><span class="sd">        :param x: list of observed real-valued variables</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-7" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-7" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-7"></a><span class="sd">        :param K: integer for number of Gaussian</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-8" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-8" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-8"></a><span class="sd">        :param tol: tolerated change for log-likelihood</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-9" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-9" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-9"></a><span class="sd">        :return: mu, sigma, pi parameters</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-10" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-10" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-10"></a><span class="sd">    '''</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-11" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-11" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-11"></a>    <span class="c1"># 0. Initialize theta = (mu, sigma, pi)</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-12" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-12" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-12"></a>    <span class="n">N</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-13" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-13" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-13"></a>    <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span><span class="p">,</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-14" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-14" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-14"></a>    <span class="n">pi</span> <span class="o">=</span> <span class="p">[</span><span class="n">rand</span><span class="p">()]</span> <span class="o">*</span> <span class="n">K</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-15" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-15" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-15"></a>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-16" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-16" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-16"></a>    <span class="n">curr_L</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-17" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-17" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-17"></a>    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_iter</span><span class="p">):</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-18" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-18" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-18"></a>        <span class="n">prev_L</span> <span class="o">=</span> <span class="n">curr_L</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-19" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-19" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-19"></a>        <span class="c1"># 1. E-step: responsibility = p(z_i = k | x_i, theta^(t-1))</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-20" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-20" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-20"></a>        <span class="n">r</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-21" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-21" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-21"></a>        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-22" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-22" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-22"></a>            <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">pi</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">*</span> <span class="n">G</span><span class="p">(</span><span class="n">x_i</span><span class="p">,</span> <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">sigma</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)]</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-23" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-23" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-23"></a>            <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-24" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-24" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-24"></a>            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">k</span><span class="p">:</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-25" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-25" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-25"></a>                <span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">=</span> <span class="n">parts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-26" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-26" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-26"></a>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-27" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-27" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-27"></a>        <span class="c1"># 2. M-step: Update mu, sigma, pi values</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-28" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-28" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-28"></a>        <span class="n">rk</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sum</span><span class="p">([</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">)]</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-29" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-29" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-29"></a>        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">K</span><span class="p">):</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-30" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-30" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-30"></a>            <span class="n">pi</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">N</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-31" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-31" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-31"></a>            <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span> <span class="o">/</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-32" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-32" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-32"></a>            <span class="n">sigma</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">mu</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">rk</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-33" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-33" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-33"></a>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-34" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-34" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-34"></a>        <span class="c1"># 3. Check exit condition</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-35" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-35" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-35"></a>        <span class="n">curr_L</span> <span class="o">=</span> <span class="n">L</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">pi</span><span class="p">)</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-36" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-36" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-36"></a>        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">prev_L</span> <span class="o">-</span> <span class="n">curr_L</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">:</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-37" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-37" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-37"></a>            <span class="k">break</span>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-38" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-38" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-38"></a>
+<a id="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-39" name="rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-39" href="#rest_code_508d5a0bcaf04374b2c0d2eef9c7c58c-39"></a>    <span class="k">return</span> <span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">pi</span>
+</pre></div>
 <p>Caution: This is just an illustration of the algorithm, please don't use it!
 It probably suffers from a lot of real-world issues like floating point
 overflow.  However, we can still learn something from it.  Let's break the
@@ -611,26 +597,16 @@ understand the intuition and math behind the EM algorithm too.</p>
 <li><p>Machine Learning: A Probabilistic Perspective, Kevin P. Murphy</p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id5"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>The material in this post is heavily based upon the treatment in <em>Machine Learning: A Probabilistic Perspective</em> by Kevin P.  Murphy; it has a much more detailed explanation and I encourage you to check it out.</p>
-</dd>
-<dt class="label" id="id6"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>This is actually only one application of Gaussian mixture models.  Another common one is using it as a generative classifier i.e. estimating <span class="math">\(p(X_i, y_i)\)</span> (where we label <span class="math">\(z_i\)</span> as <span class="math">\(y_i\)</span> as per convention for classifiers).  Since both <span class="math">\(X_i\)</span> and <span class="math">\(y_i\)</span> are observable, it's much easier to directly estimate the density versus the case where we have to infer values for hidden variables.</p>
-</dd>
-<dt class="label" id="id7"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>I say linear combination because we don't actually know the value of <span class="math">\(z_i\)</span>, so one way to think about it is the expected value of <span class="math">\(z_i\)</span>.  This translates to <span class="math">\(x_i\)</span> having a portion of each of the <span class="math">\(K\)</span> Gaussians being responsible for generating it.  Thus, the linear combination idea.</p>
-</dd>
-<dt class="label" id="id8"><span class="brackets"><a class="fn-backref" href="#id4">4</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-4" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-4">4</a><span class="fn-bracket">]</span></span>
 <p>Picking <span class="math">\(K\)</span> is non-trivial since for the typical application of unsupervised learning, you don't know how many clusters you have! Ideally, some domain knowledge will help drive that decision or more often than not you vary <span class="math">\(K\)</span> until the results are useful for your application.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/expectation-maximization/" rel="tag">expectation-maximization</a></li>
             <li><a class="tag p-category" href="../../categories/gaussian-mixture-models/" rel="tag">gaussian mixture models</a></li>

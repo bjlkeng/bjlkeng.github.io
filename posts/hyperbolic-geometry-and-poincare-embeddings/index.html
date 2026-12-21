@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/hyperbolic-geometry-and-poincare-embeddings/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../manifolds/" title="Manifolds: A Gentle Introduction" type="text/html">
 <link rel="next" href="../universal-resnet-the-one-neuron-approximator/" title="Universal ResNet: The One-Neuron Approximator" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is finally going to get back to some ML related topics.
+    <p>This post is finally going to get back to some ML related topics.
 In fact, the original reason I took that whole math-y detour in the previous
 posts was to more deeply understand this topic.  It turns out trying to
 under tensor calculus and differential geometry (even to a basic level) takes a
@@ -157,10 +143,8 @@ be talking about will be intrinsic.</p>
 for surfaces (2D manifolds).  Let's take a look at Figure 1 which shows the
 three different types of
 <a class="reference external" href="https://en.wikipedia.org/wiki/Gaussian_curvature">Gaussian curvature</a>.</p>
-<div class="figure align-center">
-<img alt="Examples of Gaussian Curvature" src="../../images/gaussian_curvature.png" style="height: 170px;"><p class="caption">Figure 1: Examples of the three different types of Gaussian curvature (source: <a class="reference external" href="http://www.science4all.org/article/brazuca/">Science4All</a>).</p>
-</div>
-<p>This gives us a good intuition about what it means to have curvature.  Starting
+<figure class="align-center"><img alt="Examples of Gaussian Curvature" src="../../images/gaussian_curvature.png" style="height: 170px;"><figcaption><p>Figure 1: Examples of the three different types of Gaussian curvature (source: <a class="reference external" href="http://www.science4all.org/article/brazuca/">Science4All</a>).</p>
+</figcaption></figure><p>This gives us a good intuition about what it means to have curvature.  Starting
 with the centre diagram (zero curvature), we see that a cylindrical surface has
 <em>flat or zero</em> curvature on one axis (blue) but is curved along the other
 axis (green), resulting in zero curvature.  Moving to the right, the sphere has
@@ -175,18 +159,14 @@ surface curves along its two main axes.</p>
 Figure 2 shows a torus that has all three different types of Gaussian curvature.
 We won't go deeply into the definition of Gaussian curvature because it's a pain but
 I think this should probably give some decent intuition on it.</p>
-<div class="figure align-center">
-<img alt="Point-wise curvature on a Torus" src="../../images/torus_curvature.jpg" style="height: 170px;"><p class="caption">Figure 2: A torus' surface has all three types of curvature.  The outside has positive curvature (red); the inside has negative curvature (blue); and a ring on the top and bottom of the torus have zero curvature (yellow-orange) (source: <a class="reference external" href="https://mathematica.stackexchange.com/questions/61409/computing-gaussian-curvature">Stackexchange</a>).</p>
-</div>
-<p>Gaussian curvature gives us great intuition on 2D surfaces but what about
+<figure class="align-center"><img alt="Point-wise curvature on a Torus" src="../../images/torus_curvature.jpg" style="height: 170px;"><figcaption><p>Figure 2: A torus' surface has all three types of curvature.  The outside has positive curvature (red); the inside has negative curvature (blue); and a ring on the top and bottom of the torus have zero curvature (yellow-orange) (source: <a class="reference external" href="https://mathematica.stackexchange.com/questions/61409/computing-gaussian-curvature">Stackexchange</a>).</p>
+</figcaption></figure><p>Gaussian curvature gives us great intuition on 2D surfaces but what about
 higher dimensions?  The concept of "axes" gets a bit more muddy, so we need an
 alternate way to define things.  One way is to look at the "deviation" of
 certain geometric objects on the surface (or hypersurface) such as a triangle.
 Figure 3 shows how a triangle behaves differently on differently curved surfaces.</p>
-<div class="figure align-center">
-<img alt="Deviation of a triangle under the three different types of Gaussian Curvature" src="../../images/Angles-and-Curvature.png" style="height: 170px;"><p class="caption">Figure 3: Deviation of a triangle under the three different types of Gaussian Curvature (source: <a class="reference external" href="http://www.science4all.org/article/brazuca/">Science4All</a>).</p>
-</div>
-<p>We can see that in our flat geometry (centre), a triangle's angles add up to
+<figure class="align-center"><img alt="Deviation of a triangle under the three different types of Gaussian Curvature" src="../../images/Angles-and-Curvature.png" style="height: 170px;"><figcaption><p>Figure 3: Deviation of a triangle under the three different types of Gaussian Curvature (source: <a class="reference external" href="http://www.science4all.org/article/brazuca/">Science4All</a>).</p>
+</figcaption></figure><p>We can see that in our flat geometry (centre), a triangle's angles add up to
 exactly <span class="math">\(180^{\circ}\)</span>; on positive curvature surfaces (right), it adds up
 to more than <span class="math">\(180^{\circ}\)</span>; on negative curvature surfaces (left), it
 adds up to less than <span class="math">\(180^{\circ}\)</span>.  Measuring how an object's properties
@@ -207,12 +187,10 @@ is in the same direction (still facing towards the net).  This is an example of
 a flat (or zero curvature) manifold because the vector has not deviated from
 its original position after "transporting" around this loop.</p>
 <p>Now consider another example shown in Figure 4.</p>
-<div class="figure align-center">
-<img alt="Transporting a tangent vector along the surface of a curved manifold" src="../../images/parallel_transport.png" style="height: 270px;"><p class="caption">Figure 4: Transporting a tangent vector along the surface of a curved
+<figure class="align-center"><img alt="Transporting a tangent vector along the surface of a curved manifold" src="../../images/parallel_transport.png" style="height: 270px;"><figcaption><p>Figure 4: Transporting a tangent vector along the surface of a curved
 manifold.  Notice how the direction of the vector changes when travelling from
 A to N to B back to A (source: Wikipedia).</p>
-</div>
-<p>From Figure 4, imagine now that we're on the surface of the earth at point A
+</figcaption></figure><p>From Figure 4, imagine now that we're on the surface of the earth at point A
 with our racket still parallel to the ground, facing north (i.e.
 our tangent vector).  We walk straight all the way up to the north pole at N,
 then without changing the direction of our racket, we move towards point B from
@@ -261,8 +239,7 @@ Euclidean geometry is just any Euclidean space.  The standard model for
 elliptic geometry is simply just a sphere (or hypersphere).  The model for
 hyperbolic geometry is a bit more complicated and we'll spend some more time
 with it in the next section.</p>
-<div class="admonition admonition-euclidean-and-non-euclidean-geometries">
-<p class="admonition-title">Euclidean and Non-Euclidean Geometries</p>
+<aside class="admonition admonition-euclidean-and-non-euclidean-geometries"><p class="admonition-title">Euclidean and Non-Euclidean Geometries</p>
 <p>We saw above about how constant sectional curvature can be used to induce
 different types of geometries.  But what does this mean?  Let's dig in a bit.</p>
 <p>If we go way back to Euclid in his seminal work <em>Elements</em>, he gives <a class="reference external" href="https://en.wikipedia.org/wiki/Euclidean_geometry#Axioms">five
@@ -274,10 +251,8 @@ postulates</a> (or axioms):</p>
 <li><p>All right angles are congruent.</p></li>
 <li><p>If two lines are drawn which intersect a third in such a way that the sum of the inner angles on one side is less than two right angles, then the two lines inevitably must intersect each other on that side if extended far enough. (aka the <a class="reference external" href="https://en.wikipedia.org/wiki/Parallel_postulate">parallel postulate</a> shown in Figure 5)</p></li>
 </ol>
-<div class="figure align-center">
-<img alt="Euclid's Parallel Postulate" src="../../images/parallel_postulate.png" style="height: 200px;"><p class="caption">Figure 5: Euclid's Parallel Postulate: If two lines are placed over a third such that the sum of angles (<span class="math">\(\alpha+\beta\)</span>) are less than two right angles, then they must intersect at some point (source: Wikipedia).</p>
-</div>
-<p>These postulates define Euclidean geometry which is a <a class="reference external" href="https://en.wikipedia.org/wiki/Axiomatic_system">axiomatic system</a>.  An axiomatic system is
+<figure class="align-center"><img alt="Euclid's Parallel Postulate" src="../../images/parallel_postulate.png" style="height: 200px;"><figcaption><p>Figure 5: Euclid's Parallel Postulate: If two lines are placed over a third such that the sum of angles (<span class="math">\(\alpha+\beta\)</span>) are less than two right angles, then they must intersect at some point (source: Wikipedia).</p>
+</figcaption></figure><p>These postulates define Euclidean geometry which is a <a class="reference external" href="https://en.wikipedia.org/wiki/Axiomatic_system">axiomatic system</a>.  An axiomatic system is
 one in which every theorem can be logically derived from it.  This is all
 jargon relating to logic. So the standard geometry we learn in grade
 school with lines, circles, angles, etc. is Euclidean geometry.</p>
@@ -306,10 +281,8 @@ of geometries.</p>
 <p>Two lines perpendicular to a given line must intersect.</p>
 </blockquote>
 <p>where a visualization in shown in Figure 6.</p>
-<div class="figure align-center">
-<img alt="Elliptic Geometry Postulate" src="../../images/elliptic_geometry.jpg" style="height: 300px;"><p class="caption">Figure 6: Two lines perpendicular to another line in Elliptic geometry, must intersect at some point (<a class="reference external" href="http://www.math.cornell.edu/~mec/mircea.html">source</a>).</p>
-</div>
-<p>A model of Elliptic geometry is a manifold defined by the surface of a sphere
+<figure class="align-center"><img alt="Elliptic Geometry Postulate" src="../../images/elliptic_geometry.jpg" style="height: 300px;"><figcaption><p>Figure 6: Two lines perpendicular to another line in Elliptic geometry, must intersect at some point (<a class="reference external" href="http://www.math.cornell.edu/~mec/mircea.html">source</a>).</p>
+</figcaption></figure><p>A model of Elliptic geometry is a manifold defined by the surface of a sphere
 (say with radius=1 and the appropriately induced metric tensor).  We can see that the
 Elliptic postulate holds, and it also yields different theorems than standard
 Euclidean geometry, such as the sum of angles in a triangle is greater than
@@ -323,17 +296,14 @@ line R and point P there are at least two distinct lines through P that do
 not intersect R.</p>
 </blockquote>
 <p>where a visualization in shown in Figure 7.</p>
-<div class="figure align-center">
-<img alt="Hyperbolic Geometry Postulate" src="../../images/hyperbolic_geometry.png" style="height: 200px;"><p class="caption">Figure 7: Lines <span class="math">\(x\)</span> and <span class="math">\(y\)</span> intersecting at <span class="math">\(P\)</span> never pass through line <span class="math">\(R\)</span>, although it is possible that they can asymptotically approach it (<a class="reference external" href="http://www.math.cornell.edu/~mec/mircea.html">source</a>).</p>
-</div>
-<p>This figure is not a great visualization because, as we'll mention below, you
+<figure class="align-center"><img alt="Hyperbolic Geometry Postulate" src="../../images/hyperbolic_geometry.png" style="height: 200px;"><figcaption><p>Figure 7: Lines <span class="math">\(x\)</span> and <span class="math">\(y\)</span> intersecting at <span class="math">\(P\)</span> never pass through line <span class="math">\(R\)</span>, although it is possible that they can asymptotically approach it (<a class="reference external" href="http://www.math.cornell.edu/~mec/mircea.html">source</a>).</p>
+</figcaption></figure><p>This figure is not a great visualization because, as we'll mention below, you
 can't really intuitively represent 2D hyperbolic geometry in 2D or 3D
 Euclidean space.  This makes it hard to visualize, and results in a more
 complex model than the other two geometries.  Further down, we'll describe a
 couple of models of hyperbolic geometry because there is no one "standard"
 model as we'll see below.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Hyperbolic Space </h4>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Hyperbolic_space">Hyperbolic space</a>
 is a type of manifold with constant negative (sectional) curvature.
@@ -382,7 +352,7 @@ g_E({\bf u, v}) &amp;= u_1 v_1 + u_2 v_2 + \ldots + u_n v_n &amp;&amp; \text{Euc
 g_M({\bf u, v}) &amp;= \pm [u_1 v_1 - u_2 v_2 - \ldots - u_n v_n] &amp;&amp; \text{Minkowski Metric} \\ \tag{2}
 \end{align*}
 </div>
-<p>Notice that dimension 1 is treated differently <a class="footnote-reference brackets" href="#id2" id="id1">1</a> (alternatively dimension 2 to n
+<p>Notice that dimension 1 is treated differently <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (alternatively dimension 2 to n
 are different).  In <a class="reference external" href="https://en.wikipedia.org/wiki/Special_relativity">special relativity</a>,
 dimension 1 is considered the "time"-like dimension while the others are
 "space"-like dimensions.  But I don't think this helps with the intuition all
@@ -398,10 +368,8 @@ spin it around its principal axes (or add certain types of affine
 transformations), you get a hyperboloid.  There are a few types of hyperboloids
 but we'll only be talking about the two sheet variant.
 Figure 8 shows an example of a two sheet hyperboloid.</p>
-<div class="figure align-center">
-<img alt="Two Sheet Hyperboloid" src="../../images/hyperboloid.png" style="height: 300px;"><p class="caption">Figure 8: Example of two sheet hyperboloid (source: Wikipedia).</p>
-</div>
-<p>The two sheet hyperboloid (in three dimensions) has the following equation:</p>
+<figure class="align-center"><img alt="Two Sheet Hyperboloid" src="../../images/hyperboloid.png" style="height: 300px;"><figcaption><p>Figure 8: Example of two sheet hyperboloid (source: Wikipedia).</p>
+</figcaption></figure><p>The two sheet hyperboloid (in three dimensions) has the following equation:</p>
 <div class="math">
 \begin{equation*}
 \frac{x^2}{a^2} + \frac{y^2}{b^2} - \frac{z^2}{c^2} = -1 \tag{3}
@@ -468,10 +436,8 @@ point, never just directly towards it using the shortest path on the surface
 in Euclidean space (which would be around the circumference).  Figure 9 shows a
 visualization of this curve as the brownish line (ignore the bottom circle for
 now, we'll come back to this later).</p>
-<div class="figure align-center">
-<img alt="Two Sheet Hyperboloid" src="../../images/hyperboloid_projection.png" style="height: 250px;"><p class="caption">Figure 9: Hyperboloid Stereoscopic Projection (source: Wikipedia).</p>
-</div>
-<p>Once we have the concept of a line segment, we can define the distance
+<figure class="align-center"><img alt="Two Sheet Hyperboloid" src="../../images/hyperboloid_projection.png" style="height: 250px;"><figcaption><p>Figure 9: Hyperboloid Stereoscopic Projection (source: Wikipedia).</p>
+</figcaption></figure><p>Once we have the concept of a line segment, we can define the distance
 between two points.  This can be calculated using the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Arc_length">arc length</a> of the tangent
 vectors with the Minkowski metric.  This is analogous to how we can compute
@@ -486,8 +452,7 @@ d({\bf u, v}) = arcosh(g_M({\bf u, v})) \tag{6}
 </div>
 <p>where we're using the inverse (or arc) hyperbolic cosine function and the
 Minkowski metric defined above.</p>
-<div class="admonition admonition-example-calculating-the-arc-length-of-a-geodesic-in-hyperbolic-space">
-<p class="admonition-title">Example: Calculating the Arc Length of a Geodesic In Hyperbolic Space</p>
+<aside class="admonition admonition-example-calculating-the-arc-length-of-a-geodesic-in-hyperbolic-space"><p class="admonition-title">Example: Calculating the Arc Length of a Geodesic In Hyperbolic Space</p>
 <p>To illustrate a few of the above ideas and to gain some intuition, let's
 calculate the arc length of two points on the hyperbolic plane embedded in
 3D Minkowski space.  First, let's define a curve from A to B parameterized
@@ -534,8 +499,7 @@ d(A, B) &amp;= arcosh\Big(g_M\big(
 </div>
 <p>As expected, the Equation 6 properly calculates the arc length with the
 Minkowski metric in this case.</p>
-</div>
-<p>The hyperboloid model also has the concept of circles.  The simplest circle
+</aside><p>The hyperboloid model also has the concept of circles.  The simplest circle
 is with center perpendicular at the bottom most point of the hyperboloid,
 <span class="math">\((0, 0, 1)\)</span>.  The circles created with this center look like regular
 circles in Euclidean space where the circle is on a plane parallel to the
@@ -547,11 +511,9 @@ the distance makes it so that the center of this hyperbolic circle is somewhere
 on the hyperboloid (not a point floating in the middle as you would intuitively
 expect in Euclidean geometry).  This point should be equi-hyperbolic distance
 from the ellipse created from the "slice".</p>
-<div class="figure align-center">
-<img alt="Hyperboloid Circle" src="../../images/hyperboloid_circle.png" style="height: 150px;"><p class="caption">Figure 10: Visualization of a hyperboloid circle as a "slice" of the forward
+<figure class="align-center"><img alt="Hyperboloid Circle" src="../../images/hyperboloid_circle.png" style="height: 150px;"><figcaption><p>Figure 10: Visualization of a hyperboloid circle as a "slice" of the forward
 sheet of a hyperboloid (source: Wikipedia).</p>
-</div>
-<p>So that's a quick overview of our first model of hyperbolic geometry.
+</figcaption></figure><p>So that's a quick overview of our first model of hyperbolic geometry.
 Although "easy" to understand because it's an extension of some concepts we're
 familiar with, we want to actually just use this as a stepping stone to get to
 our next model of hyperbolic geometry: the Poincaré ball model.</p>
@@ -563,8 +525,7 @@ n-dimensional sphere (or in a circle in the 2D case which is called the
 Poincaré disk model).
 This is being presented second because it is much less intuitive but can be derived
 directly from the hyperboloid model.</p>
-<div class="admonition admonition-can-a-circle-fit-an-entire-geometry">
-<p class="admonition-title">Can a circle fit an entire geometry?</p>
+<aside class="admonition admonition-can-a-circle-fit-an-entire-geometry"><p class="admonition-title">Can a circle fit an entire geometry?</p>
 <p>You might be wondering how we can "fit" an entire geometry in a
 circle.  We know flat 2D geometry fits in the Euclidean plane, 2D elliptic
 geometry (constant positive curvature) fits on the surface of a sphere, and now
@@ -575,17 +536,14 @@ Euclidean sensibilities and intuition.  For example, we'll see below that the
 "distance" between points grows exponentially as we move towards the outside of
 the Poincaré disk.  We need to use a combination of the math and throwing away
 our old intuition in order to understand these non-flat models of geometry.</p>
-</div>
-<p>The Poincaré model can be derived using a
+</aside><p>The Poincaré model can be derived using a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Stereographic_projection">stereoscopic projection</a>
 of the hyperboloid model onto the unit circle of the <span class="math">\(z=0\)</span> plane.
 We'll stick with the 2D case but the same ideas can be extended into higher dimensions.
 Figure 11 shows a visualization.</p>
-<div class="figure align-center">
-<img alt="Stereoscopic projection to derive the Poincaré Disk Model" src="../../images/poincare_projection.png" style="height: 300px;"><p class="caption">Figure 11: Stereoscopic projection to derive the Poincaré Disk Model
+<figure class="align-center"><img alt="Stereoscopic projection to derive the Poincaré Disk Model" src="../../images/poincare_projection.png" style="height: 300px;"><figcaption><p>Figure 11: Stereoscopic projection to derive the Poincaré Disk Model
 (source: <a class="reference external" href="http://inspirehep.net/record/1355197/plots">inspirehep.net</a>).</p>
-</div>
-<p>The basic idea of this stereoscopic projection (in 3D but this idea generalizes)
+</figcaption></figure><p>The basic idea of this stereoscopic projection (in 3D but this idea generalizes)
 is:</p>
 <ol class="arabic simple">
 <li><p>Start with a point <span class="math">\(P\)</span> on the hyperboloid we wish to map.</p></li>
@@ -607,11 +565,9 @@ y_i &amp;= \frac{x_i}{z + 1} \\
 by points on the unit circle.  Starting with a line, if we project the geodesic
 line from the hyperboloid to the unit circle, we get an arcs along the unit circle
 as shown in Figure 12.</p>
-<div class="figure align-center">
-<img alt="Examples of Poincaré lines." src="../../images/poincare_disk_lines.png" style="height: 300px;"><p class="caption">Figure 12: Examples of Poincaré lines as arcs on the unit circle with each
+<figure class="align-center"><img alt="Examples of Poincaré lines." src="../../images/poincare_disk_lines.png" style="height: 300px;"><figcaption><p>Figure 12: Examples of Poincaré lines as arcs on the unit circle with each
 one approaching the circumference at a 90 degree angle. (source: Wikipedia)</p>
-</div>
-<p>A few notable points:</p>
+</figcaption></figure><p>A few notable points:</p>
 <ol class="arabic simple">
 <li><p>The arcs never reach the circumference of the circle.  This is analogous to
 the geodesic on the hyperboloid extending out the infinity, that is, as the
@@ -630,11 +586,9 @@ more clear example is Figure 13.  Here we see that we can have an infinite numbe
 of lines (black) intersecting at a single point and still be parallel to
 another line (blue).</p></li>
 </ol>
-<div class="figure align-center">
-<img alt="Hyperbolic parallel lines that do not intersect on the Poincaré disk." src="../../images/poincare_disk_parallel_lines.png" style="height: 300px;"><p class="caption">Figure 13: Hyperbolic parallel lines that do not intersect on the Poincaré
+<figure class="align-center"><img alt="Hyperbolic parallel lines that do not intersect on the Poincaré disk." src="../../images/poincare_disk_parallel_lines.png" style="height: 300px;"><figcaption><p>Figure 13: Hyperbolic parallel lines that do not intersect on the Poincaré
 disk. (source: Wikipedia)</p>
-</div>
-<p>The distance the two points can be computed in the same way as the hyperboloid,
+</figcaption></figure><p>The distance the two points can be computed in the same way as the hyperboloid,
 namely, taking the integral over the arc of line element (defined by the
 associated metric tensor).  If we remember our differential geometry,
 we can actually derive the Poincaré disk metric tensor from the hyperboloid
@@ -727,11 +681,10 @@ the Poincaré disk.</p></li>
 <li><p>How the Euclidean center of a circle can be very different than its
 hyperbolic center.</p></li>
 </ul>
-<div class="figure align-center">
-<a class="reference external image-reference" href="../../js/poincare_disk.html"><img alt="Screenshot of my poincare visualization" src="../../images/poincare_disk_screenshot.png" style="height: 300px;"></a>
-<p class="caption">Figure 14: Screenshot of My Poincaré Disk Visualization.</p>
-</div>
-<p>The implementation is all there in the attached JavaScript files.  It's pretty
+<figure class="align-center"><a class="reference external image-reference" href="../../js/poincare_disk.html">
+<img alt="Screenshot of my poincare visualization" src="../../images/poincare_disk_screenshot.png" style="height: 300px;"></a>
+<figcaption><p>Figure 14: Screenshot of My Poincaré Disk Visualization.</p>
+</figcaption></figure><p>The implementation is all there in the attached JavaScript files.  It's pretty
 much a hack that I put together. JavaScript can be pretty frustrating
 because of all the little interaction details you have to get right!
 It's no wonder why I'm not a frontend guy.</p>
@@ -769,11 +722,9 @@ very far apart (probably somehow proportional to the number of links).</p>
 probably put the root at the origin.  Then, place the first level equidistant
 around it.  Then place the second level equidistant from all those points.
 Figure 15 shows these two levels.</p>
-<div class="figure align-center">
-<img alt="Attempt at a Euclidean graph embedding" src="../../images/euclidean_graph_embedding.png" style="height: 270px;"><p class="caption">Figure 15: An attempt at embedding a tree with branching factor 4 into the
+<figure class="align-center"><img alt="Attempt at a Euclidean graph embedding" src="../../images/euclidean_graph_embedding.png" style="height: 270px;"><figcaption><p>Figure 15: An attempt at embedding a tree with branching factor 4 into the
 Euclidean plane.  We are already starting to run out of space!</p>
-</div>
-<p>You can see we're already running out of space.  The hierarchical links are
+</figcaption></figure><p>You can see we're already running out of space.  The hierarchical links are
 <em>sort of</em> represented (distances between child/parent are maintained), but
 importantly, the distances between siblings is gets smaller.  Look at the leaf
 nodes which are squeezed at the edge because we don't have enough "space".
@@ -790,13 +741,11 @@ center and spacing the children out equidistant recursively <em>does</em> work
 in hyperbolic space.  The reason is that distances grow exponentially as we
 move toward the edge of the disk, eliminating the "crowding" effect we saw
 above.  Figure 16 shows a visualization for a tree with branching factor two.</p>
-<div class="figure align-center">
-<img alt="Embedding a hierarchical tree in hyperbolic space" src="../../images/poincare_graph_embedding.png" style="height: 270px;"><p class="caption">Figure 16: Embedding a hierarchical tree with branching factor two
+<figure class="align-center"><img alt="Embedding a hierarchical tree in hyperbolic space" src="../../images/poincare_graph_embedding.png" style="height: 270px;"><figcaption><p>Figure 16: Embedding a hierarchical tree with branching factor two
 into a 2D hyperbolic plane (Poincaré disk).  Distances between all
 points are actually equal because distances grow exponentially
 as you move toward the edge of the disk (source: [1]).</p>
-</div>
-<p>Of course, Figure 16 looks crowded at the lower levels just like the previous
+</figcaption></figure><p>Of course, Figure 16 looks crowded at the lower levels just like the previous
 figure but that's only because hyperbolic space is hard to visualize
 intuitively.  In fact all the points in Figure 16 are equidistant from their
 parent, and siblings and cousins nodes are much further apart then they appear.
@@ -871,11 +820,9 @@ WordNet noun hierarchy, social network embeddings, and a lexical entailment
 dataset.  They compare these datasets to standard Euclidean distance and
 a related "translational" distance using a similar loss function.  Here
 are the reconstruction results from [1] on WordNet:</p>
-<div class="figure align-center">
-<img alt="Results from [1]" src="../../images/reconstruction_paper.png" style="height: 170px;"><p class="caption">Figure 17: Experimental results from [1] showing a massive improvement in
+<figure class="align-center"><img alt="Results from [1]" src="../../images/reconstruction_paper.png" style="height: 170px;"><figcaption><p>Figure 17: Experimental results from [1] showing a massive improvement in
 reconstruction performance.</p>
-</div>
-<p>You can see that the Poincaré embedding shows a massive improvement over the
+</figcaption></figure><p>You can see that the Poincaré embedding shows a massive improvement over the
 other methods using the average rank and mean average precision.  Rank in this
 context means where did the actual link distance rank relative to all ground
 truth negative examples.  Ideally it should be rank 1.
@@ -888,12 +835,12 @@ a technical post by the authors of Gensim describing how they implemented these
 embeddings.</p>
 <p>The model is trivial to run using Gensim.  Here's some sample code from their
 documentation:</p>
-<pre class="code python"><a name="rest_code_37ea487e7ab94a66ae89ee94fd1b357a-1"></a><span class="kn">from</span> <span class="nn">gensim.models.poincare</span> <span class="kn">import</span> <span class="n">PoincareModel</span>
-<a name="rest_code_37ea487e7ab94a66ae89ee94fd1b357a-2"></a><span class="n">relations</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'kangaroo'</span><span class="p">,</span> <span class="s1">'marsupial'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'kangaroo'</span><span class="p">,</span> <span class="s1">'mammal'</span><span class="p">),</span>
-<a name="rest_code_37ea487e7ab94a66ae89ee94fd1b357a-3"></a>             <span class="p">(</span><span class="s1">'gib'</span><span class="p">,</span> <span class="s1">'cat'</span><span class="p">)]</span>
-<a name="rest_code_37ea487e7ab94a66ae89ee94fd1b357a-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">PoincareModel</span><span class="p">(</span><span class="n">relations</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<a name="rest_code_37ea487e7ab94a66ae89ee94fd1b357a-5"></a><span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-</pre>
+<div class="code"><pre class="code python"><a id="rest_code_a53e000ad7d5461aab8b4d6884047c99-1" name="rest_code_a53e000ad7d5461aab8b4d6884047c99-1" href="#rest_code_a53e000ad7d5461aab8b4d6884047c99-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.models.poincare</span><span class="w"> </span><span class="kn">import</span> <span class="n">PoincareModel</span>
+<a id="rest_code_a53e000ad7d5461aab8b4d6884047c99-2" name="rest_code_a53e000ad7d5461aab8b4d6884047c99-2" href="#rest_code_a53e000ad7d5461aab8b4d6884047c99-2"></a><span class="n">relations</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'kangaroo'</span><span class="p">,</span> <span class="s1">'marsupial'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'kangaroo'</span><span class="p">,</span> <span class="s1">'mammal'</span><span class="p">),</span>
+<a id="rest_code_a53e000ad7d5461aab8b4d6884047c99-3" name="rest_code_a53e000ad7d5461aab8b4d6884047c99-3" href="#rest_code_a53e000ad7d5461aab8b4d6884047c99-3"></a>             <span class="p">(</span><span class="s1">'gib'</span><span class="p">,</span> <span class="s1">'cat'</span><span class="p">)]</span>
+<a id="rest_code_a53e000ad7d5461aab8b4d6884047c99-4" name="rest_code_a53e000ad7d5461aab8b4d6884047c99-4" href="#rest_code_a53e000ad7d5461aab8b4d6884047c99-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">PoincareModel</span><span class="p">(</span><span class="n">relations</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="rest_code_a53e000ad7d5461aab8b4d6884047c99-5" name="rest_code_a53e000ad7d5461aab8b4d6884047c99-5" href="#rest_code_a53e000ad7d5461aab8b4d6884047c99-5"></a><span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">(</span><span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</pre></div>
 <p>I love it when there are nice clean open source implementations available.
 Coding these up from scratch invariably takes a huge amount of time, especially
 when you have to reverse engineer an implementation from a paper (at least they
@@ -916,14 +863,10 @@ to consciously break them up into smaller pieces, maybe do some "Agile" or
 <li><p>[1] <a class="reference external" href="https://arxiv.org/abs/1705.08039">Poincaré Embeddings for Learning Hierarchical Representations</a>, Maximilian Nickel, Douwe Kiela</p></li>
 <li><p>[2] <a class="reference external" href="https://rare-technologies.com/implementing-poincare-embeddings/">Implementing Poincaré Embeddings</a>, Jayant Jain</p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Both <span class="math">\(+\)</span> and <span class="math">\(-\)</span> make the math work out.  It's by convention you pick one or the other.  We'll be using a leading positive sign in this post.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/embeddings/" rel="tag">embeddings</a></li>
             <li><a class="tag p-category" href="../../categories/geometry/" rel="tag">geometry</a></li>

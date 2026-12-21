@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/the-calculus-of-variations/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../maximum-entropy-distributions/" title="Maximum Entropy Distributions" type="text/html">
 <link rel="next" href="../variational-bayes-and-the-mean-field-approximation/" title="Variational Bayes and The Mean-Field Approximation" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,15 +100,14 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to describe a specialized type of calculus called
+    <p>This post is going to describe a specialized type of calculus called
 variational calculus.
 Analogous to the usual methods of calculus that we learn in university,
 this one deals with functions <em>of functions</em> and how to
 minimize or maximize them.  It's used extensively in physics problems such as
 finding the minimum energy path a particle takes under certain conditions.  As
 you can also imagine, it's also used in machine learning/statistics where you
-want to find a density that optimizes an objective <a class="footnote-reference brackets" href="#id4" id="id1">1</a>.  The explanation I'm
+want to find a density that optimizes an objective <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  The explanation I'm
 going to use (at least for the first part) is heavily based upon Svetitsky's
 <a class="reference external" href="http://julian.tau.ac.il/bqs/functionals/functionals.html">Notes on Functionals</a>, which so far is
 the most intuitive explanation I've read.  I'll try to follow Svetitsky's
@@ -194,18 +180,14 @@ a number.</p></li>
 <p>Another way to say this is <span class="math">\(F[y(x)]\)</span> takes <em>all</em> the values of <span class="math">\(y(x)\)</span>
 at all the values of <span class="math">\(x\)</span> (for that <span class="math">\(y\)</span>) and maps it to a single
 number.  Let's take a look at a few examples to make things concrete.</p>
-<div class="admonition admonition-example-1-a-simple-functional">
-<p class="admonition-title">Example 1: A simple functional</p>
+<aside class="admonition admonition-example-1-a-simple-functional"><p class="admonition-title">Example 1: A simple functional</p>
 <p>The simplest functional just evaluates the input function at a particular value.</p>
 <p>Define <span class="math">\(F[y] = y(3)\)</span>.</p>
 <ul class="simple">
 <li><p><span class="math">\(F[y=x] = 3\)</span></p></li>
 <li><p><span class="math">\(F[y=x^2] = (3)^2 = 9\)</span></p></li>
 <li><p><span class="math">\(F[y=\ln_3(x)] = \ln_3(3) = 1\)</span></p></li>
-</ul>
-</div>
-<div class="admonition admonition-example-2-an-integral-functional">
-<p class="admonition-title">Example 2: An integral functional</p>
+</ul></aside><aside class="admonition admonition-example-2-an-integral-functional"><p class="admonition-title">Example 2: An integral functional</p>
 <p>Many useful functionals will take a definite integral of the input function
 as a means to map it to a number.</p>
 <p>Define <span class="math">\(F[y] = \int_0^1  y(x) dx\)</span>.</p>
@@ -213,10 +195,7 @@ as a means to map it to a number.</p>
 <li><p><span class="math">\(F[y=x] = \int_0^1  x dx = \frac{1}{2}\)</span></p></li>
 <li><p><span class="math">\(F[y=x^2] = \int_0^1  x^2 dx = \frac{1}{3}\)</span></p></li>
 <li><p><span class="math">\(F[y=e^x] = \int_0^1 e^x dx = e - 1\)</span></p></li>
-</ul>
-</div>
-<div class="admonition admonition-example-3-functionals-with-derivatives">
-<p class="admonition-title">Example 3: Functionals with derivatives</p>
+</ul></aside><aside class="admonition admonition-example-3-functionals-with-derivatives"><p class="admonition-title">Example 3: Functionals with derivatives</p>
 <p>Since we're dealing with functions as inputs, the functional can also
 involve the derivative of an input function.</p>
 <p>A functional that defines the <a class="reference external" href="http://tutorial.math.lamar.edu/Classes/CalcII/ArcLength.aspx">arc length of a curve</a>:</p>
@@ -234,8 +213,7 @@ L[y=x] &amp;= \int_0^1 \sqrt{1 + (\frac{d(x)}{dx})^2} dx \\
        &amp;= \sqrt{2}
 \end{align*}
 </div>
-</div>
-<p>A common form of functionals that in appear in many contexts is:</p>
+</aside><p>A common form of functionals that in appear in many contexts is:</p>
 <div class="math">
 \begin{align*}
 J[y] &amp;= \int_a^b F(x, y(x), y'(x)) dx \\
@@ -313,8 +291,7 @@ where formal definitions and rigorous mathematics comes in, which is beyond
 the scope of this post.  Also important to mention is that we can have higher order
 functional derivatives that can be defined in a very similar way.  For now,
 let's just focus on simple cases where everything plays nicely.</p>
-<div class="admonition admonition-why-the-name-variational-calculus">
-<p class="admonition-title">Why the name <em>variational</em> calculus?</p>
+<aside class="admonition admonition-why-the-name-variational-calculus"><p class="admonition-title">Why the name <em>variational</em> calculus?</p>
 <p>A variation of a functional is the small change in a functional's value
 due to a small change in the functional's input.  It's the analogous concept
 to a <a class="reference external" href="https://en.wikipedia.org/wiki/Differential_of_a_function">differential</a> for
@@ -334,9 +311,7 @@ functional derivatives and can be derived by taking the coefficients of the
 Taylor series expansion of the functional.  More details can be found
 here <a class="reference external" href="http://www.colorado.edu/engineering/CAS/courses.d/AVMM.d/AVMM.Ch01.d/AVMM.Ch01.pdf">Advanced Variational Methods In Mechanics Chapter 1: Variational
 Calculus Overview</a>.</p>
-</div>
-<div class="admonition admonition-example-4-computing-a-simple-functional-derivative">
-<p class="admonition-title">Example 4: Computing a simple functional derivative</p>
+</aside><aside class="admonition admonition-example-4-computing-a-simple-functional-derivative"><p class="admonition-title">Example 4: Computing a simple functional derivative</p>
 <p>Let's try to find the functional derivative of a simple functional:</p>
 <div class="math">
 \begin{equation*}
@@ -366,8 +341,7 @@ dF &amp;= F[y + \delta y] - F[y] \\
 </div>
 <p>By inspection, we can see Equation 11 resembles Equation 5, thus our functional
 derivative is <span class="math">\(\frac{\delta F}{\delta y(x)} = 2y(x)\)</span>.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Euler-Lagrange Equation </h4>
 <p>Now armed with the definition of a functional derivative, we now know how to
 compute it from first principles.  However, as with regular calculus,
@@ -394,8 +368,7 @@ F[y] = \int_a^b L(x, y(x), y'(x)) dx \tag{12}
 tricks) but I'll leave it as an exercise :)
 For simple functionals like Equation 12, this is a very handy way to compute functional
 derivatives.  Let's take a look at a couple more complicated examples.</p>
-<div class="admonition admonition-example-5-use-the-euler-lagrange-equation-to-find-the-functional-derivative-of-math-f-y-x-int-0-1-x-3-e-y-x-dx">
-<p class="admonition-title">Example 5: Use the Euler-Lagrange Equation to find the
+<aside class="admonition admonition-example-5-use-the-euler-lagrange-equation-to-find-the-functional-derivative-of-math-f-y-x-int-0-1-x-3-e-y-x-dx"><p class="admonition-title">Example 5: Use the Euler-Lagrange Equation to find the
 functional derivative of <span class="math">\(F[y(x)] = \int_0^1 x^3 e^{-y(x)} dx\)</span></p>
 <p>Notice the second term in Equation 13 involves only <span class="math">\(y'\)</span>, which we
 doesn't appear in our functional so that means it's 0.  Thus, the functional
@@ -408,9 +381,7 @@ of differentiation apply:</p>
 = -x^3 e^{-y(x)} \tag{14}
 \end{equation*}
 </div>
-</div>
-<div class="admonition admonition-example-6-use-the-euler-lagrange-equation-to-find-the-functional-derivative-of-math-f-y-x-int-0-1-x-2-y-3-y-4-dx">
-<p class="admonition-title">Example 6: Use the Euler-Lagrange Equation to find the
+</aside><aside class="admonition admonition-example-6-use-the-euler-lagrange-equation-to-find-the-functional-derivative-of-math-f-y-x-int-0-1-x-2-y-3-y-4-dx"><p class="admonition-title">Example 6: Use the Euler-Lagrange Equation to find the
 functional derivative of <span class="math">\(F[y(x)] = \int_0^1 x^2 y^3 y'^4 dx\)</span></p>
 <p>Here we have to use all terms from Equation 13 and treat <span class="math">\(y\)</span>
 and <span class="math">\(y'\)</span> as "independent" variables:</p>
@@ -422,8 +393,7 @@ and <span class="math">\(y'\)</span> as "independent" variables:</p>
 &amp;= 3x^2 y^2 y'^4 - 8xy^3y'^3 \tag{15}
 \end{align*}
 </div>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Extrema of Functionals </h4>
 <p>As an exercise this is interesting enough, but the real application is when we
 want to minimize or maximize a functional.  In a similar way to how we find a
@@ -437,8 +407,7 @@ necessary condition for extrema, sometimes we might find a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Saddle_point">saddle point</a> though).  In other
 words, this is a place where the "slope" is zero.  Let's take a look at a
 classic example.</p>
-<div class="admonition admonition-example-7-find-the-shortest-possible-curve-between-the-points-math-a-c-and-math-b-d-for-which-the-path-length-along-the-curve-is-defined-by-math-l-f-int-a-b-sqrt-1-f-x-2-dx">
-<p class="admonition-title">Example 7: Find the shortest possible curve between
+<aside class="admonition admonition-example-7-find-the-shortest-possible-curve-between-the-points-math-a-c-and-math-b-d-for-which-the-path-length-along-the-curve-is-defined-by-math-l-f-int-a-b-sqrt-1-f-x-2-dx"><p class="admonition-title">Example 7: Find the shortest possible curve between
 the points <span class="math">\((a,c)\)</span> and <span class="math">\((b,d)\)</span> for which the path length
 along the curve is defined by <span class="math">\(L(f) = \int_a^b \sqrt{1 + f'(x)^2} dx\)</span></p>
 <p>First define the integrand of our functional:</p>
@@ -481,8 +450,7 @@ A = \frac{d-c}{b-a} \\
 B = \frac{ad-bc}{a-b} \tag{19}
 \end{align*}
 </div>
-</div>
-<p>Now that we have a method to solve the general problem of finding extrema for a
+</aside><p>Now that we have a method to solve the general problem of finding extrema for a
 functional, we can add constraints in the mix.  As you may have guessed, we
 can use the concept of
 <a class="reference external" href="https://en.wikipedia.org/wiki/Lagrange_multiplier">Lagrange multipliers</a>
@@ -529,8 +497,7 @@ probability!  Let's take a look at a couple of examples of finding
 <a class="reference external" href="https://en.wikipedia.org/wiki/Maximum_entropy_probability_distribution">maximum entropy distributions</a>
 under different constraints (check out my previous
 post on <a class="reference external" href="../maximum-entropy-distributions/">Maximum Entropy Distributions</a>).</p>
-<div class="admonition admonition-example-8-find-the-continuous-maximum-entropy-distribution-with-support-math-a-b">
-<p class="admonition-title">Example 8: Find the continuous maximum entropy distribution
+<aside class="admonition admonition-example-8-find-the-continuous-maximum-entropy-distribution-with-support-math-a-b"><p class="admonition-title">Example 8: Find the continuous maximum entropy distribution
 with support <span class="math">\([a,b]\)</span>.</p>
 <p>This is actually the same example as that appeared in my post on <a class="reference external" href="../maximum-entropy-distributions/">Maximum Entropy Distributions</a>, but let's take another look.</p>
 <p>First since we're finding the maximum entropy distribution, we define the
@@ -581,9 +548,7 @@ f(x) = \frac{1}{b-a} \tag{29}
 <span class="math">\([a,b]\)</span>. This means that given no other knowledge of a distribution
 (except its support), the principle of maximum entropy says we should
 assume it's a uniform distribution.</p>
-</div>
-<div class="admonition admonition-example-9-find-the-continuous-maximum-entropy-distribution-with-support-math-infty-infty-math-e-x-mu-and-math-e-x-mu-2-sigma-2">
-<p class="admonition-title">Example 9: Find the continuous maximum entropy distribution
+</aside><aside class="admonition admonition-example-9-find-the-continuous-maximum-entropy-distribution-with-support-math-infty-infty-math-e-x-mu-and-math-e-x-mu-2-sigma-2"><p class="admonition-title">Example 9: Find the continuous maximum entropy distribution
 with support <span class="math">\([-\infty,\infty]\)</span>, <span class="math">\(E[x] = \mu\)</span> and <span class="math">\(E[(x-\mu)^2] = \sigma^2\)</span>.</p>
 <p>You may already be able to guess what kind of distribution we should end up with
 when we have the mean and variance specified, let's see if you're right.</p>
@@ -648,8 +613,7 @@ c &amp;= \sigma^2  \tag{35}
 <p>So by the principle of maximum entropy, if we only know the mean and variance
 of a distribution with support along the real line, we should assume the distribution
 is normal.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Conclusion </h4>
 <p>For those of us who aren't math or physics majors (<cite>*</cite> <em>cough</em> <cite>*</cite> computer engineers),
 variational calculus is an important topic that we missed out on.  Not only
@@ -676,14 +640,10 @@ out there.</p>
 <li><p>"Advanced Variational Methods In Mechanics", <a class="reference external" href="http://www.colorado.edu/engineering/CAS/courses.d/AVMM.d/AVMM.Ch01.d/AVMM.Ch01.pdf">Chapter 1: Variational Calculus Overview</a>, University of Colorado at Boulder</p></li>
 <li><p><a class="reference external" href="http://www.vgu.edu.vn/fileadmin/pictures/studies/master/compeng/study_subjects/modules/math/notes/chapter-06.pdf">Variational Problems</a>, Vietnamese-German University.</p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>As you have probably guessed, this is the primary reason I'm interested in this area of mathematics.  A lot of popular ML/statistics techniques have the word "variational", which they get because they are somehow related to variational calculus.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/differentials/" rel="tag">differentials</a></li>
             <li><a class="tag p-category" href="../../categories/entropy/" rel="tag">entropy</a></li>

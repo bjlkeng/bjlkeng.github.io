@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/building-a-qa-bot-of-me-with-openai-and-cloudflare/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../bayesian-learning-via-stochastic-gradient-langevin-dynamics-and-bayes-by-backprop/" title="Bayesian Learning via Stochastic Gradient Langevin Dynamics and Bayes by Backprop" type="text/html">
 <link rel="next" href="../a-look-at-the-first-place-solution-of-a-dermatology-classification-kaggle-competition/" title="A Look at The First Place Solution of a Dermatology Classification Kaggle Competition" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -117,13 +104,12 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>Unless you've been living under a rock, you've probably heard of large language
+    <p>Unless you've been living under a rock, you've probably heard of large language
 models (LLM) such as ChatGPT or Bard.  I'm not one for riding a hype train but
 I do think LLMs are here to stay and either are going to have an impact as big
 as mobile as an interface (my current best guess) or perhaps something as big as
 the Internet itself.  In either case, it behooves me to do a bit more
-investigation into this popular trend <a class="footnote-reference brackets" href="#id2" id="id1">1</a>.  At the same time, there are a bunch
+investigation into this popular trend <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  At the same time, there are a bunch
 of other developer technologies that I've been wondering about like serverless
 computing, modern dev tools, and LLM-based code assistants, so I thought why not
 kill multiple birds with one stone.</p>
@@ -138,57 +124,53 @@ good stuff so read on!</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#my-motivation-why-build-an-llm-me" id="id3"><span class="sectnum">1</span> My Motivation: Why build an LLM Me?</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#my-motivation-why-build-an-llm-me" id="toc-entry-1"><span class="sectnum">1 </span>My Motivation: Why build an LLM Me?</a></p></li>
 <li>
-<p><a class="reference internal" href="#background" id="id4"><span class="sectnum">2</span> Background</a></p>
+<p><a class="reference internal" href="#background" id="toc-entry-2"><span class="sectnum">2 </span>Background</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#large-language-models" id="id5"><span class="sectnum">2.1</span> Large Language Models</a></p></li>
-<li><p><a class="reference internal" href="#retrieval-augmented-generation" id="id6"><span class="sectnum">2.2</span> Retrieval-Augmented Generation</a></p></li>
-<li><p><a class="reference internal" href="#llm-fine-tuning" id="id7"><span class="sectnum">2.3</span> LLM Fine-Tuning</a></p></li>
-<li><p><a class="reference internal" href="#openai-and-langchain-apis" id="id8"><span class="sectnum">2.4</span> OpenAI and LangChain APIs</a></p></li>
-<li><p><a class="reference internal" href="#cloudflare-workers" id="id9"><span class="sectnum">2.5</span> Cloudflare Workers</a></p></li>
-<li><p><a class="reference internal" href="#rouge-metric" id="id10"><span class="sectnum">2.6</span> ROUGE Metric</a></p></li>
-<li><p><a class="reference internal" href="#llm-evaluation-using-llms" id="id11"><span class="sectnum">2.7</span> LLM Evaluation using LLMs</a></p></li>
+<li><p><a class="reference internal" href="#large-language-models" id="toc-entry-3"><span class="sectnum">2.1 </span>Large Language Models</a></p></li>
+<li><p><a class="reference internal" href="#retrieval-augmented-generation" id="toc-entry-4"><span class="sectnum">2.2 </span>Retrieval-Augmented Generation</a></p></li>
+<li><p><a class="reference internal" href="#llm-fine-tuning" id="toc-entry-5"><span class="sectnum">2.3 </span>LLM Fine-Tuning</a></p></li>
+<li><p><a class="reference internal" href="#openai-and-langchain-apis" id="toc-entry-6"><span class="sectnum">2.4 </span>OpenAI and LangChain APIs</a></p></li>
+<li><p><a class="reference internal" href="#cloudflare-workers" id="toc-entry-7"><span class="sectnum">2.5 </span>Cloudflare Workers</a></p></li>
+<li><p><a class="reference internal" href="#rouge-metric" id="toc-entry-8"><span class="sectnum">2.6 </span>ROUGE Metric</a></p></li>
+<li><p><a class="reference internal" href="#llm-evaluation-using-llms" id="toc-entry-9"><span class="sectnum">2.7 </span>LLM Evaluation using LLMs</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#project-details" id="id12"><span class="sectnum">3</span> Project Details</a></p>
+<p><a class="reference internal" href="#project-details" id="toc-entry-10"><span class="sectnum">3 </span>Project Details</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#crawler" id="id13"><span class="sectnum">3.1</span> Crawler</a></p></li>
-<li><p><a class="reference internal" href="#embeddings-and-vector-db" id="id14"><span class="sectnum">3.2</span> Embeddings and Vector DB</a></p></li>
-<li><p><a class="reference internal" href="#fine-tuning" id="id15"><span class="sectnum">3.3</span> Fine Tuning</a></p></li>
-<li><p><a class="reference internal" href="#cloudflare-worker" id="id16"><span class="sectnum">3.4</span> Cloudflare Worker</a></p></li>
-<li><p><a class="reference internal" href="#web-page" id="id17"><span class="sectnum">3.5</span> Web Page</a></p></li>
+<li><p><a class="reference internal" href="#crawler" id="toc-entry-11"><span class="sectnum">3.1 </span>Crawler</a></p></li>
+<li><p><a class="reference internal" href="#embeddings-and-vector-db" id="toc-entry-12"><span class="sectnum">3.2 </span>Embeddings and Vector DB</a></p></li>
+<li><p><a class="reference internal" href="#fine-tuning" id="toc-entry-13"><span class="sectnum">3.3 </span>Fine Tuning</a></p></li>
+<li><p><a class="reference internal" href="#cloudflare-worker" id="toc-entry-14"><span class="sectnum">3.4 </span>Cloudflare Worker</a></p></li>
+<li><p><a class="reference internal" href="#web-page" id="toc-entry-15"><span class="sectnum">3.5 </span>Web Page</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#model-evaluation" id="id18"><span class="sectnum">4</span> Model Evaluation</a></p>
+<p><a class="reference internal" href="#model-evaluation" id="toc-entry-16"><span class="sectnum">4 </span>Model Evaluation</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#rouge-metrics" id="id19"><span class="sectnum">4.1</span> ROUGE Metrics</a></p></li>
-<li><p><a class="reference internal" href="#llm-evaluation" id="id20"><span class="sectnum">4.2</span> LLM Evaluation</a></p></li>
-<li><p><a class="reference internal" href="#example-output" id="id21"><span class="sectnum">4.3</span> Example Output</a></p></li>
+<li><p><a class="reference internal" href="#rouge-metrics" id="toc-entry-17"><span class="sectnum">4.1 </span>ROUGE Metrics</a></p></li>
+<li><p><a class="reference internal" href="#llm-evaluation" id="toc-entry-18"><span class="sectnum">4.2 </span>LLM Evaluation</a></p></li>
+<li><p><a class="reference internal" href="#example-output" id="toc-entry-19"><span class="sectnum">4.3 </span>Example Output</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#commentary" id="id22"><span class="sectnum">5</span> Commentary</a></p>
+<p><a class="reference internal" href="#commentary" id="toc-entry-20"><span class="sectnum">5 </span>Commentary</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#llms-as-coding-assistants" id="id23"><span class="sectnum">5.1</span> LLMs as Coding Assistants</a></p></li>
-<li><p><a class="reference internal" href="#langchain" id="id24"><span class="sectnum">5.2</span> LangChain</a></p></li>
-<li><p><a class="reference internal" href="#vscode-vs-vim-jupyter" id="id25"><span class="sectnum">5.3</span> VSCode vs. Vim/Jupyter</a></p></li>
-<li><p><a class="reference internal" href="#cloudflare" id="id26"><span class="sectnum">5.4</span> Cloudflare</a></p></li>
-<li><p><a class="reference internal" href="#llms-do-we-need-to-worry" id="id27"><span class="sectnum">5.5</span> LLMs: Do we need to worry?</a></p></li>
+<li><p><a class="reference internal" href="#llms-as-coding-assistants" id="toc-entry-21"><span class="sectnum">5.1 </span>LLMs as Coding Assistants</a></p></li>
+<li><p><a class="reference internal" href="#langchain" id="toc-entry-22"><span class="sectnum">5.2 </span>LangChain</a></p></li>
+<li><p><a class="reference internal" href="#vscode-vs-vim-jupyter" id="toc-entry-23"><span class="sectnum">5.3 </span>VSCode vs. Vim/Jupyter</a></p></li>
+<li><p><a class="reference internal" href="#cloudflare" id="toc-entry-24"><span class="sectnum">5.4 </span>Cloudflare</a></p></li>
+<li><p><a class="reference internal" href="#llms-do-we-need-to-worry" id="toc-entry-25"><span class="sectnum">5.5 </span>LLMs: Do we need to worry?</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#conclusion" id="id28"><span class="sectnum">6</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#further-reading" id="id29"><span class="sectnum">7</span> Further Reading</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-26"><span class="sectnum">6 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#further-reading" id="toc-entry-27"><span class="sectnum">7 </span>Further Reading</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="my-motivation-why-build-an-llm-me">
-<h2><a class="toc-backref" href="#id3"><span class="sectnum">1</span> My Motivation: Why build an LLM Me?</a></h2>
+<p><section id="my-motivation-why-build-an-llm-me"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>My Motivation: Why build an LLM Me?</a></h2>
 <p>As I mentioned above, <em>most</em> of why I did this little project was to
 get a better intuition of LLMs.  Practically that meant on the application level
 and not training foundation models myself.  Realistically only a few
@@ -229,11 +211,8 @@ robots from their online presence</a>), I was not
 worried at all because (a) I have very little training data (my online presence
 is small and very explicitly narrow), and (b) I'm highly doubtful that LLMs are
 that powerful.  In any case, enjoy the write up!</p>
-</div>
-<div class="section" id="background">
-<h2><a class="toc-backref" href="#id4"><span class="sectnum">2</span> Background</a></h2>
-<div class="section" id="large-language-models">
-<h3><a class="toc-backref" href="#id5"><span class="sectnum">2.1</span> Large Language Models</a></h3>
+</section><section id="background"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Background</a></h2>
+<section id="large-language-models"><h3><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">2.1 </span>Large Language Models</a></h3>
 <p>A <a class="reference external" href="https://en.wikipedia.org/wiki/Large_language_model">large language model (LLM)</a>
 is a <a class="reference external" href="https://en.wikipedia.org/wiki/Language_model">language model</a> that is... large.
 First, a language model is simply a statistical model that tries to model:</p>
@@ -300,9 +279,7 @@ limited by GPU VRAM, which usually still requires a distributed cluster.
 Smaller models (e.g. 7B parameter) and advances in quantization and related
 compression techniques have inference (and sometimes training) running on
 single machines (including your phone!), sometimes even without GPUs.</p>
-</div>
-<div class="section" id="retrieval-augmented-generation">
-<h3><a class="toc-backref" href="#id6"><span class="sectnum">2.2</span> Retrieval-Augmented Generation</a></h3>
+</section><section id="retrieval-augmented-generation"><h3><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">2.2 </span>Retrieval-Augmented Generation</a></h3>
 <p><a class="reference external" href="https://eugeneyan.com/writing/llm-patterns/#retrieval-augmented-generation-to-add-knowledge">Retrieval-Augmented Generation (RAG)</a>
 enhances a large language model by first retrieving relevant data and adding
 it to the input to improve results.  This technique is typically used in a
@@ -337,9 +314,7 @@ do some variation of the above without much more effort.  As with most
 LLM related things, the prompt is important (along with how many k documents to
 include).  Similarly, the <a class="reference external" href="https://www.pinecone.io/learn/chunking-strategies/">chunking</a> step may also be
 important depending on your problem.</p>
-</div>
-<div class="section" id="llm-fine-tuning">
-<h3><a class="toc-backref" href="#id7"><span class="sectnum">2.3</span> LLM Fine-Tuning</a></h3>
+</section><section id="llm-fine-tuning"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">2.3 </span>LLM Fine-Tuning</a></h3>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)">Fine-tuning</a> an
 LLM is precisely the concept as it is used in other transfer learning
 applications.  The main idea is to take an existing trained model ("pre-trained model"),
@@ -358,9 +333,7 @@ instructions and respond as humans would expect (vs. just predicting the next
 most likely token).  Another example of fine-tuning is training with more
 specific data for a task (e.g. Medical Q&amp;A), which has shown to improve
 performance over generic models.</p>
-</div>
-<div class="section" id="openai-and-langchain-apis">
-<h3><a class="toc-backref" href="#id8"><span class="sectnum">2.4</span> OpenAI and LangChain APIs</a></h3>
+</section><section id="openai-and-langchain-apis"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">2.4 </span>OpenAI and LangChain APIs</a></h3>
 <p>Most of you will be familiar with <a class="reference external" href="https://openai.com/">OpenAI</a>, most likely
 from their breakout product <a class="reference external" href="https://chat.openai.com/">ChatGPT</a> that was probably
 the first widespread demonstration of what LLMs could do (particularly because it
@@ -391,9 +364,7 @@ with components such as predefined prompts, inclusion of various vector
 databases, and integration with all popular LLM provider libraries.  It's hard to
 say if this will be <em>the</em> LLM library of the future but it's definitely a useful
 library to get up and running quickly.</p>
-</div>
-<div class="section" id="cloudflare-workers">
-<h3><a class="toc-backref" href="#id9"><span class="sectnum">2.5</span> Cloudflare Workers</a></h3>
+</section><section id="cloudflare-workers"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">2.5 </span>Cloudflare Workers</a></h3>
 <p><a class="reference external" href="https://workers.cloudflare.com/">Workers</a> is a serverless code platform
 developed by Cloudflare.  Although the large cloud providers (also known as
 hyperscalers) generally have a serverless code offering (e.g. AWS Lambda), Cloudflare
@@ -434,9 +405,7 @@ a transaction store with <a class="reference external" href="https://developers.
 Some of these are still in beta but Cloudflare's track record is pretty good at
 building thoughtful additions to their platform with good DX.  It remains to be
 seen if they can truly disrupt the established hyperscaler dominance.</p>
-</div>
-<div class="section" id="rouge-metric">
-<h3><a class="toc-backref" href="#id10"><span class="sectnum">2.6</span> ROUGE Metric</a></h3>
+</section><section id="rouge-metric"><h3><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">2.6 </span>ROUGE Metric</a></h3>
 <p>The <a class="reference external" href="https://en.wikipedia.org/wiki/ROUGE_(metric)">ROUGE</a> or Recall-Oriented
 Understudy for Gisting Evaluation is a family of metrics to evaluate
 summarization and machine translation NLP tasks.  They work by comparing
@@ -463,8 +432,7 @@ and it would be the symmetrical precision oriented metric.  Similarly,
 we could compute the related <a class="reference external" href="https://en.wikipedia.org/wiki/F-score">F1-score</a>
 with these two values.  This is one of the evaluation metrics that I'll use
 later on to give a rough idea of how good the LLM performed.</p>
-<div class="admonition admonition-example-1-calculating-the-rouge-2-score">
-<p class="admonition-title">Example 1: Calculating the ROUGE-2 score.</p>
+<aside class="admonition admonition-example-1-calculating-the-rouge-2-score"><p class="admonition-title">Example 1: Calculating the ROUGE-2 score.</p>
 <p>Consider a hypothesis text summary and the reference text (I used GPT-4 to
 generate them both):</p>
 <div class="math">
@@ -499,10 +467,7 @@ s_{ref} &amp;= \text{"Large language models use AI accelerators for improved pro
 \end{align*}
 </div>
 <p>Similarly, the precision variant yields <span class="math">\(0.6\)</span> and the F1-score yields approximately <span class="math">\(0.57\)</span>.</p>
-</div>
-</div>
-<div class="section" id="llm-evaluation-using-llms">
-<h3><a class="toc-backref" href="#id11"><span class="sectnum">2.7</span> LLM Evaluation using LLMs</a></h3>
+</aside></section><section id="llm-evaluation-using-llms"><h3><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">2.7 </span>LLM Evaluation using LLMs</a></h3>
 <p>As we saw above with the ROUGE metric, evaluation of models up until recently
 mainly focused on mechanical metrics.  With the advent of powerful models though,
 we can do better by using a <em>stronger</em> LLM to evaluate our target LLM performance.
@@ -514,10 +479,7 @@ The only problem is that the state of the art (GPT-4) can't really be evaluated
 using itself for obvious reasons.  That's not so much of a problem in this post
 because I only used earlier generation models (mostly due to cost but also
 earlier on due to the lack of availability of GPT-4).</p>
-</div>
-</div>
-<div class="section" id="project-details">
-<h2><a class="toc-backref" href="#id12"><span class="sectnum">3</span> Project Details</a></h2>
+</section></section><section id="project-details"><h2><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">3 </span>Project Details</a></h2>
 <p>This section gives an overview of the project components and highlights some of the details
 that are not apparent from the code.
 All the <a class="reference external" href="https://github.com/bjlkeng/bjlkengbot">code is available</a> on Github
@@ -525,8 +487,7 @@ but please keep in mind that it's a one-off so I know it's a mess and don't
 expect anyone really to use it again (including myself).  I also deployed the
 code so anyone could ask LLM-me a question (we'll see how long it takes before
 the OpenAI APIs I use get deprecated): <a class="reference external" href="https://bjlkengbot.bjlkeng.io/">bjlkengbot.bjlkeng.io</a>.</p>
-<div class="section" id="crawler">
-<h3><a class="toc-backref" href="#id13"><span class="sectnum">3.1</span> Crawler</a></h3>
+<section id="crawler"><h3><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">3.1 </span>Crawler</a></h3>
 <p>The first thing I needed to do was gather a corpus of my writing.  Luckily,
 there was a readily available corpus on my personal site <a class="reference external" href="https://www.briankeng.com">https://www.briankeng.com</a>.
 The posts have varying lengths, contain lots of quotes, and sometimes contain
@@ -554,9 +515,7 @@ the text into the appropriate chunks first allowed me to not have to worry about
 doing much manipulation in JavaScript.  The resulting output was a JSON file
 containing an array of objects with the chunked text, and the associated
 URL/title metadata for each chunk.</p>
-</div>
-<div class="section" id="embeddings-and-vector-db">
-<h3><a class="toc-backref" href="#id14"><span class="sectnum">3.2</span> Embeddings and Vector DB</a></h3>
+</section><section id="embeddings-and-vector-db"><h3><a class="toc-backref" href="#toc-entry-12" role="doc-backlink"><span class="sectnum">3.2 </span>Embeddings and Vector DB</a></h3>
 <p>With the data collected and chunked, the next step is to implement the RAG pattern.
 Luckily LangChain and LangChain.js have some builtin flows to help with that.
 The usual flow is to index all your documents which involves:</p>
@@ -604,22 +563,20 @@ didn't really try any other values because I just wanted something sufficiently
 low to not get totally different answers each time.</p>
 <p>My prompt was relatively simple where I took some parts from the default
 <code>RetrievalQAChain</code> prompt:</p>
-<pre class="code text"><a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-1"></a>Use the following pieces of context to answer the question at the end. If you don't know the answer, just say that "I am not programmed to answer that", don't try to make up an answer.
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-2"></a>
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-3"></a>### Context ###
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-4"></a>Your name is Brian Keng.
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-5"></a>
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-6"></a>{context}
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-7"></a>
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-8"></a>### Question ###
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-9"></a>Question: {question}
-<a name="rest_code_a17f69f13a3f4861b36b062c442fbf69-10"></a>Helpful answer in less than 100 words:
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_ef357d23220947fa8dfc742b65582471-1" name="rest_code_ef357d23220947fa8dfc742b65582471-1" href="#rest_code_ef357d23220947fa8dfc742b65582471-1"></a>Use the following pieces of context to answer the question at the end. If you don't know the answer, just say that "I am not programmed to answer that", don't try to make up an answer.
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-2" name="rest_code_ef357d23220947fa8dfc742b65582471-2" href="#rest_code_ef357d23220947fa8dfc742b65582471-2"></a>
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-3" name="rest_code_ef357d23220947fa8dfc742b65582471-3" href="#rest_code_ef357d23220947fa8dfc742b65582471-3"></a>### Context ###
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-4" name="rest_code_ef357d23220947fa8dfc742b65582471-4" href="#rest_code_ef357d23220947fa8dfc742b65582471-4"></a>Your name is Brian Keng.
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-5" name="rest_code_ef357d23220947fa8dfc742b65582471-5" href="#rest_code_ef357d23220947fa8dfc742b65582471-5"></a>
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-6" name="rest_code_ef357d23220947fa8dfc742b65582471-6" href="#rest_code_ef357d23220947fa8dfc742b65582471-6"></a>{context}
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-7" name="rest_code_ef357d23220947fa8dfc742b65582471-7" href="#rest_code_ef357d23220947fa8dfc742b65582471-7"></a>
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-8" name="rest_code_ef357d23220947fa8dfc742b65582471-8" href="#rest_code_ef357d23220947fa8dfc742b65582471-8"></a>### Question ###
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-9" name="rest_code_ef357d23220947fa8dfc742b65582471-9" href="#rest_code_ef357d23220947fa8dfc742b65582471-9"></a>Question: {question}
+<a id="rest_code_ef357d23220947fa8dfc742b65582471-10" name="rest_code_ef357d23220947fa8dfc742b65582471-10" href="#rest_code_ef357d23220947fa8dfc742b65582471-10"></a>Helpful answer in less than 100 words:
+</pre></div>
 <p>I supposed I could have improved the prompt with extra background information
 about myself but I was lazy and didn't think it was worth it.</p>
-</div>
-<div class="section" id="fine-tuning">
-<h3><a class="toc-backref" href="#id15"><span class="sectnum">3.3</span> Fine Tuning</a></h3>
+</section><section id="fine-tuning"><h3><a class="toc-backref" href="#toc-entry-13" role="doc-backlink"><span class="sectnum">3.3 </span>Fine Tuning</a></h3>
 <p>The other method I played with was using the OpenAI API for fine-tuning.
 This <em>sort of</em> fits in the <a class="reference external" href="https://platform.openai.com/docs/guides/fine-tuning/fine-tuning-examples">example</a>
 use-cases on the OpenAI website where they recommends fine tuning for setting a "style and
@@ -631,8 +588,7 @@ to see if fine-tuning could help capture more of my writing style and tone.</p>
 so it would <em>only</em> try to do a completion without the "smarts" about
 understanding an instruction.  Due to the expensive cost (at the time),
 I used the <code>curie</code> model instead of the more expensive <code>davinci</code> one.</p>
-<div class="admonition admonition-llm-development-is-fast-moving">
-<p class="admonition-title">LLM Development Is Fast Moving</p>
+<aside class="admonition admonition-llm-development-is-fast-moving"><p class="admonition-title">LLM Development Is Fast Moving</p>
 <p>To show how fast things have been changing, they don't offer fine-tuning
 with <code>curie</code> models any more, and they added instruction tuned
 <code>gpt-3.5</code> (ChatGPT) with GPT4 coming along soon.
@@ -641,8 +597,7 @@ model, some of the pre-processing isn't even applicable anymore.
 For anything to do with LLMs in the next year or two, you probably
 want to look up the source documentation instead of any second hand account
 (like this post) lest it be out of date.</p>
-</div>
-<p>The biggest problem with trying out fine-tuning was that I didn't have
+</aside><p>The biggest problem with trying out fine-tuning was that I didn't have
 a good dataset!  All I had was a bunch of text, but I wanted to build a
 Q&amp;A bot so I needed questions and answers.  Luckily, LLMs are very adaptable,
 so I used the ChatGPT API to generate questions from the snippets of my blog!</p>
@@ -650,10 +605,10 @@ so I used the ChatGPT API to generate questions from the snippets of my blog!</p
 250 tokens using the above mentioned OpenAI <code>Tiktoken</code> encoder.  This
 mostly chunks it into paragraphs since I typically write short paragraphs.</p>
 <p>Next, I prompted the ChatGPT (GPT 3.5) API with the following:</p>
-<pre class="code text"><a name="rest_code_71610f1454804420b523fecfdc12e0ec-1"></a>Write a concise question in as few words as possible to the author in the second person that has the following TEXT as the answer.
-<a name="rest_code_71610f1454804420b523fecfdc12e0ec-2"></a>
-<a name="rest_code_71610f1454804420b523fecfdc12e0ec-3"></a>### TEXT ###
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_30780b31bfaf4f44959d9c746f5ec516-1" name="rest_code_30780b31bfaf4f44959d9c746f5ec516-1" href="#rest_code_30780b31bfaf4f44959d9c746f5ec516-1"></a>Write a concise question in as few words as possible to the author in the second person that has the following TEXT as the answer.
+<a id="rest_code_30780b31bfaf4f44959d9c746f5ec516-2" name="rest_code_30780b31bfaf4f44959d9c746f5ec516-2" href="#rest_code_30780b31bfaf4f44959d9c746f5ec516-2"></a>
+<a id="rest_code_30780b31bfaf4f44959d9c746f5ec516-3" name="rest_code_30780b31bfaf4f44959d9c746f5ec516-3" href="#rest_code_30780b31bfaf4f44959d9c746f5ec516-3"></a>### TEXT ###
+</pre></div>
 <p>where the text chunk is appended to the prompt.  The prompt is pretty self
 explanatory, except for the <code>###</code> demarcations.  This is a trick
 to help the LLM separate the instruction from the "data".  I didn't play
@@ -663,11 +618,11 @@ used) required a clear separator to end the <em>prompt</em> and the <em>completi
 required a white space to start with a clear ending token.  For the former
 I used <code>\n\n###\n\n</code>, and the latter I used <code>END</code>.  Additionally,
 each training sample should be put in a JSONL format.  Here's an example line:</p>
-<pre class="code text"><a name="rest_code_9616200a6bc34e7bb164809698507819-1"></a>{
-<a name="rest_code_9616200a6bc34e7bb164809698507819-2"></a>   "prompt": "QUESTION: Is 2022 feeling more like a \"normal\" year for you?\n\n###\n\n",
-<a name="rest_code_9616200a6bc34e7bb164809698507819-3"></a>   "completion": " Thankfully 2022 has felt a bit more like a “normal” year.  ... END"
-<a name="rest_code_9616200a6bc34e7bb164809698507819-4"></a>}
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_298a21cad58744c8b747acff0262a691-1" name="rest_code_298a21cad58744c8b747acff0262a691-1" href="#rest_code_298a21cad58744c8b747acff0262a691-1"></a>{
+<a id="rest_code_298a21cad58744c8b747acff0262a691-2" name="rest_code_298a21cad58744c8b747acff0262a691-2" href="#rest_code_298a21cad58744c8b747acff0262a691-2"></a>   "prompt": "QUESTION: Is 2022 feeling more like a \"normal\" year for you?\n\n###\n\n",
+<a id="rest_code_298a21cad58744c8b747acff0262a691-3" name="rest_code_298a21cad58744c8b747acff0262a691-3" href="#rest_code_298a21cad58744c8b747acff0262a691-3"></a>   "completion": " Thankfully 2022 has felt a bit more like a “normal” year.  ... END"
+<a id="rest_code_298a21cad58744c8b747acff0262a691-4" name="rest_code_298a21cad58744c8b747acff0262a691-4" href="#rest_code_298a21cad58744c8b747acff0262a691-4"></a>}
+</pre></div>
 <p>This little dataset generation script ran pretty smoothly with the only added
 tweak was to add rate limiting since OpenAI doesn't like you hammering their
 API.</p>
@@ -679,9 +634,7 @@ to see it's status.  My jobs typically trained overnight.  The job also has
 an associated ID that you can use when you want to call it for inference.
 The only thing to remember is that you need to add the above separators to
 ensure that your questions have the same format as during training.</p>
-</div>
-<div class="section" id="cloudflare-worker">
-<h3><a class="toc-backref" href="#id16"><span class="sectnum">3.4</span> Cloudflare Worker</a></h3>
+</section><section id="cloudflare-worker"><h3><a class="toc-backref" href="#toc-entry-14" role="doc-backlink"><span class="sectnum">3.4 </span>Cloudflare Worker</a></h3>
 <p>The Cloudflare Worker was pretty straightforward to put together.
 The parts that I spent the most time on were (a) learning modern Javascript,
 and (b) figuring out how to call the relevant libraries.
@@ -701,9 +654,7 @@ I suspect if you're using a lot of the Cloudflare ecosystem (especially the
 newer services), it will be increasingly difficult to do local development.
 On the other hand, it only took an additional 20 seconds to deploy but having
 not needed to "compile" anything since my C++ programming days, it felt like a pain.</p>
-</div>
-<div class="section" id="web-page">
-<h3><a class="toc-backref" href="#id17"><span class="sectnum">3.5</span> Web Page</a></h3>
+</section><section id="web-page"><h3><a class="toc-backref" href="#toc-entry-15" role="doc-backlink"><span class="sectnum">3.5 </span>Web Page</a></h3>
 <p>The web page is basic HTML with client side Javascript to call the Cloudflare
 Worker endpoint.  It's hosted on Cloudflare pages, which is basically a similar
 service to Github pages except with a lot of extra integration into Cloudflare
@@ -732,10 +683,7 @@ prototype, but inevitably you have to deploy to see if it works.  I finally bit
 the bullet and figured out how to set it up locally, which was trivial because
 it's just a static HTML page!  I ended up just accessing the local copy from
 my web browser.</p>
-</div>
-</div>
-<div class="section" id="model-evaluation">
-<h2><a class="toc-backref" href="#id18"><span class="sectnum">4</span> Model Evaluation</a></h2>
+</section></section><section id="model-evaluation"><h2><a class="toc-backref" href="#toc-entry-16" role="doc-backlink"><span class="sectnum">4 </span>Model Evaluation</a></h2>
 <p>To evaluate the model, I used the training dataset from the fine tuned section,
 which includes questions that were generated using ChatGPT-3.5 from snippets of
 the original blog posts.  This pseudo-Q&amp;A dataset is not at all ideal for evaluation
@@ -755,21 +703,11 @@ the iterations, which would have been much more if I had used the larger model.<
 <p>For each model, I generated the answer from the selected question using the
 prompts above, then compared the results versus the reference answer on two
 categories of metrics.</p>
-<div class="section" id="rouge-metrics">
-<h3><a class="toc-backref" href="#id19"><span class="sectnum">4.1</span> ROUGE Metrics</a></h3>
+<section id="rouge-metrics"><h3><a class="toc-backref" href="#toc-entry-17" role="doc-backlink"><span class="sectnum">4.1 </span>ROUGE Metrics</a></h3>
 <p>The first set of metrics use ROUGE with the ROUGE-1,
 ROUGE-2 and ROUGE-L F1 variants.  The results are shown in Table 1.</p>
 <table class="align-center">
 <caption>Table 1: Mean ROUGE evaluated performance for RAG and Fine-Tuning Models</caption>
-<colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-</colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
 <th class="head"><p>Num Epochs</p></th>
@@ -869,23 +807,21 @@ learning rate multiplier of 0.20 performed the best with ROUGE metrics of
 0.3311, 0.1455, and 0.3055 respectively.  Interestingly, the other fine-tuned
 models performed significantly worse, which shows that the hyperparameters
 for fine-tuning matter a lot.</p>
-</div>
-<div class="section" id="llm-evaluation">
-<h3><a class="toc-backref" href="#id20"><span class="sectnum">4.2</span> LLM Evaluation</a></h3>
+</section><section id="llm-evaluation"><h3><a class="toc-backref" href="#toc-entry-18" role="doc-backlink"><span class="sectnum">4.2 </span>LLM Evaluation</a></h3>
 <p>As we know ROUGE is a very crude metric that only depends on n-grams in the
 text and doesn't evaluate the semantic meaning.  So next I tried the LLM route
 to evaluate the answers using both GPT-3.5 (<code>text-davinci-003</code>) and GPT-4.
 Given the above answers, I prompted GPT-3.5 using the following prompt
 using with the <a class="reference external" href="https://github.com/guidance-ai/guidance">Guidance</a> library:</p>
-<pre class="code text"><a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-1"></a>QUESTION: {{question}}
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-2"></a>
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-3"></a>ANSWER: {{reference}}
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-4"></a>
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-5"></a>PROPOSED ANSWER: {{hypothesis}}
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-6"></a>
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-7"></a>Can you rate the PROPOSED ANSWER to the above QUESTION from 0 (not even close) to 10 (exact meaning) on whether or not it matches ANSWER?  Only output the number.
-<a name="rest_code_e4b9bee915c6442d8c4853d6d0ad0094-8"></a>{{select 'rating' options=valid_nums logprobs='logprobs'}}
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_4bb24026625c4b1593deb73c128d24ca-1" name="rest_code_4bb24026625c4b1593deb73c128d24ca-1" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-1"></a>QUESTION: {{question}}
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-2" name="rest_code_4bb24026625c4b1593deb73c128d24ca-2" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-2"></a>
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-3" name="rest_code_4bb24026625c4b1593deb73c128d24ca-3" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-3"></a>ANSWER: {{reference}}
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-4" name="rest_code_4bb24026625c4b1593deb73c128d24ca-4" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-4"></a>
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-5" name="rest_code_4bb24026625c4b1593deb73c128d24ca-5" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-5"></a>PROPOSED ANSWER: {{hypothesis}}
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-6" name="rest_code_4bb24026625c4b1593deb73c128d24ca-6" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-6"></a>
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-7" name="rest_code_4bb24026625c4b1593deb73c128d24ca-7" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-7"></a>Can you rate the PROPOSED ANSWER to the above QUESTION from 0 (not even close) to 10 (exact meaning) on whether or not it matches ANSWER?  Only output the number.
+<a id="rest_code_4bb24026625c4b1593deb73c128d24ca-8" name="rest_code_4bb24026625c4b1593deb73c128d24ca-8" href="#rest_code_4bb24026625c4b1593deb73c128d24ca-8"></a>{{select 'rating' options=valid_nums logprobs='logprobs'}}
+</pre></div>
 <p>The nice thing about guidance is that you can easily insert templates but most uniquely, you can guide the
 generation.  So for example the <code>{{select ... options=valid_nums}}</code>
 constrains the output to the valid numbers (in this case between 0 and 10).  It also allows you to extract
@@ -894,36 +830,36 @@ the log probabilities, which I generated and then calculated the expected value
 to use GPT-3.5 to evaluate a GPT-3.5 output in the case of RAG, but perhaps
 makes sense for the smaller <code>curie</code> model?</p>
 <p>Similarly, I did a similar exercise for GPT-4 using the following prompt:</p>
-<pre class="code text"><a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-1"></a>{{#system~}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-2"></a>You are a helpful assistant.
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-3"></a>{{~/system}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-4"></a>{{#user~}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-5"></a>QUESTION: {{question}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-6"></a>
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-7"></a>ANSWER: {{reference}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-8"></a>
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-9"></a>PROPOSED ANSWER: {{hypothesis}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-10"></a>
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-11"></a>Can you rate the PROPOSED ANSWER to the above QUESTION from 0 (not even close) to 10 (exact meaning) on whether or not it matches ANSWER?  Only output the number.
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-12"></a>{{~/user}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-13"></a>{{#assistant~}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-14"></a>{{gen 'rating' temperature=0 max_tokens=2}}
-<a name="rest_code_d9e25ed7c3c8456db6f812c2bf073d09-15"></a>{{~/assistant}}
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-1" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-1" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-1"></a>{{#system~}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-2" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-2" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-2"></a>You are a helpful assistant.
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-3" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-3" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-3"></a>{{~/system}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-4" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-4" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-4"></a>{{#user~}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-5" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-5" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-5"></a>QUESTION: {{question}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-6" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-6" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-6"></a>
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-7" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-7" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-7"></a>ANSWER: {{reference}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-8" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-8" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-8"></a>
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-9" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-9" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-9"></a>PROPOSED ANSWER: {{hypothesis}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-10" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-10" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-10"></a>
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-11" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-11" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-11"></a>Can you rate the PROPOSED ANSWER to the above QUESTION from 0 (not even close) to 10 (exact meaning) on whether or not it matches ANSWER?  Only output the number.
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-12" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-12" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-12"></a>{{~/user}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-13" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-13" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-13"></a>{{#assistant~}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-14" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-14" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-14"></a>{{gen 'rating' temperature=0 max_tokens=2}}
+<a id="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-15" name="rest_code_8cb8865a34c4414d99e6fb9d44ba4079-15" href="#rest_code_8cb8865a34c4414d99e6fb9d44ba4079-15"></a>{{~/assistant}}
+</pre></div>
 <p>Note that GPT-4 is a conversational endpoint so it has the added system/user/assistant functionality.
 Additionally, these endpoints don't provide log probabilities (either as input or output) so you can't
 use the Guidance library constraints with them.  The final value output here is
 simply the numeric tokens from 0 to 10 where I limited the tokens to 2 so
 it wouldn't give me additional spurious output.  The results of these two
 experiments are in Table 2.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 2: Mean GPT-3.5/4 evaluated performance on a 0 to 10 scale for RAG and Best Fine-Tune Models</caption>
 <colgroup>
-<col style="width: 35%">
-<col style="width: 21%">
-<col style="width: 18%">
-<col style="width: 15%">
-<col style="width: 12%">
+<col style="width: 35.3%">
+<col style="width: 20.6%">
+<col style="width: 17.6%">
+<col style="width: 14.7%">
+<col style="width: 11.8%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
@@ -955,22 +891,20 @@ in the GPT-4 rating of 7.643 vs. 4.872 respectively, and within this difference 
 RAG models has a higher rating (i.e., "wins") 486 times to fine-tuned 81 times
 with 102 ties.  The GPT-3.5 output seems a bit less trustworthy because of the
 reasoning above and shows the gap being much smaller.</p>
-</div>
-<div class="section" id="example-output">
-<h3><a class="toc-backref" href="#id21"><span class="sectnum">4.3</span> Example Output</a></h3>
+</section><section id="example-output"><h3><a class="toc-backref" href="#toc-entry-19" role="doc-backlink"><span class="sectnum">4.3 </span>Example Output</a></h3>
 <p>Taking a look at some of the examples, we can see some anomalies in the data based on the non-ideal
 experimental setup we have.  First, let's take a look a good RAG example and a poor fine-tuned example:</p>
-<pre class="code text"><a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-1"></a>QUESTION: What are some examples of contexts where memorization is beneficial?
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-2"></a>
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-3"></a>REFERENCE:
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-4"></a>As with many things in life, I feel like I’ve come full circle.  Recently, I’ve started taking Chinese classes again as well as music lessons (mostly guitar, a bit of vocal).  One thing that is crystal clear is that memorization is
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-5"></a>hugely beneficial… in certain contexts.  For example, my Chinese speaking has always been lacking.  I was a shy kid and didn’t really make much of an effort to speak in Chinese.  However by memorizing and reciting the textbook lessons, character by character, I’ve been told my Chinese has improved quite a bit.  There’s something about actually moving your mouth, activating your vocal chords, and having sound come out that gets your neurons connecting properly.  Another more obvious explanation: if I wanted to get better at speaking, I should practice speaking more!  However, I will point out that the opportunities to memorize a piece of text and say it out loud are much more abundant than speaking to an actual human.  In any case, a very useful application of memorization.
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-6"></a>
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-7"></a>RAG (Score: 10):
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-8"></a>Memorization is beneficial in contexts where physical practice is needed, such as speaking a language or playing a musical instrument. It is also beneficial in contexts where it allows you to ignore the "easy" parts and focus on the important parts, such as memorizing the lyrics to a song so you can focus on the actual singing, or memorizing the multiplication table so you can focus on algebra.
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-9"></a>
-<a name="rest_code_05d1e69ad80a435a9903d36a5dcc4f35-10"></a>FINE-TUNED (Score: 0):   Memorization is definitely one of those things that you either have a talent for or you don’t.  I definitely have a talent for it, and I’ve been using it for most of my academic career (since high school actually).  Here are a few examples of contexts where it’s beneficial:
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_19648363098d4badbeeb616e50971834-1" name="rest_code_19648363098d4badbeeb616e50971834-1" href="#rest_code_19648363098d4badbeeb616e50971834-1"></a>QUESTION: What are some examples of contexts where memorization is beneficial?
+<a id="rest_code_19648363098d4badbeeb616e50971834-2" name="rest_code_19648363098d4badbeeb616e50971834-2" href="#rest_code_19648363098d4badbeeb616e50971834-2"></a>
+<a id="rest_code_19648363098d4badbeeb616e50971834-3" name="rest_code_19648363098d4badbeeb616e50971834-3" href="#rest_code_19648363098d4badbeeb616e50971834-3"></a>REFERENCE:
+<a id="rest_code_19648363098d4badbeeb616e50971834-4" name="rest_code_19648363098d4badbeeb616e50971834-4" href="#rest_code_19648363098d4badbeeb616e50971834-4"></a>As with many things in life, I feel like I’ve come full circle.  Recently, I’ve started taking Chinese classes again as well as music lessons (mostly guitar, a bit of vocal).  One thing that is crystal clear is that memorization is
+<a id="rest_code_19648363098d4badbeeb616e50971834-5" name="rest_code_19648363098d4badbeeb616e50971834-5" href="#rest_code_19648363098d4badbeeb616e50971834-5"></a>hugely beneficial… in certain contexts.  For example, my Chinese speaking has always been lacking.  I was a shy kid and didn’t really make much of an effort to speak in Chinese.  However by memorizing and reciting the textbook lessons, character by character, I’ve been told my Chinese has improved quite a bit.  There’s something about actually moving your mouth, activating your vocal chords, and having sound come out that gets your neurons connecting properly.  Another more obvious explanation: if I wanted to get better at speaking, I should practice speaking more!  However, I will point out that the opportunities to memorize a piece of text and say it out loud are much more abundant than speaking to an actual human.  In any case, a very useful application of memorization.
+<a id="rest_code_19648363098d4badbeeb616e50971834-6" name="rest_code_19648363098d4badbeeb616e50971834-6" href="#rest_code_19648363098d4badbeeb616e50971834-6"></a>
+<a id="rest_code_19648363098d4badbeeb616e50971834-7" name="rest_code_19648363098d4badbeeb616e50971834-7" href="#rest_code_19648363098d4badbeeb616e50971834-7"></a>RAG (Score: 10):
+<a id="rest_code_19648363098d4badbeeb616e50971834-8" name="rest_code_19648363098d4badbeeb616e50971834-8" href="#rest_code_19648363098d4badbeeb616e50971834-8"></a>Memorization is beneficial in contexts where physical practice is needed, such as speaking a language or playing a musical instrument. It is also beneficial in contexts where it allows you to ignore the "easy" parts and focus on the important parts, such as memorizing the lyrics to a song so you can focus on the actual singing, or memorizing the multiplication table so you can focus on algebra.
+<a id="rest_code_19648363098d4badbeeb616e50971834-9" name="rest_code_19648363098d4badbeeb616e50971834-9" href="#rest_code_19648363098d4badbeeb616e50971834-9"></a>
+<a id="rest_code_19648363098d4badbeeb616e50971834-10" name="rest_code_19648363098d4badbeeb616e50971834-10" href="#rest_code_19648363098d4badbeeb616e50971834-10"></a>FINE-TUNED (Score: 0):   Memorization is definitely one of those things that you either have a talent for or you don’t.  I definitely have a talent for it, and I’ve been using it for most of my academic career (since high school actually).  Here are a few examples of contexts where it’s beneficial:
+</pre></div>
 <p>You can see here that the RAG nicely summarized the result while the fine-tuned
 model just went in a totally different direction. This is characteristic of the
 fine-tuned model in certain cases where I suppose it didn't "remember" the
@@ -979,32 +913,32 @@ RAG result gives examples that weren't in the reference answer (although they
 may have been in some of my other posts)!</p>
 <p>Going in the opposite direction, we can see where the fine-tuning did well and
 the RAG did not:</p>
-<pre class="code text"><a name="rest_code_e639232e15974987af91872508ded949-1"></a>QUESTION: Who wrote "My Life"?
-<a name="rest_code_e639232e15974987af91872508ded949-2"></a>
-<a name="rest_code_e639232e15974987af91872508ded949-3"></a>REFERENCE:  My Life (Bill Clinton)
-<a name="rest_code_e639232e15974987af91872508ded949-4"></a>
-<a name="rest_code_e639232e15974987af91872508ded949-5"></a>RAG (Score: 0):
-<a name="rest_code_e639232e15974987af91872508ded949-6"></a>The book "Models of My Life" was written by Herbert A. Simon. It is an autobiography looking at his distinguished multi-disciplinary career filled with tidbits of incredibly valuable wisdom throughout. It is a candid and witty autobiography that I highly recommend reading.
-<a name="rest_code_e639232e15974987af91872508ded949-7"></a>
-<a name="rest_code_e639232e15974987af91872508ded949-8"></a>FINE-TUNED (Score: 10):   My Life (Bill Clinton)
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-1" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-1" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-1"></a>QUESTION: Who wrote "My Life"?
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-2" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-2" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-2"></a>
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-3" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-3" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-3"></a>REFERENCE:  My Life (Bill Clinton)
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-4" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-4" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-4"></a>
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-5" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-5" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-5"></a>RAG (Score: 0):
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-6" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-6" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-6"></a>The book "Models of My Life" was written by Herbert A. Simon. It is an autobiography looking at his distinguished multi-disciplinary career filled with tidbits of incredibly valuable wisdom throughout. It is a candid and witty autobiography that I highly recommend reading.
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-7" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-7" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-7"></a>
+<a id="rest_code_3a05544b804a420c8c0978ceb09f2bd0-8" name="rest_code_3a05544b804a420c8c0978ceb09f2bd0-8" href="#rest_code_3a05544b804a420c8c0978ceb09f2bd0-8"></a>FINE-TUNED (Score: 10):   My Life (Bill Clinton)
+</pre></div>
 <p>Here you can see that the fine-tuned model just memorized the training data (a
 limitation of my non-ideal setup).  The RAG answer on the other hand conflated
 the Bill Clinton book "My Life" and "Models of My Life" written by Herbert A.
 Simon.  Both books I have written about and it appears that the LLM could not
 appropriately distinguish the "my life" in these two contexts.</p>
 <p>A couple of more funny examples where both models scored well according to GPT-4:</p>
-<pre class="code text"><a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-1"></a>QUESTION: Did John continue to increase the voltage despite the student's cries of pain?
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-2"></a>
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-3"></a>REFERENCE:
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-4"></a>John felt a bit apprehensive about this whole situation but Dr. Milgram reassured him that this was safe. So he began with the first word on the list. The student from the next room answered incorrectly. John pressed the red button and the student made a sound that was barely audible. He turned the dial up 50V and proceeded to the next word on the list. The student again responded incorrectly so he pressed pressed the red button again. This time the student could clearly be heard from the next room. John pressed on. Turn up 50V and ask another word. This time the student got it right, John was relieved but that soon faded as the student from the next room cried out in pain from his incorrect answer.
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-5"></a>
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-6"></a>RAG (Score: 10):
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-7"></a>Yes, John continued to increase the voltage despite the student's cries of pain. Dr. Milgram insisted that the experiment go on and said that it was essential that John continue. John felt apprehensive about the situation, but he followed Dr. Milgram's orders and kept turning up the dials until the last word was incorrectly answered and 450V was applied. The student in the other room cried out in agony and John was left with questions that would haunt him for the rest of his days.
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-8"></a>
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-9"></a>FINE-TUNED (Score: 10):
-<a name="rest_code_85ffbd6db6734c189ffbd8799ed9df3c-10"></a>John kept increasing the voltage.  The student kept crying out in pain but John didn’t stop.  He just kept going until the student finally stopped yelling.  He then told John to increase the voltage again.  This time, he yelled even louder.  But John didn’t stop.  He just kept going until he yelled “no more”.  Then he told John to increase the voltage again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-1" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-1" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-1"></a>QUESTION: Did John continue to increase the voltage despite the student's cries of pain?
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-2" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-2" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-2"></a>
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-3" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-3" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-3"></a>REFERENCE:
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-4" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-4" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-4"></a>John felt a bit apprehensive about this whole situation but Dr. Milgram reassured him that this was safe. So he began with the first word on the list. The student from the next room answered incorrectly. John pressed the red button and the student made a sound that was barely audible. He turned the dial up 50V and proceeded to the next word on the list. The student again responded incorrectly so he pressed pressed the red button again. This time the student could clearly be heard from the next room. John pressed on. Turn up 50V and ask another word. This time the student got it right, John was relieved but that soon faded as the student from the next room cried out in pain from his incorrect answer.
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-5" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-5" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-5"></a>
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-6" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-6" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-6"></a>RAG (Score: 10):
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-7" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-7" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-7"></a>Yes, John continued to increase the voltage despite the student's cries of pain. Dr. Milgram insisted that the experiment go on and said that it was essential that John continue. John felt apprehensive about the situation, but he followed Dr. Milgram's orders and kept turning up the dials until the last word was incorrectly answered and 450V was applied. The student in the other room cried out in agony and John was left with questions that would haunt him for the rest of his days.
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-8" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-8" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-8"></a>
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-9" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-9" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-9"></a>FINE-TUNED (Score: 10):
+<a id="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-10" name="rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-10" href="#rest_code_e89ffa4b4b374d20a863fb8edb2fc67e-10"></a>John kept increasing the voltage.  The student kept crying out in pain but John didn’t stop.  He just kept going until the student finally stopped yelling.  He then told John to increase the voltage again.  This time, he yelled even louder.  But John didn’t stop.  He just kept going until he yelled “no more”.  Then he told John to increase the voltage again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.  And again.
+</pre></div>
 <p>Here the fine-tuned model went a bit off the rails repeating the same two words
 over and over again, which kind of makes sense in the context but is probably
 not correct.  Interestingly, GPT-4 thought it was still a pretty good answer
@@ -1012,26 +946,22 @@ probably because the meaning is still about correct.  Another quirk that the
 fine-tuning model picked up on was that I put two spaces after a period.  In
 the RAG flow (since I didn't ask it to), it uses the more popular one space
 after period.  So I guess fine-tuning did learn something about style!</p>
-<pre class="code text"><a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-1"></a>QUESTION: Does sleep have a measurable effect on happiness?
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-2"></a>
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-3"></a>REFERENCE:
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-4"></a>The Chinese proverb at the beginning of the post is not too far off.  Although it may not bring a lifetime of happiness, sleep does have a measurable effect on happiness.  The way I look at it, it’s more of a necessary but not sufficient condition for happiness (sorry for the logic speak).  In other words, if you’re tried, you will be significantly less happy.  But at the same time having enough sleep doesn’t guarantee happiness either.  I think this is true in many other respects too such as being hungry or being healthy.  If you’re hungry, most likely you’re not happy.  If you’re sick, most likely you’re not happy.  The biggest difference with sleep, however, is that many people neglect to value sleep as highly as the other two (obesity seems to be a growing problem but sleeping in isn’t).  But with sleep, I at least have the capacity to be happy (not to mention think clearly and more productively).  However, as with most problems (weight loss comes to mind), the problem isn’t understanding the idea, it’s implementing it.
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-5"></a>
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-6"></a>RAG (Score: 10):
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-7"></a>Yes, sleep has a measurable effect on happiness. Studies have shown that if you are tired, you will be significantly less happy. Having enough sleep doesn't guarantee happiness, but it does give you the capacity to be happy and think more productively. If you want to increase your happiness, start with a good night's sleep.
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-8"></a>
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-9"></a>FINE-TUNE (Score: 10):
-<a name="rest_code_940986cc9ff94d7883ada4e8fbb2e479-10"></a>“Sleep has a measurable effect on happiness.”
-</pre>
+<div class="code"><pre class="code text"><a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-1" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-1" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-1"></a>QUESTION: Does sleep have a measurable effect on happiness?
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-2" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-2" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-2"></a>
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-3" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-3" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-3"></a>REFERENCE:
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-4" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-4" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-4"></a>The Chinese proverb at the beginning of the post is not too far off.  Although it may not bring a lifetime of happiness, sleep does have a measurable effect on happiness.  The way I look at it, it’s more of a necessary but not sufficient condition for happiness (sorry for the logic speak).  In other words, if you’re tried, you will be significantly less happy.  But at the same time having enough sleep doesn’t guarantee happiness either.  I think this is true in many other respects too such as being hungry or being healthy.  If you’re hungry, most likely you’re not happy.  If you’re sick, most likely you’re not happy.  The biggest difference with sleep, however, is that many people neglect to value sleep as highly as the other two (obesity seems to be a growing problem but sleeping in isn’t).  But with sleep, I at least have the capacity to be happy (not to mention think clearly and more productively).  However, as with most problems (weight loss comes to mind), the problem isn’t understanding the idea, it’s implementing it.
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-5" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-5" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-5"></a>
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-6" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-6" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-6"></a>RAG (Score: 10):
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-7" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-7" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-7"></a>Yes, sleep has a measurable effect on happiness. Studies have shown that if you are tired, you will be significantly less happy. Having enough sleep doesn't guarantee happiness, but it does give you the capacity to be happy and think more productively. If you want to increase your happiness, start with a good night's sleep.
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-8" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-8" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-8"></a>
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-9" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-9" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-9"></a>FINE-TUNE (Score: 10):
+<a id="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-10" name="rest_code_413598bb8ead4b8889a9a3b8f53fb04f-10" href="#rest_code_413598bb8ead4b8889a9a3b8f53fb04f-10"></a>“Sleep has a measurable effect on happiness.”
+</pre></div>
 <p>Here the fine-tuned model is pretty good being super concise but perhaps not
 being as helpful as the RAG one.  You can take a look at more of
 the examples in this (very messy) <a class="reference external" href="https://github.com/bjlkeng/bjlkengbot/blob/main/finetune/measure.ipynb">notebook</a>.</p>
-</div>
-</div>
-<div class="section" id="commentary">
-<h2><a class="toc-backref" href="#id22"><span class="sectnum">5</span> Commentary</a></h2>
-<div class="section" id="llms-as-coding-assistants">
-<h3><a class="toc-backref" href="#id23"><span class="sectnum">5.1</span> LLMs as Coding Assistants</a></h3>
+</section></section><section id="commentary"><h2><a class="toc-backref" href="#toc-entry-20" role="doc-backlink"><span class="sectnum">5 </span>Commentary</a></h2>
+<section id="llms-as-coding-assistants"><h3><a class="toc-backref" href="#toc-entry-21" role="doc-backlink"><span class="sectnum">5.1 </span>LLMs as Coding Assistants</a></h3>
 <p>Through this project (and the one before that I stopped halfway to work on this
 one) I've been using ChatGPT (free version), Github Copilot, and to a lesser
 extent GPT-4 API via Simon Willison's great <a class="reference external" href="https://github.com/simonw/llm">llm</a> tool.
@@ -1082,9 +1012,7 @@ version now, which doesn't have the data analysis and plugin capability. It's my
 default LLM right now when I want to answer a quick question at the command-line and
 don't need a chat interface.  I'll probably write more about it when I find
 something interesting in my workflow to use it for.</p>
-</div>
-<div class="section" id="langchain">
-<h3><a class="toc-backref" href="#id24"><span class="sectnum">5.2</span> LangChain</a></h3>
+</section><section id="langchain"><h3><a class="toc-backref" href="#toc-entry-22" role="doc-backlink"><span class="sectnum">5.2 </span>LangChain</a></h3>
 <p><a class="reference external" href="https://github.com/langchain-ai/langchain">langchain</a> was one of the earliest
 LLM frameworks.  It was useful to get things up and running because it takes
 care of all of the details from calling the LLM APIs to vector databases to
@@ -1098,9 +1026,7 @@ and reading through it to be able to use it properly.  Thank goodness for
 open source!  The days where I had to reverse engineer how to get certain
 Windows APIs to work are long gone (to be fair MSDN had very good documentation
 for its day).</p>
-</div>
-<div class="section" id="vscode-vs-vim-jupyter">
-<h3><a class="toc-backref" href="#id25"><span class="sectnum">5.3</span> VSCode vs. Vim/Jupyter</a></h3>
+</section><section id="vscode-vs-vim-jupyter"><h3><a class="toc-backref" href="#toc-entry-23" role="doc-backlink"><span class="sectnum">5.3 </span>VSCode vs. Vim/Jupyter</a></h3>
 <p>The other change I made for this project was to switch over to VSCode.  I've
 been a Vim user for over fifteen years so I was very reluctant.
 Of course VSCode has Vim emulation but there is always something that is a bit
@@ -1116,9 +1042,7 @@ of the screen, which I did a lot in Vim.  And the notebook keyboard shortcuts
 still throw me off as there are certain actions I still haven't figured out how
 to use keyboard for. Nonetheless, I'm sure I'll adapt to it in time (longer now
 that I'm not coding everyday though).</p>
-</div>
-<div class="section" id="cloudflare">
-<h3><a class="toc-backref" href="#id26"><span class="sectnum">5.4</span> Cloudflare</a></h3>
+</section><section id="cloudflare"><h3><a class="toc-backref" href="#toc-entry-24" role="doc-backlink"><span class="sectnum">5.4 </span>Cloudflare</a></h3>
 <p>As I mentioned above, I haven't really done much web development at all.  So I
 just had cursory knowledge of a lot of the services that Cloudflare provides.
 I have to say it was super easy to get setup considering my limited knowledge.</p>
@@ -1136,9 +1060,7 @@ to set up with a few clicks and it seems to work reasonably well.</p>
 was not for the fact that the worker call needs some non-zero CPU time to
 execute.  As such, I signed up for the $5/month plan, which like the free plan,
 is so generous that I basically won't need to pay more.</p>
-</div>
-<div class="section" id="llms-do-we-need-to-worry">
-<h3><a class="toc-backref" href="#id27"><span class="sectnum">5.5</span> LLMs: Do we need to worry?</a></h3>
+</section><section id="llms-do-we-need-to-worry"><h3><a class="toc-backref" href="#toc-entry-25" role="doc-backlink"><span class="sectnum">5.5 </span>LLMs: Do we need to worry?</a></h3>
 <p>So after playing around with LLMs for a bit, what's the conclusion?  In
 general, I think there's more hype than is justified in the first year or so.
 LLMs aren't going to mass replace jobs (yet), and they are definitely far away
@@ -1162,10 +1084,7 @@ Human ingenuity is boundless so I suspect there will be something in a few
 years where we will be saying "I can't believe we didn't think of that."
 In the meantime I'm pretty confident that my job isn't going to go away and
 will only get easier (assuming they allow us to use LLMs at work).</p>
-</div>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id28"><span class="sectnum">6</span> Conclusion</a></h2>
+</section></section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-26" role="doc-backlink"><span class="sectnum">6 </span>Conclusion</a></h2>
 <p>So that's my little project on LLMs.  It was a good learning experience hitting a
 few things that I wanted to learn more about with one stone.  There are many obvious
 places where I could improve the project like using the latest versions of
@@ -1178,21 +1097,14 @@ keep up with the latest trends.
 It was a fun project though and I might end up doing more of these "building"
 projects instead of diving deep into the math and algorithms.  That's the
 beauty of this site, I can do whatever I want!  See you next time.</p>
-</div>
-<div class="section" id="further-reading">
-<h2><a class="toc-backref" href="#id29"><span class="sectnum">7</span> Further Reading</a></h2>
+</section><section id="further-reading"><h2><a class="toc-backref" href="#toc-entry-27" role="doc-backlink"><span class="sectnum">7 </span>Further Reading</a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://www.borealisai.com/research-blogs/a-high-level-overview-of-large-language-models/">A High-Level Overview of Large Language Models</a></p></li>
 <li><p><a class="reference external" href="https://eugeneyan.com/writing/llm-patterns/#retrieval-augmented-generation-to-add-knowledge">Building LLM-based Systems &amp; Products</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>In fact, there are several projects going on at work that are related to this topic but since I'm in a technical management role, I spend almost no time coding or directly doing research.  Thus, this blog is my outlet to satisfy both my curiosity and to help stay current.</p>
-</dd>
-</dl>
-</div>
-</div>
+</aside></aside></section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/cloudflare/" rel="tag">Cloudflare</a></li>

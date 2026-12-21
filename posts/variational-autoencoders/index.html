@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/variational-autoencoders/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../variational-bayes-and-the-mean-field-approximation/" title="Variational Bayes and The Mean-Field Approximation" type="text/html">
 <link rel="next" href="../a-variational-autoencoder-on-the-svnh-dataset/" title="A Variational Autoencoder on the SVHN dataset" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -112,8 +99,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to talk about an incredibly interesting unsupervised
+    <p>This post is going to talk about an incredibly interesting unsupervised
 learning method in machine learning called variational autoencoders.  It's main
 claim to fame is in building generative models of complex distributions like
 handwritten digits, faces, and image segments among others.  The really cool
@@ -150,8 +136,7 @@ focusing on the application of generating new values that look like the
 observed data but check out the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Generative_model">Wikipedia</a>
 article for a better picture of some other applications.</p>
-<div class="admonition admonition-example-1-generative-models">
-<p class="admonition-title">Example 1: Generative Models</p>
+<aside class="admonition admonition-example-1-generative-models"><p class="admonition-title">Example 1: Generative Models</p>
 <ol class="arabic">
 <li><dl>
 <dt>
@@ -224,9 +209,7 @@ be able to reproduce random "0" to "9" 28x28 greyscale digits that, if
 trained well, look like a hand written digit.</p>
 </dd>
 </dl></li>
-</ol>
-</div>
-<p><br></p>
+</ol></aside><p><br></p>
 <h4> 2. An Implicit Generative Model (aka the "decoder") </h4>
 <p>Let's continue to use this handwritten digit as our motivation
 for generative models.  Generating a 28x28 greyscale image that looks like a digit
@@ -289,8 +272,7 @@ in a discontinuity.  This is important because we will eventually want to use
 stochastic gradient descent to learn <span class="math">\(g(z)\)</span> and this implicitly requires
 a smooth function.  We'll see how this probabilistic interpretation plays into
 the loss/objective function below.</p>
-<div class="admonition admonition-inverse-transform-sampling">
-<p class="admonition-title">Inverse Transform Sampling</p>
+<aside class="admonition admonition-inverse-transform-sampling"><p class="admonition-title">Inverse Transform Sampling</p>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_transform_sampling">Inverse transform sampling</a>
 is a method for sampling from any distribution given its cumulative
 distribution function (CDF), <span class="math">\(F(x)\)</span>.
@@ -332,10 +314,8 @@ with CDF of <span class="math">\(F(x) = 1 - e^{-\lambda x}\)</span> for <span cl
 The inverse is defined by <span class="math">\(x = F^{-1}(u) = -\frac{1}{\lambda}\log(1-y)\)</span>.
 Thus, we can sample from an exponential distribution just by iteratively
 evaluating this expression with a uniform randomly distributed number.</p>
-<div class="figure align-center">
-<img alt="Visualization of mapping between a uniform distribution and an exponential one (source: Wikipedia)" src="../../images/Inverse_transformation_method_for_exponential_distribution.jpg" style="height: 300px;"><p class="caption">Figure 1: The <span class="math">\(y\)</span> axis is our uniform random distribution and the <span class="math">\(x\)</span> axis is our exponentially distributed number.  You can see for each point on the <span class="math">\(y\)</span> axis, we can map it to a point on the <span class="math">\(x\)</span> axis.  Even though <span class="math">\(y\)</span> is distributed uniformly, their mapping is concentrated on values closer to <span class="math">\(0\)</span> on the <span class="math">\(x\)</span> axis, matching an exponential distribution (source: Wikipedia).</p>
-</div>
-<p><strong>Extensions</strong></p>
+<figure class="align-center"><img alt="Visualization of mapping between a uniform distribution and an exponential one (source: Wikipedia)" src="../../images/Inverse_transformation_method_for_exponential_distribution.jpg" style="height: 300px;"><figcaption><p>Figure 1: The <span class="math">\(y\)</span> axis is our uniform random distribution and the <span class="math">\(x\)</span> axis is our exponentially distributed number.  You can see for each point on the <span class="math">\(y\)</span> axis, we can map it to a point on the <span class="math">\(x\)</span> axis.  Even though <span class="math">\(y\)</span> is distributed uniformly, their mapping is concentrated on values closer to <span class="math">\(0\)</span> on the <span class="math">\(x\)</span> axis, matching an exponential distribution (source: Wikipedia).</p>
+</figcaption></figure><p><strong>Extensions</strong></p>
 <p>Now instead of starting from a uniform distribution, what happens if we
 want to sample from another distribution, say a normal distribution?
 We just first apply the reverse of the inverse sampling transform
@@ -361,11 +341,8 @@ P(x_1,\ldots, x_n) = P(x_n|x_{n-1}, \ldots,x_1)\ldots P(x_2|x_1)P(x_1) \tag{4}
 then <span class="math">\(x_3|x_2,x_1\)</span>, and so on.  Of course, this implicitly means you
 would have the CDF of each of those distributions available, which
 practically might not be possible.</p>
-</div>
-<div class="figure align-center">
-<img alt="Variational Autoencoder Graphical Model" src="../../images/variational_autoencoder-decoder.png" style="height: 400px;"><p class="caption">Figure 2: A graphical model of a typical variational autoencoder (without a "encoder", just the "decoder"). We're using a modified plate notation: the circles represent variables/parameters, rectangular boxes with a number in the lower right corner to represent multiple instances of the contained variables, and the little diagram in the middle is a representation of a deterministic neural network (function approximator).</p>
-</div>
-<p><br></p>
+</aside><figure class="align-center"><img alt="Variational Autoencoder Graphical Model" src="../../images/variational_autoencoder-decoder.png" style="height: 400px;"><figcaption><p>Figure 2: A graphical model of a typical variational autoencoder (without a "encoder", just the "decoder"). We're using a modified plate notation: the circles represent variables/parameters, rectangular boxes with a number in the lower right corner to represent multiple instances of the contained variables, and the little diagram in the middle is a representation of a deterministic neural network (function approximator).</p>
+</figcaption></figure><p><br></p>
 <p>Writing the model out more formally, we have:</p>
 <div class="math">
 \begin{align*}
@@ -441,7 +418,7 @@ it's inefficient; for each <span class="math">\(x\)</span>, we have to average o
 Using the handwritten digit example, if we're trying to generate a "0", most of
 the values of <span class="math">\(z_m\)</span> sampled from our prior will have a very small
 probability of generating a "0", so we're wasting a lot of computation in
-trying to average over all these samples <a class="footnote-reference brackets" href="#id4" id="id1">1</a>.</p>
+trying to average over all these samples <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <p>Wouldn't it be nice if we could just sample from <span class="math">\(p(z|X=x_i)\)</span> directly
 and only pick <span class="math">\(z\)</span> values that contribute a significant amount to the
 likelihood, thus getting rid the need for the large inefficient summation over
@@ -562,13 +539,11 @@ function from Equation 9 (Note: the squared error comes from the <span class="ma
 of the normal distribution and <a class="reference external" href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence#Kullback.E2.80.93Leibler_divergence_for_multivariate_normal_distributions">KL divergence between two multivariate normals</a>
 is well known); the input and the sampling of the <span class="math">\(z\)</span> values
 is shown in blue.</p>
-<div class="figure align-center">
-<img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder2.png" style="width: 550px;"><p class="caption">Figure 3: An initial attempt at a variational autoencoder without
+<figure class="align-center"><img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder2.png" style="width: 550px;"><figcaption><p>Figure 3: An initial attempt at a variational autoencoder without
 the "reparameterization trick".  Objective functions shown in red.
 We cannot back-propagate through the stochastic sampling operation
 because it is not a continuous deterministic function.</p>
-</div>
-<p>Using this model, we can perform a "forward pass":</p>
+</figcaption></figure><p>Using this model, we can perform a "forward pass":</p>
 <ol class="arabic simple">
 <li><p>Inputting values of <span class="math">\(X=x_i\)</span></p></li>
 <li><p>Computing <span class="math">\(\mu_{z|X}\)</span> and <span class="math">\(\Sigma_{z|X}\)</span> from <span class="math">\(g_{z|X}(X;\phi)\)</span></p></li>
@@ -583,12 +558,10 @@ through the sampling operation.  Since the sampling operation isn't a
 continuous deterministic function, it has no gradient, thus we can't do any
 form of back-propagation.  Fortunately, we can use the "reparameterization
 trick" to circumvent this sampling problem.  This is shown in Figure 4.</p>
-<div class="figure align-center">
-<img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder3.png" style="width: 550px;"><p class="caption">Figure 4: A variational autoencoder with the "reparameterization trick".
+<figure class="align-center"><img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder3.png" style="width: 550px;"><figcaption><p>Figure 4: A variational autoencoder with the "reparameterization trick".
 Notice that all operations between the inputs and objectives are
 continuous deterministic functions, allowing back-propagation to occur.</p>
-</div>
-<p>The key insight is that <span class="math">\(\mathcal{N}(\mu_{z|X}, \Sigma_{z|X})\)</span>
+</figcaption></figure><p>The key insight is that <span class="math">\(\mathcal{N}(\mu_{z|X}, \Sigma_{z|X})\)</span>
 is equivalent to <span class="math">\(\mathcal{N}(0, I) * \Sigma_{z|X} + \mu_{z|X}\)</span>.
 That is, we can just sample from an standard isotropic normal distribution and then
 scale and shift our sample to transform it to a sample from our desired
@@ -694,15 +667,13 @@ we can finally try to generate some new observations using our implicit
 generative model.  Even though we did all that work with the
 "reparameterization trick" and KL divergence, we still only need our implicit
 generative model from Section 2.1.</p>
-<div class="figure align-center">
-<img alt='Variational "Decoder" Diagram' src="../../images/variational_autoencoder4.png" style="width: 250px;"><p class="caption">Figure 5: The generative model component of a variational autoencoder
+<figure class="align-center"><img alt='Variational "Decoder" Diagram' src="../../images/variational_autoencoder4.png" style="width: 250px;"><figcaption><p>Figure 5: The generative model component of a variational autoencoder
 in test mode.</p>
-</div>
-<p>Figure 5 shows our generative model.  To generate a new observation, all
+</figcaption></figure><p>Figure 5 shows our generative model.  To generate a new observation, all
 we have to do is sample from our isotropic normal distribution (our prior
 for our latent variables), and then run it through our neural network.
 The network should have learned how to transform our latent variables into
-the mean of what our training data looks like <a class="footnote-reference brackets" href="#id5" id="id2">2</a>.</p>
+the mean of what our training data looks like <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <p>Note, that our network now only outputs the mean of our generative output,
 we can additionally sample from our actual output distribution if we sample a
 normal distribution with this mean.  In most cases, the mean is probably what
@@ -713,16 +684,14 @@ values for the pixels).</p>
 <p>The nice thing about many of these modern ML techniques is that implementations are
 widely available.  I put together a
 <a class="reference external" href="https://github.com/bjlkeng/sandbox/blob/master/notebooks/variational-autoencoder.ipynb">notebook</a>
-that uses <a class="reference external" href="https://keras.io/">Keras</a> to build a variational autoencoder <a class="footnote-reference brackets" href="#id6" id="id3">3</a>.
+that uses <a class="reference external" href="https://keras.io/">Keras</a> to build a variational autoencoder <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.
 The code is from the Keras convolutional variational autoencoder example and
 I just made some small changes to the parameters.  I also added some annotations
 that make reference to the things we discussed in this post.</p>
 <p>Figure 6 shows a sample of the digits I was able to generate with 64 latent
 variables in the above Keras example.</p>
-<div class="figure align-center">
-<img alt="MNIST digits generated from a variational autoencoder model" src="../../images/generated_digits.png" style="height: 350px;"><p class="caption">Figure 6: MNIST digits generated from a variational autoencoder model.</p>
-</div>
-<p>Not the prettiest hand writing =) We definitely got some decent looking digits
+<figure class="align-center"><img alt="MNIST digits generated from a variational autoencoder model" src="../../images/generated_digits.png" style="height: 350px;"><figcaption><p>Figure 6: MNIST digits generated from a variational autoencoder model.</p>
+</figcaption></figure><p>Not the prettiest hand writing =) We definitely got some decent looking digits
 but also some really weird ones.  Usually the explanation for the weird ones
 are that they're in between two digits or two styles of writing the same digit
 (or maybe I didn't train the network well?).
@@ -754,22 +723,14 @@ that have a solid basis in probability.  Look out for future posts!</p>
 <li><p>"Tutorial on Variational Autoencoders", Carl Doersch, <a class="reference external" href="https://arxiv.org/abs/1606.05908">https://arxiv.org/abs/1606.05908</a></p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Said another way, the posterior distribution for each sample <span class="math">\(p(z|X=x_i)\)</span> has some distinctive shape that is probably very different from the prior <span class="math">\(p(z)\)</span>.  If we sample any given <span class="math">\(z_m\sim Z\)</span> (which has distribution <span class="math">\(p(z)\)</span>), then most of those samples will have low <span class="math">\(p(Z=z_m|X=x_i)\)</span> because the distributions have vastly different shapes.  This implies that, <span class="math">\(p(X=x_i|Z=z_m)\)</span> (recall Bayes theorem) will also be low, which implies little contribution to our likelihood in Equation 7.</p>
-</dd>
-<dt class="label" id="id5"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>If you find this a bit confusing, here's another explanation.  The only reason we did all the work on the "encoder" part was to generate a good distribution for <span class="math">\(z|X\)</span>.  That is given an <span class="math">\(x_i\)</span>, find the likely <span class="math">\(z\)</span> values.  However, we made sure that when we average over all the <span class="math">\(X\)</span> observations, our average <span class="math">\(z\)</span> values would still match our prior <span class="math">\(p(z)\)</span> isotropic normal distribution via the KL divergence.  That means, sampling for our isotropic normal distribution should still give us likely values for <span class="math">\(z\)</span>.</p>
-</dd>
-<dt class="label" id="id6"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>I initially just tried to use this example with just my CPU but it was painfully slow (~ 5+ min/epoch).  So I embarked on a multi-week journey to buy a modern GPU, re-build my computer and dual-boot Linux (vs. using a virtual machine).  The speed-up was quite dramatic, now it's around ~15 secs/epoch.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/generative-models/" rel="tag">generative models</a></li>

@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../label-refinery/" title="Label Refinery: A Softer Approach" type="text/html">
 <link rel="next" href="../pixelcnn/" title="PixelCNN" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -116,8 +103,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>It took a while but I'm back!  This post is kind of a digression (which seems
+    <p>It took a while but I'm back!  This post is kind of a digression (which seems
 to happen a lot) along my journey of learning more about probabilistic
 generative models.  There's so much in ML that you can't help learning a lot
 of random things along the way.  That's why it's interesting, right?</p>
@@ -172,21 +158,18 @@ estimate of this expectation with <span class="math">\(\frac{1}{\sqrt{n}}\)</spa
 (by the <a class="reference external" href="https://en.wikipedia.org/wiki/Central_limit_theorem">central limit theorem</a>).
 That is, quadrupling the number of points halves the error.  Let's take a look
 at an example.</p>
-<div class="admonition admonition-example-1-computing-the-expected-number-of-times-to-miss-a-project-deadline-source-1">
-<p class="admonition-title">Example 1: Computing the expected number of times to miss a
+<aside class="admonition admonition-example-1-computing-the-expected-number-of-times-to-miss-a-project-deadline-source-1"><p class="admonition-title">Example 1: Computing the expected number of times to miss a
 project deadline (source [1])</p>
-<div class="figure align-center">
-<img alt="DAG of Tasks" src="../../images/task_dag.png" style="height: 300px;"><p class="caption">Figure 1: The graph of task dependencies (source [1]).</p>
-</div>
-<p>Imagine, we're running a project with 10 distinct steps.  The project
+<figure class="align-center"><img alt="DAG of Tasks" src="../../images/task_dag.png" style="height: 300px;"><figcaption><p>Figure 1: The graph of task dependencies (source [1]).</p>
+</figcaption></figure><p>Imagine, we're running a project with 10 distinct steps.  The project
 has dependencies shown in Figure 1.  Further, the mean time to
 complete each task is listed in Table 1.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: Mean Task Times</caption>
 <colgroup>
-<col style="width: 43%">
-<col style="width: 29%">
-<col style="width: 29%">
+<col style="width: 42.9%">
+<col style="width: 28.6%">
+<col style="width: 28.6%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Task j</p></th>
@@ -259,17 +242,14 @@ This example along with the one below is shown in this: <a class="reference exte
 <p>Now suppose that there is a large penalty if we exceed 70 days.
 Figure 2 shows the proportion of times we exceed 70 days over several Monte
 Carlo simulations with different number of trials.</p>
-<div class="figure align-center">
-<img alt="Estimated probability of occurrence of tasks exceeding 70 days using Monte Carlo simulation." src="../../images/dag_example1.png" style="height: 300px;"><p class="caption">Figure 2: Estimated probability of occurrence of tasks exceeding 70 days using Monte Carlo simulation.</p>
-</div>
-<p>You can see we over- and under-estimate the number of times we exceed 70
+<figure class="align-center"><img alt="Estimated probability of occurrence of tasks exceeding 70 days using Monte Carlo simulation." src="../../images/dag_example1.png" style="height: 300px;"><figcaption><p>Figure 2: Estimated probability of occurrence of tasks exceeding 70 days using Monte Carlo simulation.</p>
+</figcaption></figure><p>You can see we over- and under-estimate the number of times we exceed 70
 days when N is low.  For N={1000, 10000}, we in fact get 0 trials; for
 N={500k, 100k, 500k} it looks like we've overestimating it.  Only when we
 approach 1,000,000 do we get close to the true estimate.  Of course, this
 rare occurrence would give us problems in straight forward Monte Carlo
 simulations, the question is can we do better?</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Importance Sampling </h4>
 <p>It turns out there is a more efficient way to do Monte Carlo simulation and
 it's called <em>importance sampling</em>.  Let's suppose we want to compute
@@ -315,8 +295,7 @@ reasonable.  The only caveat is that since we're using a different distribution
 than the actual, we have to adjust, which is where the extra likelihood ratio
 comes in.</p>
 <p>So why go through all this trouble?  The big result is this theorem:</p>
-<div class="admonition admonition-theorem-1">
-<p class="admonition-title">Theorem 1:</p>
+<aside class="admonition admonition-theorem-1"><p class="admonition-title">Theorem 1:</p>
 <p>Let <span class="math">\(\mu=E_p(f({\bf X}))\)</span>, then <span class="math">\(E_q(\hat{\mu_q}) = \mu\)</span> and
 <span class="math">\(Var_q(\hat{\mu_q}) = \frac{\sigma^2_q}{n}\)</span> where</p>
 <div class="math">
@@ -326,8 +305,7 @@ comes in.</p>
 \tag{5}
 \end{align*}
 </div>
-</div>
-<p>This theorem essentially states that we'll converge to the same value as
+</aside><p>This theorem essentially states that we'll converge to the same value as
 vanilla Monte Carlo sampling but potentially with a tighter variance (Equation 5)
 depending on how we pick <span class="math">\(Q\)</span>.
 Equation 5 follow directly from the fact that <span class="math">\(\hat{\mu_q}\)</span> is a
@@ -352,8 +330,7 @@ However, if you do some careful selection of the importance distribution it can
 be quite efficient.  There are a bunch of diagnostics to check whether or not
 the importance distribution matches.  Check out [1] for a more detailed
 treatment.</p>
-<div class="admonition admonition-example-2-continuing-from-example-1-computing-the-expected-number-of-times-to-miss-a-project-deadline-source-1">
-<p class="admonition-title">Example 2 (Continuing from Example 1): Computing the expected
+<aside class="admonition admonition-example-2-continuing-from-example-1-computing-the-expected-number-of-times-to-miss-a-project-deadline-source-1"><p class="admonition-title">Example 2 (Continuing from Example 1): Computing the expected
 number of times to miss a project deadline (source [1])</p>
 <p>We can use importance sampling to drastically reduce the number of simulations
 that we have to do.  Our importance distributions will be exponential just like
@@ -391,10 +368,8 @@ The critical path in this case is task 1, 2, 4, 10.</p></li>
 (the code is in the same:
 <a class="reference external" href="https://github.com/bjlkeng/sandbox/blob/master/notebooks/vae-importance_sampling/DAG_example.ipynb">notebook</a>).  Notice we're only going up to 1M in this
 graph vs. 5M in the previous one.</p>
-<div class="figure align-center">
-<img alt="Estimated mean using various importance sampling distributions." src="../../images/importance_sampling.png" style="height: 300px;"><p class="caption">Figure 3: Estimated mean using various importance sampling distributions.</p>
-</div>
-<p>We can see that our first strategy (orange) of multiplying all durations
+<figure class="align-center"><img alt="Estimated mean using various importance sampling distributions." src="../../images/importance_sampling.png" style="height: 300px;"><figcaption><p>Figure 3: Estimated mean using various importance sampling distributions.</p>
+</figcaption></figure><p>We can see that our first strategy (orange) of multiplying all durations
 isn't very good.  Since we scale every distribution, we distorted the
 joint distribution too much causing issues (which eventually even out with
 large enough sample size).  While it's convergence looks a
@@ -406,18 +381,15 @@ is better, it's not obvious and it's a bit more of a subtle question.  In
 any case, importance sampling can be extremely efficient with the <em>big</em>
 caveat that you need to pick the right importance distribution for your
 problem.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Estimating Marginal Likelihood in Variational Autoencoders </h4>
 <p>So how does all this help us with autoencoders?  We all know that
 an autoencoder has two parts: a encoder and a decoder (also known as a
 generator).  The latter can be used to sample from a distribution, for example,
 of images.  Starting to sound familiar?  Below is the (ugly) diagram I made of
 a VAE from my post on <a class="reference external" href="../variational-autoencoders/">variational autoencoders</a>.</p>
-<div class="figure align-center">
-<img alt="Variational Autoencoder" src="../../images/variational_autoencoder3.png" style="height: 400px;"><p class="caption">Figure 4: Variational Autoencoder Diagram</p>
-</div>
-<p>You can see the bottom left neural network is the encoder and the top right is
+<figure class="align-center"><img alt="Variational Autoencoder" src="../../images/variational_autoencoder3.png" style="height: 400px;"><figcaption><p>Figure 4: Variational Autoencoder Diagram</p>
+</figcaption></figure><p>You can see the bottom left neural network is the encoder and the top right is
 the generator (or decoder).  After training, we can sample a standard Gaussian,
 feed it into the generator, and out <em>should</em> pop a sample from your original
 data distribution.  The big question is: does it?</p>
@@ -609,17 +581,17 @@ simply is the negative logarithm base 2 likelihood divided by the total number o
 (sub-)pixels.  This is supposed to give the theoretical average number of bits
 you need to encode the information using this encoding scheme (information
 theory result).</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: Importance Sampling Results</caption>
 <colgroup>
-<col style="width: 43%">
-<col style="width: 29%">
-<col style="width: 29%">
+<col style="width: 42.9%">
+<col style="width: 28.6%">
+<col style="width: 28.6%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
 <th class="head"><p>log p(x)</p></th>
-<th class="head"><p>Bits/pixel (<span class="math">\(-log_2 p(x) / pixels\)</span>)</p></th>
+<th class="head"><p>Bits/pixel (<span class="math">\(-\log_2 p(x) / pixels\)</span>)</p></th>
 </tr></thead>
 <tbody>
 <tr>
@@ -723,7 +695,6 @@ distracted by all these other interesting topics!</p>
 <li><p>Previous posts: <a class="reference external" href="../variational-autoencoders/">Variational Autoencoders</a>, <a class="reference external" href="../a-variational-autoencoder-on-the-svnh-dataset/">A Variational Autoencoder on the SVHN dataset</a>, <a class="reference external" href="../semi-supervised-learning-with-variational-autoencoders/">Semi-supervised Learning with Variational Autoencoders</a>, <a class="reference external" href="../autoregressive-autoencoders/">Autoregressive Autoencoders</a>, <a class="reference external" href="../variational-autoencoders-with-inverse-autoregressive-flows/">Variational Autoencoders with Inverse Autoregressive Flows</a></p></li>
 </ul>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/autoregressive/" rel="tag">autoregressive</a></li>

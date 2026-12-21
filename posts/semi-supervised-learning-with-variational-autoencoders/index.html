@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/semi-supervised-learning-with-variational-autoencoders/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../the-hard-thing-about-machine-learning/" title="The Hard Thing about Machine Learning" type="text/html">
 <link rel="next" href="../autoregressive-autoencoders/" title="Autoregressive Autoencoders" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -117,8 +104,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>In this post, I'll be continuing on this variational autoencoder (VAE) line of
+    <p>In this post, I'll be continuing on this variational autoencoder (VAE) line of
 exploration
 (previous posts: <a class="reference external" href="../variational-autoencoders/">here</a> and
 <a class="reference external" href="../a-variational-autoencoder-on-the-svnh-dataset/">here</a>) by
@@ -251,10 +237,8 @@ from observed values to a latent state (<span class="math">\(X\)</span> to <span
 observer will notice that this is actually our variational approximation of the
 posterior (<span class="math">\(q(z|X)\)</span>), which coincidentally is also a neural network (defined
 by <span class="math">\(g_{z|X}\)</span>).  This is visualized in Figure 1.</p>
-<div class="figure align-center">
-<img alt="Vanilla Variational Autoencoder" src="../../images/vanilla_vae.png" style="width: 550px;"><p class="caption">Figure 1: Vanilla Variational Autoencoder</p>
-</div>
-<p>After our VAE has been fully trained, it's easy to see how we can just use the
+<figure class="align-center"><img alt="Vanilla Variational Autoencoder" src="../../images/vanilla_vae.png" style="width: 550px;"><figcaption><p>Figure 1: Vanilla Variational Autoencoder</p>
+</figcaption></figure><p>After our VAE has been fully trained, it's easy to see how we can just use the
 "encoder" to directly help with semi-supervised learning:</p>
 <ol class="arabic simple">
 <li><p>Train a VAE using <em>all</em> our data points (labelled and unlabelled), and
@@ -301,10 +285,8 @@ it is: we will define a approximate posterior function
 However the genius is that we can train this classifier for both labelled <em>and</em>
 unlabelled data by just training this extended VAE.  Figure 2 shows a
 visualization of the network.</p>
-<div class="figure align-center">
-<img alt="M2 Variational Autoencoder for Semi-Supervised Learning" src="../../images/m2_vae.png" style="width: 550px;"><p class="caption">Figure 2: M2 Variational Autoencoder for Semi-Supervised Learning</p>
-</div>
-<p>Now the interesting part is that we have two cases: one where we observe the
+<figure class="align-center"><img alt="M2 Variational Autoencoder for Semi-Supervised Learning" src="../../images/m2_vae.png" style="width: 550px;"><figcaption><p>Figure 2: M2 Variational Autoencoder for Semi-Supervised Learning</p>
+</figcaption></figure><p>Now the interesting part is that we have two cases: one where we observe the
 <span class="math">\(y\)</span> labels and one where we don't.  We have to deal with them differently
 when constructing the approximate posterior <span class="math">\(q\)</span> as well as in the
 variational objective.</p>
@@ -560,15 +542,15 @@ layers.  I didn't do any fine-tuning of the Inception layers.</p></li>
 <p>The datasets I used were MNIST and CIFAR10 with stratified sampling on the
 training data to create the semi-supervised dataset.  The test sets are the
 ones included with the data.  Here are the results for MNIST:</p>
-<table class="colwidths-given">
+<table>
 <caption>Table 1: MNIST Results</caption>
 <colgroup>
-<col style="width: 23%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
+<col style="width: 23.1%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
@@ -625,15 +607,15 @@ gets in the same range.  Interestingly at <span class="math">\(N=100\)</span> th
 use of the unlabelled data do better than a CNN which has so little training
 data it surely is not learning to generalize.  Next, onto CIFAR 10 results
 shown in Table 2.</p>
-<table class="colwidths-given">
+<table>
 <caption>Table 2: CIFAR10 Results</caption>
 <colgroup>
-<col style="width: 23%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
+<col style="width: 23.1%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
+<col style="width: 15.4%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
@@ -700,10 +682,8 @@ My reasoning here is that the CIFAR10 dataset is too complex for the VAE model.
 That is, when I look at the images generated from it, it's pretty hard for me
 to figure out what the label should be.  Take a look at some of the randomly generated
 images from my M2 model:</p>
-<div class="figure align-center">
-<img alt="Images generated from M2 VAE model trained on CIFAR data." src="../../images/m2_images.png" style="width: 350px;"><p class="caption">Figure 3: Images generated from M2 VAE model trained on CIFAR data.</p>
-</div>
-<p>Other people have had similar <a class="reference external" href="https://github.com/dojoteef/dvae">problems</a>.
+<figure class="align-center"><img alt="Images generated from M2 VAE model trained on CIFAR data." src="../../images/m2_images.png" style="width: 350px;"><figcaption><p>Figure 3: Images generated from M2 VAE model trained on CIFAR data.</p>
+</figcaption></figure><p>Other people have had similar <a class="reference external" href="https://github.com/dojoteef/dvae">problems</a>.
 I suspect the <span class="math">\({\bf z}\)</span> Gaussian latent variables are not powerful enough
 to encode the complexity of the CIFAR10 dataset.  I've read somewhere that the
 unimodal nature of the latent variables is thought to be quite limiting, and
@@ -977,7 +957,6 @@ function).  The indicator function essentially filters out the proportion
 for the observed <span class="math">\(y\)</span> value, which is just the PDF of <span class="math">\(q(y|{\bf x})\)</span>,
 our approximate posterior as required.</p>
 <p><br></p>
-</div>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>

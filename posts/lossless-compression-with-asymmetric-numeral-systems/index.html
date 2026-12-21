@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/lossless-compression-with-asymmetric-numeral-systems/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../model-explanability-with-shapley-additive-explanations-shap/" title="Model Explainability with SHapley Additive exPlanations (SHAP)" type="text/html">
 <link rel="next" href="../lossless-compression-with-latent-variable-models-using-bits-back-coding/" title="Lossless Compression with Latent Variable Models using Bits-Back Coding" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,10 +100,9 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>During my undergraduate days, one of the most interesting courses I took was on
+    <p>During my undergraduate days, one of the most interesting courses I took was on
 coding and compression.  Here was a course that combined algorithms,
-probability and secret messages, what's not to like? <a class="footnote-reference brackets" href="#id2" id="id1">1</a> I ended up not going
+probability and secret messages, what's not to like? <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> I ended up not going
 down that career path, at least partially because communications systems had
 its heyday around the 2000s with companies like Nortel and Blackberry and its
 predecessors (some like to joke that all the major theoretical breakthroughs
@@ -192,8 +178,7 @@ talk in terms of "bits".
 I wrote some details on how to think about entropy in my previous post on
 <a class="reference external" href="../maximum-entropy-distributions/">maximum entropy distributions</a> so I won't
 go into much detail now.</p>
-<div class="admonition admonition-example-1-entropy-of-a-discrete-probability-distribution">
-<p class="admonition-title">Example 1: Entropy of a Discrete Probability Distribution</p>
+<aside class="admonition admonition-example-1-entropy-of-a-discrete-probability-distribution"><p class="admonition-title">Example 1: Entropy of a Discrete Probability Distribution</p>
 <p>Imagine we have an alphabet with 3 symbols: <span class="math">\(\{a, b, c\}\)</span>.
 Let random variable <span class="math">\(X\)</span> represent the probability of seeing a symbol
 in a message, and is given by the distribution:
@@ -222,8 +207,7 @@ a more skewed distribution.  This shows a larger idea that uniform
 distributions are the "hardest" to compress (i.e. have the highest entropy)
 because you can't really exploit any asymmetry in the symbol distribution
 -- all of them are equally likely.</p>
-</div>
-<p>One class of lossless compression schemes is called
+</aside><p>One class of lossless compression schemes is called
 <a class="reference external" href="https://en.wikipedia.org/wiki/Entropy_encoding">entropy encoders</a> and they
 exploit the estimated statistical properties of your message in order to get
 pretty close to the theoretical compression limit.  Huffman coding, Arithmetic
@@ -300,8 +284,7 @@ equations generate  (if you exclude the fact that we start at 1).</p></li>
 extend this to non-uniform binary messages.  Our encoding is optimal because we
 were able to spread the evens and odds (over any given range) in proportion to
 their probability.  We'll explore this idea a bit more in the next section.</p>
-<div class="admonition admonition-example-2-encoding-a-binary-string-to-from-a-natural-number">
-<p class="admonition-title">Example 2: Encoding a Binary String to/from a Natural Number</p>
+<aside class="admonition admonition-example-2-encoding-a-binary-string-to-from-a-natural-number"><p class="admonition-title">Example 2: Encoding a Binary String to/from a Natural Number</p>
 <p>Using Equation 3 and 4, let's convert binary string
 <span class="math">\(b_1 b_2 b_3 b_4 b_5 = 10011\)</span> to a natural number.
 Starting with <span class="math">\(x_0=1\)</span>, we have:</p>
@@ -335,8 +318,7 @@ x_5 &amp;= C(x_4, b_5) = 2x_4 + b_5 = 2(25) + 1 = 51 \\
 The number of bits needed to represent our natural number is <span class="math">\(\lceil
 \log_2(51) \rceil = 6\)</span> bits, which is just 1 bit above our ideal entropy of
 5 bits (assuming a uniform distribution).</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Redefining the Odds (and Evens) </h5>
 <p>Let's think about why the naive encoding in the previous section might result
 in an optimal code for a uniform distribution.  For one, it spreads even and odd
@@ -384,10 +366,8 @@ Odds} = N / \frac{1}{p} = N\cdot p\)</span>).  Similarly, we'll see even numbers
 (roughly) every <span class="math">\(\frac{1}{1-p}\)</span>, which also means we'll see (roughly)
 <span class="math">\(N \cdot (1-p)\)</span> in the first <span class="math">\(N\)</span> natural numbers.  So our intuition
 does lead us towards the solution of an optimal code after all!</p>
-<div class="figure align-center">
-<img alt="Distribution of Evens and Odds for Various :math:`p`" src="../../images/ans_even_odd.png" style="height: 200px;"><p class="caption"><strong>Figure 1: Distribution of Evens and Odds for Various :math:`p`</strong></p>
-</div>
-<p>Thinking about this code a bit differently, we are essentially redefining the
+<figure class="align-center"><img alt="Distribution of Evens and Odds for Various :math:`p`" src="../../images/ans_even_odd.png" style="height: 200px;"><figcaption><p><strong>Figure 1: Distribution of Evens and Odds for Various :math:`p`</strong></p>
+</figcaption></figure><p>Thinking about this code a bit differently, we are essentially redefining the
 frequency of evens and odds with this new mapping.  We can see this more
 clearly in Figure 1.  For different values of <span class="math">\(p\)</span>, we can see a repeating
 pattern of where the evens and odds fall.  When <span class="math">\(p=1/2\)</span>, we see an
@@ -479,8 +459,7 @@ Equation 10.  For the <span class="math">\(b_{i+1} = 0\)</span> case, it may not
 calculation but the math should work out (haven't proven it, but my
 implementation works).  In the end, the equations to encode/decode are straight
 forward but the logic of arriving at them is far from it.</p>
-<div class="admonition admonition-example-3-encoding-a-binary-string-to-from-a-natural-number-using-uabs">
-<p class="admonition-title">Example 3: Encoding a Binary String to/from a Natural Number using uABS</p>
+<aside class="admonition admonition-example-3-encoding-a-binary-string-to-from-a-natural-number-using-uabs"><p class="admonition-title">Example 3: Encoding a Binary String to/from a Natural Number using uABS</p>
 <p>Using the same binary string as Example 2,
 <span class="math">\(b_1 b_2 b_3 b_4 b_5 = 10011\)</span>, let's encode it using uABS but
 with <span class="math">\(p=\frac{7}{10}\)</span> (recall we assume that <span class="math">\(p=p_1 &lt; p_0=1-p\)</span>).
@@ -541,10 +520,8 @@ that point.
 So for <span class="math">\(C(x_i, b_{i+1})=3\)</span>, it's mapped to the first odd "slot", and
 for <span class="math">\(C(x_i, b_{i+1})=26\)</span>, it's mapped to the eighth odd "slot".  The
 same thing happens on the even side.</p>
-<div class="figure align-center">
-<img alt="Tabular Visualization of uABS Encoding" src="../../images/ans_ex3.png" style="height: 150px;"><p class="caption"><strong>Figure 2: Tabular Visualization of uABS Encoding</strong></p>
-</div>
-<p>This turns out to be precisely what Equation 10 is doing: for any given
+<figure class="align-center"><img alt="Tabular Visualization of uABS Encoding" src="../../images/ans_ex3.png" style="height: 150px;"><figcaption><p><strong>Figure 2: Tabular Visualization of uABS Encoding</strong></p>
+</figcaption></figure><p>This turns out to be precisely what Equation 10 is doing: for any given
 <span class="math">\(x_i\)</span> it's trying to find the next even/odd "slot" to put
 <span class="math">\(x_{i+1}\)</span> in.
 The yellow lines trace out what an encoding for "10011" would look like.
@@ -552,8 +529,7 @@ Our current number <span class="math">\(x_i\)</span> along with the incoming bit
 defines which "slot" we should go in (the diagonal arrows), and Equation 10
 calculates the next natural number associated with it (the "up" arrows).
 Decoding would follow a similar process but in reverse.</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Range Variant (rANS) </h5>
 <p>We saw that uABS works on a binary alphabet, but we can also apply the same concept
 to an alphabet of any size (with some modifications). The first thing to notice
@@ -577,10 +553,8 @@ and "coloring" each number.  So for an alphabet of size 3, we might color
 things red, green and blue.  Figure 3 shows a few examples with this alphabet
 with <span class="math">\(n=3\)</span> quantization for a few different distributions (this is analogous
 to Figure 1).</p>
-<div class="figure align-center">
-<img alt='Distribution of "blue", "green" and "red" symbols' src="../../images/ans_rans.png" style="height: 200px;"><p class="caption"><strong>Figure 3: Distribution of "blue", "green" and "red" symbols</strong></p>
-</div>
-<p>So how does it work?  It's not too far off from uABS, we use the following equations to encode/decode:</p>
+<figure class="align-center"><img alt='Distribution of "blue", "green" and "red" symbols' src="../../images/ans_rans.png" style="height: 200px;"><figcaption><p><strong>Figure 3: Distribution of "blue", "green" and "red" symbols</strong></p>
+</figcaption></figure><p>So how does it work?  It's not too far off from uABS, we use the following equations to encode/decode:</p>
 <div class="math">
 \begin{align*}
 C(x_i, s_{i+1}) &amp;= \lfloor \frac{x_i}{f_s} \rfloor \cdot 2^n + CDF[s]  \tag{14} + (x_i \bmod f_s)  \\
@@ -613,8 +587,7 @@ this range starting here.</p></li>
 <p>Since we maintain this repeating pattern, we implicitly are maintaining the
 property that we'll see <span class="math">\(x_i \cdot p_s\)</span> "<span class="math">\(s\)</span>" symbols within the
 first <span class="math">\(x_i\)</span> natural numbers.</p>
-<div class="admonition admonition-example-4-encoding-a-ternary-string-to-from-a-natural-number-using-rans">
-<p class="admonition-title">Example 4: Encoding a Ternary String to/from a Natural Number using rANS</p>
+<aside class="admonition admonition-example-4-encoding-a-ternary-string-to-from-a-natural-number-using-rans"><p class="admonition-title">Example 4: Encoding a Ternary String to/from a Natural Number using rANS</p>
 <p>Using the alphabet ['a', 'b', 'c'] with quantization <span class="math">\(n=3\)</span> and distribution
 <span class="math">\([f_a, f_b, f_c]=[5, 2, 1]\)</span> (<span class="math">\(CDF[s] = [0, 5, 7, 8]\)</span>), let's encode the string "abc".
 We need to start with <span class="math">\(x_0=8\)</span> or we won't be able to encode repeated
@@ -662,9 +635,7 @@ x_0 &amp;= D(x_1)
 <p>We can build the same table as Figure 2 except we'll have four rows:
 for <span class="math">\(C(x_i, s_{i+1}), a, b, c\)</span>.  Building the table is left as
 an exercise for the reader :)</p>
-</div>
-<div class="admonition admonition-note-about-the-starting-value-of-math-x-0">
-<p class="admonition-title">Note about the starting value of <span class="math">\(x_0\)</span></p>
+</aside><aside class="admonition admonition-note-about-the-starting-value-of-math-x-0"><p class="admonition-title">Note about the starting value of <span class="math">\(x_0\)</span></p>
 <p>In Example 4, we started on <span class="math">\(x_0=2^n\)</span>.  This is because if we didn't,
 we could get into the situation where we couldn't distinguish certain
 repetitions of strings such as: [a, aa, aaa], for example.  Using Example 4,
@@ -701,8 +672,7 @@ these corner cases.</p>
 <span class="math">\(2^n\)</span> numbers (a base case of sorts), and then from there you can
 apply the formula.  I didn't try this but I think that this is also
 possible.</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Renormalization </h5>
 <p>The astute reader may have already been wondering how this can work in practice.
 It works great when you only have a message of length five or so, but what about a
@@ -720,88 +690,88 @@ play with a number that fits within an integer type.</p>
 <p><strong>Listing 1: Encoding and Decoding rANS Python Pseudocode with Renormalization</strong></p>
 <div class="code"><table class="codetable">
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-1"><code data-line-number=" 1"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-1"></a><span class="n">MASK</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">M</span> <span class="o">-</span> <span class="mi">1</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-1"><code data-line-number=" 1"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-1" name="rest_code_6c346ebbb7264be3894a434609c503e5-1"></a><span class="n">MASK</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">M</span> <span class="o">-</span> <span class="mi">1</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-2"><code data-line-number=" 2"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-2"></a><span class="n">BOUND</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">M</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-2"><code data-line-number=" 2"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-2" name="rest_code_6c346ebbb7264be3894a434609c503e5-2"></a><span class="n">BOUND</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">M</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-3"><code data-line-number=" 3"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-3"></a>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-3"><code data-line-number=" 3"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-3" name="rest_code_6c346ebbb7264be3894a434609c503e5-3"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-4"><code data-line-number=" 4"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-4"></a><span class="c1"># Encoding</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-4"><code data-line-number=" 4"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-4" name="rest_code_6c346ebbb7264be3894a434609c503e5-4"></a><span class="c1"># Encoding</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-5"><code data-line-number=" 5"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-5"></a><span class="n">s</span> <span class="o">=</span> <span class="n">readSymbol</span><span class="p">()</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-5"><code data-line-number=" 5"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-5" name="rest_code_6c346ebbb7264be3894a434609c503e5-5"></a><span class="n">s</span> <span class="o">=</span> <span class="n">readSymbol</span><span class="p">()</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-6"><code data-line-number=" 6"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-6"></a><span class="n">x_test</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="n">n</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">%</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">+</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-6"><code data-line-number=" 6"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-6" name="rest_code_6c346ebbb7264be3894a434609c503e5-6"></a><span class="n">x_test</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="n">n</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">%</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">+</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-7"><code data-line-number=" 7"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-7"></a><span class="k">if</span> <span class="p">(</span><span class="n">x_test</span> <span class="o">&gt;</span> <span class="n">BOUND</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-7"><code data-line-number=" 7"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-7" name="rest_code_6c346ebbb7264be3894a434609c503e5-7"></a><span class="k">if</span> <span class="p">(</span><span class="n">x_test</span> <span class="o">&gt;</span> <span class="n">BOUND</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-8"><code data-line-number=" 8"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-8"></a>    <span class="n">write16bits</span><span class="p">(</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-8"><code data-line-number=" 8"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-8" name="rest_code_6c346ebbb7264be3894a434609c503e5-8"></a>    <span class="n">write16bits</span><span class="p">(</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-9"><code data-line-number=" 9"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-9"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">M</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-9"><code data-line-number=" 9"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-9" name="rest_code_6c346ebbb7264be3894a434609c503e5-9"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">M</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-10"><code data-line-number="10"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-10"></a><span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="n">n</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">%</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">+</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-10"><code data-line-number="10"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-10" name="rest_code_6c346ebbb7264be3894a434609c503e5-10"></a><span class="n">x</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="n">n</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">%</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">])</span> <span class="o">+</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-11"><code data-line-number="11"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-11"></a>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-11"><code data-line-number="11"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-11" name="rest_code_6c346ebbb7264be3894a434609c503e5-11"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-12"><code data-line-number="12"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-12"></a><span class="c1"># Decoding</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-12"><code data-line-number="12"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-12" name="rest_code_6c346ebbb7264be3894a434609c503e5-12"></a><span class="c1"># Decoding</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-13"><code data-line-number="13"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-13"></a><span class="n">s</span> <span class="o">=</span> <span class="n">symbol</span><span class="p">[</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">]</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-13"><code data-line-number="13"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-13" name="rest_code_6c346ebbb7264be3894a434609c503e5-13"></a><span class="n">s</span> <span class="o">=</span> <span class="n">symbol</span><span class="p">[</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">]</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-14"><code data-line-number="14"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-14"></a><span class="n">writeSymbol</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-14"><code data-line-number="14"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-14" name="rest_code_6c346ebbb7264be3894a434609c503e5-14"></a><span class="n">writeSymbol</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-15"><code data-line-number="15"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-15"></a><span class="n">x</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">)</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-15"><code data-line-number="15"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-15" name="rest_code_6c346ebbb7264be3894a434609c503e5-15"></a><span class="n">x</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">x</span> <span class="o">&amp;</span> <span class="n">MASK</span><span class="p">)</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-16"><code data-line-number="16"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-16"></a><span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="n">M</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-16"><code data-line-number="16"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-16" name="rest_code_6c346ebbb7264be3894a434609c503e5-16"></a><span class="k">if</span> <span class="p">(</span><span class="n">x</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="n">M</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_f47df14c25944709b2c609ac55709d77-17"><code data-line-number="17"></code></a></td>
-<td class="code"><code><a name="rest_code_f47df14c25944709b2c609ac55709d77-17"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&lt;&lt;</span> <span class="n">M</span> <span class="o">+</span> <span class="n">read16bits</span><span class="p">()</span>
+<td class="linenos linenodiv"><a href="#rest_code_6c346ebbb7264be3894a434609c503e5-17"><code data-line-number="17"></code></a></td>
+<td class="code"><code><a id="rest_code_6c346ebbb7264be3894a434609c503e5-17" name="rest_code_6c346ebbb7264be3894a434609c503e5-17"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&lt;&lt;</span> <span class="n">M</span> <span class="o">+</span> <span class="n">read16bits</span><span class="p">()</span>
 </code></td>
 </tr>
 </table></div>
@@ -895,20 +865,16 @@ us to get close to the theoretical limit.  We would probably need a message
 length of <span class="math">\(N * 1 / p\)</span> to start approaching that limit.  Unfortunately, since
 I didn't implement renormalization, I couldn't push the message length too much
 further since the numbers got too big.</p>
-<div class="figure align-center">
-<img alt="Experimental Results" src="../../images/ans_uabs.png"><p class="caption"><strong>Figure 4: Experimental Results for uABS (dashed lines are the ideal compression ratio)</strong></p>
-</div>
-<p>Figure 5 show the first set of results for rANS.  Here we used an 256 character
+<figure class="align-center"><img alt="Experimental Results" src="../../images/ans_uabs.png"><figcaption><p><strong>Figure 4: Experimental Results for uABS (dashed lines are the ideal compression ratio)</strong></p>
+</figcaption></figure><p>Figure 5 show the first set of results for rANS.  Here we used an 256 character
 alphabet (8-bits = 1byte) with 15 quantization bits and 24 renormalization
 bits.   Figure 5 shows various distributions for varying message lengths.
 Uniform is self explanatory, <cite>power_X</cite> are normalized power distributions with
 exponent <span class="math">\(X\)</span>.  We see the same pattern of more skewed distributions
 having higher compression and reaching close to theoretical limit with longer
 message sizes.</p>
-<div class="figure align-center">
-<img alt="Experimental Results" src="../../images/rans_msg_len.png"><p class="caption"><strong>Figure 5: Experimental Results for rANS varying message length and distribution (dashed lines are the ideal compression ratio)</strong></p>
-</div>
-<p>Figure 6 shows an ablation study for rANS on quantization bits.  I held constant
+<figure class="align-center"><img alt="Experimental Results" src="../../images/rans_msg_len.png"><figcaption><p><strong>Figure 5: Experimental Results for rANS varying message length and distribution (dashed lines are the ideal compression ratio)</strong></p>
+</figcaption></figure><p>Figure 6 shows an ablation study for rANS on quantization bits.  I held constant
 <cite>power_50</cite> distribution with message length 1000 and varied quantization bits
 and renormalization bits.  <cite>renormalization_bits = add_renorm_bits + quantization_bits</cite>.
 We can see that more precise quantization yields better compression, as
@@ -916,10 +882,8 @@ expected.  It can get closer to the actual <cite>power_50</cite> distribution in
 being a coarse approximation. Varying the renormalization bits relative to quantization
 doesn't seem to have much effect in terms of compression ratio (I suspect there's more to
 it here but I didn't want to spend too much time investigating it).</p>
-<div class="figure align-center">
-<img alt="Experimental Results" src="../../images/rans_quantization.png"><p class="caption"><strong>Figure 6: Experimental Results for rANS varying quantization bits and renormalization bits</strong></p>
-</div>
-<p><br></p>
+<figure class="align-center"><img alt="Experimental Results" src="../../images/rans_quantization.png"><figcaption><p><strong>Figure 6: Experimental Results for rANS varying quantization bits and renormalization bits</strong></p>
+</figcaption></figure><p><br></p>
 <h4> Conclusion </h4>
 <p>Well this post was definitely another tangent that I went off on.  In fact, the
 post I actually wanted to write was ML related but I got side tracked trying to
@@ -1007,14 +971,10 @@ we can see that:</p>
 Equation A.4 resolves to <span class="math">\(- \lceil (- \frac{i}{b-a} - 1) \cdot \frac{a}{b} \rceil = 0\)</span> as required.</p>
 <p><br></p>
 <h4> Notes </h4>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>I actually liked most of the communication theory courses, it was interesting to learn the basics of how wired/wireless signals are transmitted and how they could be modelled using math.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/arithmetic-coding/" rel="tag">Arithmetic Coding</a></li>
             <li><a class="tag p-category" href="../../categories/asymmetric-numeral-systems/" rel="tag">asymmetric numeral systems</a></li>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="../assets/xml/rss.xsl" media="all"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Bounded Rationality (Posts about policy gradients)</title><link>http://bjlkeng.github.io/</link><description></description><atom:link href="http://bjlkeng.github.io/categories/policy-gradients.xml" rel="self" type="application/rss+xml"></atom:link><language>en</language><lastBuildDate>Mon, 21 Dec 2026 03:02:04 GMT</lastBuildDate><generator>Nikola (getnikola.com)</generator><docs>http://blogs.law.harvard.edu/tech/rss</docs><item><title>A Primer on Policy Gradients</title><link>http://bjlkeng.github.io/posts/rl-math/</link><dc:creator>Brian Keng</dc:creator><description>&lt;div&gt;&lt;p&gt;It's been a long time coming, but I finally got around to going deeper on
+reinforcement learning.  In my experience, RL comes up a lot less often in
+real-world problems (that I've worked on) compared to other areas in ML, so I really
+never spent a lot of time digging into it simply because I didn't need to.  In
+cases where it might have fit, usually a simpler solution like a &lt;a class="reference external" href="https://en.wikipedia.org/wiki/Multi-armed_bandit#Contextual_bandit"&gt;contextual
+bandit&lt;/a&gt;
+or some more hacky supervised learning method was good enough.  But now
+that RL is used heavily in LLM post-training and related areas, I thought I
+should have a deeper (read mathematical) understanding of it.&lt;/p&gt;
+&lt;p&gt;In the spirit of trying to keep things shorter &lt;a class="brackets" href="http://bjlkeng.github.io/posts/rl-math/#footnote-1" id="footnote-reference-1" role="doc-noteref"&gt;&lt;span class="fn-bracket"&gt;[&lt;/span&gt;1&lt;span class="fn-bracket"&gt;]&lt;/span&gt;&lt;/a&gt; (which I've failed at
+in this post), it's going to be a concise primer on just the policy gradients
+branch of reinforcement learning.  I got inspired to dig deeper after watching
+Nathan Lambert's RLHF course &lt;a class="citation-reference" href="http://bjlkeng.github.io/posts/rl-math/#lambert" id="citation-reference-1" role="doc-biblioref"&gt;[Lambert]&lt;/a&gt;.  As usual, I dug into the math to gain
+a deeper intuition and ran some &lt;a class="reference internal" href="http://bjlkeng.github.io/posts/rl-math/#experiments"&gt;toy experiments&lt;/a&gt; to demonstrate some of the
+algorithms.  I'm hoping this post will strike a good balance of intuition and
+rigour for some of the big concepts in RL, which have not been obvious to me
+until recently.&lt;/p&gt;
+&lt;p&gt;&lt;a href="http://bjlkeng.github.io/posts/rl-math/"&gt;Read more…&lt;/a&gt; (58 min remaining to read)&lt;/p&gt;&lt;/div&gt;</description><category>actor-critic</category><category>GAE</category><category>math</category><category>mathjax</category><category>policy gradients</category><category>PPO</category><category>REINFORCE</category><category>reinforcement learning</category><category>rl</category><category>TD Learning</category><guid>http://bjlkeng.github.io/posts/rl-math/</guid><pubDate>Mon, 21 Dec 2026 00:49:46 GMT</pubDate></item></channel></rss>

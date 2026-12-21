@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/tensors-tensors-tensors/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../residual-networks/" title="Residual Networks" type="text/html">
 <link rel="next" href="../manifolds/" title="Manifolds: A Gentle Introduction" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -116,8 +103,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to take a step back from some of the machine learning
+    <p>This post is going to take a step back from some of the machine learning
 topics that I've been writing about recently and go back to some basics: math!
 In particular, tensors.  This is a topic that is casually mentioned in machine
 learning papers but for those of us who weren't physics or math majors
@@ -163,13 +149,11 @@ basis, the components will change, but will the magnitude and direction change?
 When changing basis, we're just describing or "viewing" the vector in a
 different way but fundamentally it's still the same old vector.  Figure 1 shows
 a visualization.</p>
-<div class="figure align-center">
-<img alt="A Physical Vector" src="../../images/vector_tensor.png" style="height: 250px;"><p class="caption">Figure 1: The geometric vector A (in red) is the same regardless of what basis
+<figure class="align-center"><img alt="A Physical Vector" src="../../images/vector_tensor.png" style="height: 250px;"><figcaption><p>Figure 1: The geometric vector A (in red) is the same regardless of what basis
 you use (source: Wikipedia).</p>
-</div>
-<p>You can see in Figure 1 that we have a vector <span class="math">\(A\)</span> (in red) that can
+</figcaption></figure><p>You can see in Figure 1 that we have a vector <span class="math">\(A\)</span> (in red) that can
 be represented in two different bases: <span class="math">\(e^1, e^2\)</span> (blue) and <span class="math">\(e_1,
-e_2\)</span> (yellow) <a class="footnote-reference brackets" href="#id4" id="id1">1</a>.  You can see it's the same old vector, it's just that the
+e_2\)</span> (yellow) <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  You can see it's the same old vector, it's just that the
 way we're describing it has changed.  In the former case, we can describe it
 as a <a class="reference external" href="https://en.wikipedia.org/wiki/Coordinate_vector">coordinate vector</a>
 by <span class="math">\([a_1, a_2]\)</span>,
@@ -178,8 +162,7 @@ super/subscripts represent different values, not exponents, which we'll get to
 later, and you can ignore all the other stuff in the diagram).</p>
 <p>So then a geometric vector is the geometric object, <em>not</em> specifically its
 representation in a particular basis.</p>
-<div class="admonition admonition-example-1-a-geometric-vector-in-a-different-basis">
-<p class="admonition-title">Example 1: A geometric vector in a different basis.</p>
+<aside class="admonition admonition-example-1-a-geometric-vector-in-a-different-basis"><p class="admonition-title">Example 1: A geometric vector in a different basis.</p>
 <p>Let's take the vector <span class="math">\(v\)</span> as <span class="math">\([a, b]\)</span> in the standard Euclidean
 basis: <span class="math">\([1, 0]\)</span> and <span class="math">\([0, 1]\)</span>.  Another way to write this is as:</p>
 <div class="math">
@@ -283,8 +266,7 @@ v = a \begin{bmatrix} 1 \\ 0 \end{bmatrix}
 \tag{8}
 \end{equation*}
 </div>
-</div>
-<p>So Example 1 shows us how a vector represents the same thing regardless of
+</aside><p>So Example 1 shows us how a vector represents the same thing regardless of
 what basis you happen to be working in.  As you might have guessed,
 these geometric vectors are tensors!  Since it has one physical axis,
 it is said to be a <em>rank=1</em> tensor.  A scalar is said to be a <em>rank=0</em> tensor,
@@ -306,16 +288,14 @@ we're working in).</p></li>
 </ul>
 <p>Just to drive the first point home, Example 2 shows an example of a tuple
 that might look like it represents a tensor but does not.</p>
-<div class="admonition admonition-example-2-non-tensors">
-<p class="admonition-title">Example 2: Non-Tensors</p>
+<aside class="admonition admonition-example-2-non-tensors"><p class="admonition-title">Example 2: Non-Tensors</p>
 <p>We can represent the height, width and length of a box as an ordered list
 of numbers: <span class="math">\([10, 20, 15]\)</span>.  However, this is not a tensor because if
 we change our basis, the height, width and length of the box don't change,
 they stay the same.  Tensors, however, have specific rules of how to change
 their representation when the basis changes.  Therefore, this tuple is not
 a tensor.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Covariant vs. Contravariant Tensors </h4>
 <p>In the last section, we saw how geometric vectors as tensors are invariant to
 basis transformations and how you have to multiply the inverse of the basis
@@ -350,7 +330,7 @@ u_\alpha = [ v_0, v_1, v_2 ]   \tag{10}
 \end{equation*}
 </div>
 <p>Now covectors are a little bit harder to explain than contravariant vectors
-because the examples of them are more abstract than geometric vectors <a class="footnote-reference brackets" href="#id5" id="id2">2</a>.
+because the examples of them are more abstract than geometric vectors <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.
 First, they do <em>not</em> represent geometric vectors (or else they'd be
 contravariant).  Instead, we should think of them as a linear function that
 takes a vector as input (in a particular basis) and maps it to a scalar, i.e.:</p>
@@ -365,8 +345,7 @@ are in.  In contrast, a contravariant vector like a geometric vector, takes no
 input and produces an output, which is just itself (the geometric vector).
 This is a common theme we'll see in tensors: input, output, and independent of
 basis.  Let's take a look at an example of how covectors arise.</p>
-<div class="admonition admonition-example-3-a-differential-as-a-covariant-vector">
-<p class="admonition-title">Example 3: A differential as a Covariant Vector</p>
+<aside class="admonition admonition-example-3-a-differential-as-a-covariant-vector"><p class="admonition-title">Example 3: A differential as a Covariant Vector</p>
 <p>Let's define a function and its differential in <span class="math">\(\mathbb{R}^2\)</span> in the
 standard Euclidean basis:</p>
 <div class="math">
@@ -436,8 +415,7 @@ u_R (v_R) &amp;= 3\sqrt{2} (\frac{a}{\sqrt{2}} + \frac{b}{\sqrt{2}})
 \end{align*}
 </div>
 <p>which is precisely the scalar that we got in the Euclidean basis.</p>
-</div>
-<p>Before we move on, I want to introduce some more notation to simply our lives.
+</aside><p>Before we move on, I want to introduce some more notation to simply our lives.
 From Equation 11, using some new notation, we can re-write covector
 <span class="math">\(u_\alpha\)</span> with input geometric vector <span class="math">\(v^\alpha\)</span> (specified by
 their coordinates in the same basis) as:</p>
@@ -517,8 +495,7 @@ inverse transform (contravariant), nor just the forward transform (covariant),
 we're doing both, which hints that this is a (1,1)-tensor!  Indeed, this is
 our first example of a rank 2 tensor, which usually is represented as a matrix
 (e.g. 2 axes).</p>
-<div class="admonition admonition-example-4-a-linear-transformation-as-a-1-1-tensor">
-<p class="admonition-title">Example 4: A Linear Transformation as a (1,1)-Tensor</p>
+<aside class="admonition admonition-example-4-a-linear-transformation-as-a-1-1-tensor"><p class="admonition-title">Example 4: A Linear Transformation as a (1,1)-Tensor</p>
 <p>Let's start with a simple linear transformation in our standard
 Euclidean basis:</p>
 <div class="math">
@@ -593,8 +570,7 @@ R^{-1}(L{\bf v}) &amp;= \begin{bmatrix} \frac{1}{\sqrt{2}} &amp; \frac{1}{\sqrt{
 \end{align*}
 </div>
 <p>which we can see is the same as Equation 23.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Bilinear Forms </h4>
 <p>We'll start off by introducing a not-so-familiar idea (at least by name)
 called the <a class="reference external" href="https://en.wikipedia.org/wiki/Bilinear_form">bilinear form</a>.
@@ -656,7 +632,7 @@ most important tensors around: the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Metric_tensor">Metric Tensor</a>.
 In fact, it's probably one of the top reasons people start to learn about tensors
 (and the main motivation for this post).</p>
-<p>The definition is a lot simpler because it's just a special kind of bilinear <a class="footnote-reference brackets" href="#id6" id="id3">3</a>:</p>
+<p>The definition is a lot simpler because it's just a special kind of bilinear <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>:</p>
 <blockquote>
 <p>A metric tensor at a point <span class="math">\(p\)</span> is a function <span class="math">\(g_p({\bf x}_p, {\bf y}_p)\)</span>
 which takes a pair of (tangent) vectors <span class="math">\({\bf x}_p, {\bf y}_p\)</span> at <span class="math">\(p\)</span>
@@ -714,8 +690,7 @@ cos(\theta) &amp;= \frac{g_{ij} u^i v^j}{||{\bf u}|| ||{\bf v}||} \\
 </div>
 <p>The next example shows that the distance and angle are truly invariant between
 a change in basis if we use our new metric tensor definition.</p>
-<div class="admonition admonition-example-5-computing-distance-and-angle-with-the-metric-tensor">
-<p class="admonition-title">Example 5: Computing Distance and Angle with the Metric Tensor</p>
+<aside class="admonition admonition-example-5-computing-distance-and-angle-with-the-metric-tensor"><p class="admonition-title">Example 5: Computing Distance and Angle with the Metric Tensor</p>
 <p>Let's begin by defining two vectors in our standard Euclidean basis:</p>
 <div class="math">
 \begin{equation*}
@@ -821,8 +796,7 @@ cos(\theta) &amp;= \frac{\tilde{g_{ij}} \tilde{u}^i \tilde{v}^j}{||\tilde{\bf u}
 \end{align*}
 </div>
 <p>which line up with the calculations we did in our original basis.</p>
-</div>
-<p>The metric tensor comes up a lot in many different contexts (look out for
+</aside><p>The metric tensor comes up a lot in many different contexts (look out for
 future posts) because it helps define what we mean by "distance" and "angle".
 Again, I'd encourage you to check out the videos in [1].  He's got a dozen or
 so videos with some great derivations and intuition on the subject.  It goes in
@@ -843,11 +817,11 @@ components it has (not to be confused with the dimension of each "axis").</p></l
 covariant components with rank <span class="math">\(n+m\)</span>.</p></li>
 </ul>
 <p>We've looked at four different types of tensors:</p>
-<table class="colwidths-given">
+<table>
 <colgroup>
-<col style="width: 43%">
-<col style="width: 14%">
-<col style="width: 43%">
+<col style="width: 42.9%">
+<col style="width: 14.3%">
+<col style="width: 42.9%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Tensor</p></th>
@@ -913,22 +887,14 @@ that the bilinear transforms like a (0,2)-tensor using matrix notation:</p>
 <p>Note: that we can only write out the matrix representation because we're still
 using rank 2 tensors. When working with higher order tensors, we can't fall back
 on our matrix algebra anymore.</p>
-<dl class="footnote brackets">
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>This is not exactly the best example because it's showing a vector in both contravariant and tangent covector space, which is not exactly the point I'm trying to make here.  But the idea is basically the same: the vector is the same object regardless of what basis you use.</p>
-</dd>
-<dt class="label" id="id5"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>There is a <a class="reference external" href="https://en.wikipedia.org/wiki/Linear_form#Visualizing_linear_functionals">geometric interpretation of covectors</a> are parallel surfaces and the contravariant vectors "piercing" these surfaces.  I don't really like this interpretation because it's kind of artificial and doesn't have any physical analogue that I can think of.</p>
-</dd>
-<dt class="label" id="id6"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>Actually the metric tensor is usually defined more generally in terms of manifolds but I've simplified it here because I haven't quite got to that topic yet!</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/bilinear/" rel="tag">bilinear</a></li>
             <li><a class="tag p-category" href="../../categories/contravariance/" rel="tag">contravariance</a></li>

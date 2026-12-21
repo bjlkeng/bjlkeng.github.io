@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/lossless-compression-with-latent-variable-models-using-bits-back-coding/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../lossless-compression-with-asymmetric-numeral-systems/" title="Lossless Compression with Asymmetric Numeral Systems" type="text/html">
 <link rel="next" href="../hamiltonian-monte-carlo/" title="Hamiltonian Monte Carlo" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -114,8 +101,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>A lot of modern machine learning is related to this idea of "compression", or
+    <p>A lot of modern machine learning is related to this idea of "compression", or
 maybe to use a fancier term "representations".  Taking a huge dimensional space
 (e.g. images of 256 x 256 x 3 pixels = 196608 dimensions) and somehow compressing it into
 a 1000 or so dimensional representation seems like pretty good compression to
@@ -137,29 +123,27 @@ I did while trying to write a toy version of the algorithm.</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#background" id="id3"><span class="sectnum">1</span> Background</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#background" id="toc-entry-1"><span class="sectnum">1 </span>Background</a></p></li>
 <li>
-<p><a class="reference internal" href="#lossless-compression-with-probabilistic-models" id="id4"><span class="sectnum">2</span> Lossless Compression with Probabilistic Models</a></p>
+<p><a class="reference internal" href="#lossless-compression-with-probabilistic-models" id="toc-entry-2"><span class="sectnum">2 </span>Lossless Compression with Probabilistic Models</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#generative-autoregressive-models" id="id5"><span class="sectnum">2.1</span> Generative Autoregressive Models</a></p></li>
-<li><p><a class="reference internal" href="#latent-variable-models" id="id6"><span class="sectnum">2.2</span> Latent Variable Models</a></p></li>
+<li><p><a class="reference internal" href="#generative-autoregressive-models" id="toc-entry-3"><span class="sectnum">2.1 </span>Generative Autoregressive Models</a></p></li>
+<li><p><a class="reference internal" href="#latent-variable-models" id="toc-entry-4"><span class="sectnum">2.2 </span>Latent Variable Models</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#bits-back-coding" id="id7"><span class="sectnum">3</span> Bits-Back Coding</a></p>
+<p><a class="reference internal" href="#bits-back-coding" id="toc-entry-5"><span class="sectnum">3 </span>Bits-Back Coding</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#theoretical-limit-of-bits-back-coding" id="id8"><span class="sectnum">3.1</span> Theoretical Limit of Bits-Back Coding</a></p></li>
-<li><p><a class="reference internal" href="#issues-affecting-the-efficiency-of-bits-back-coding" id="id9"><span class="sectnum">3.2</span> Issues Affecting The Efficiency of Bits-Back Coding</a></p></li>
+<li><p><a class="reference internal" href="#theoretical-limit-of-bits-back-coding" id="toc-entry-6"><span class="sectnum">3.1 </span>Theoretical Limit of Bits-Back Coding</a></p></li>
+<li><p><a class="reference internal" href="#issues-affecting-the-efficiency-of-bits-back-coding" id="toc-entry-7"><span class="sectnum">3.2 </span>Issues Affecting The Efficiency of Bits-Back Coding</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#implementation-details" id="id10"><span class="sectnum">4</span> Implementation Details</a></p></li>
-<li><p><a class="reference internal" href="#experiments" id="id11"><span class="sectnum">5</span> Experiments</a></p></li>
-<li><p><a class="reference internal" href="#conclusion" id="id12"><span class="sectnum">6</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id13"><span class="sectnum">7</span> References</a></p></li>
-</ul>
-</div>
+<li><p><a class="reference internal" href="#implementation-details" id="toc-entry-8"><span class="sectnum">4 </span>Implementation Details</a></p></li>
+<li><p><a class="reference internal" href="#experiments" id="toc-entry-9"><span class="sectnum">5 </span>Experiments</a></p></li>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-10"><span class="sectnum">6 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#references" id="toc-entry-11"><span class="sectnum">7 </span>References</a></p></li>
+</ul></nav>
 </div>
 <p></p>
 <p><em>2023-10-22: Updated the code and experimental results based on a reader's</em>
@@ -167,8 +151,7 @@ I did while trying to write a toy version of the algorithm.</p>
 where they found a subtle bug in my code.  Fixed the bug and also fixed some
 corner cases scenarios in my bitsback implementation.  Now I get something
 closer to the paper.</em></p>
-<div class="section" id="background">
-<h2><a class="toc-backref" href="#id3"><span class="sectnum">1</span> Background</a></h2>
+<section id="background"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Background</a></h2>
 <p>A <strong>latent (or hidden) variable model</strong> is a statistical model where
 you <em>don't</em> observe some of the variables (or in many cases, you create additional
 intermediate unobserved variables to make the problem more tractable).  This
@@ -205,9 +188,7 @@ from back-to-front (this will be useful for our discussion below).
 My post on <a class="reference external" href="../lossless-compression-with-asymmetric-numeral-systems/">Lossless Compression with Asymmetric Numeral Systems</a> gives a
 much better intuition on the whole process and discusses a few variations and
 implementation details.</p>
-</div>
-<div class="section" id="lossless-compression-with-probabilistic-models">
-<h2><a class="toc-backref" href="#id4"><span class="sectnum">2</span> Lossless Compression with Probabilistic Models</a></h2>
+</section><section id="lossless-compression-with-probabilistic-models"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Lossless Compression with Probabilistic Models</a></h2>
 <p>Suppose we wanted to perform lossless compression on datum
 <span class="math">\({\bf x}=[x_1,\ldots,x_n]\)</span> composed of a vector (or tensor) of symbols
 (i.e. an image <span class="math">\(\bf x\)</span> made up of <span class="math">\(n\)</span> pixels), and we are given:</p>
@@ -252,8 +233,7 @@ when we're trying to decode the datum, we need to have the datum (encoding is
 not a problem because we have the datum available)!  This circular dependency
 can be resolved by using specific types of models and encoding things in a
 particular order, which is the topic of the next two subsections.</p>
-<div class="section" id="generative-autoregressive-models">
-<h3><a class="toc-backref" href="#id5"><span class="sectnum">2.1</span> Generative Autoregressive Models</a></h3>
+<section id="generative-autoregressive-models"><h3><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">2.1 </span>Generative Autoregressive Models</a></h3>
 <p>A generative autoregressive models simply uses the probability chain rule to model the data:</p>
 <div class="math">
 \begin{equation*}
@@ -266,10 +246,8 @@ for more details.</p>
 <p>When using this type of model with an ANS entropy encoder, we have to be a bit
 careful because it decompresses symbols in the last-in-first-out (stack) order.
 Let's take a closer look in Figure 1.</p>
-<div class="figure align-center">
-<img alt="Entropy Encoding and Decoding with a Generative Autoregressive Model" src="../../images/bbans_autoregressive.png" style="width: 700px;"><p class="caption">Figure 1: Entropy Encoding and Decoding with a Generative Autoregressive Model</p>
-</div>
-<p>From the left side of Figure 1, notice that we have to
+<figure class="align-center"><img alt="Entropy Encoding and Decoding with a Generative Autoregressive Model" src="../../images/bbans_autoregressive.png" style="width: 700px;"><figcaption><p>Figure 1: Entropy Encoding and Decoding with a Generative Autoregressive Model</p>
+</figcaption></figure><p>From the left side of Figure 1, notice that we have to
 reverse the order of the input data to the ANS encoder (the autoregressive
 model receives the input in the usual parallel order though).  This is needed
 because we need to decode the data in the ascending order for the
@@ -292,9 +270,7 @@ since we have to call the model <span class="math">\(n\)</span> times for each c
 The only problem with generative autoregressive models is that they are slow
 because you have to call them <span class="math">\(n\)</span> times.  Perhaps that's why no one is
 interested in this?  In any case, the next method overcomes this problem.</p>
-</div>
-<div class="section" id="latent-variable-models">
-<h3><a class="toc-backref" href="#id6"><span class="sectnum">2.2</span> Latent Variable Models</a></h3>
+</section><section id="latent-variable-models"><h3><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">2.2 </span>Latent Variable Models</a></h3>
 <p>Latent variable models have a set of unobserved variables <span class="math">\(\bf z\)</span> in
 addition to the observed ones <span class="math">\(\bf x\)</span>, giving us a likelihood function
 of <span class="math">\(P(\bf x|\bf z)\)</span>.  We'll usually have a prior distribution
@@ -304,10 +280,8 @@ likely an estimate of it) as well: <span class="math">\(q(\bf z| \bf x)\)</span>
 <p>The key idea with these models is that we need to encode the latent variables
 as well (or else we won't be able to generate the required distributions for
 <span class="math">\(\bf x\)</span>).  Let's take a look at Figure 2 to see how the encoding works.</p>
-<div class="figure align-center">
-<img alt="Entropy Encoding with a Latent Variable Model" src="../../images/bbans_latent_encode.png" style="width: 600px;"><p class="caption">Figure 2: Entropy Encoding with a Latent Variable Model</p>
-</div>
-<p>Starting from the input data, we need to first generate some value for our
+<figure class="align-center"><img alt="Entropy Encoding with a Latent Variable Model" src="../../images/bbans_latent_encode.png" style="width: 600px;"><figcaption><p>Figure 2: Entropy Encoding with a Latent Variable Model</p>
+</figcaption></figure><p>Starting from the input data, we need to first generate some value for our
 latent variable <span class="math">\(\bf z\)</span> so that we can use it with our model <span class="math">\(P(\bf x|\bf z)\)</span>.
 This can be obtained either by sampling the prior (or posterior if available),
 or really any other method that would generate an accurate distribution for <span class="math">\(\bf x\)</span>.
@@ -319,10 +293,8 @@ sensible models), so we can use it with the ANS coder to compress <span class="m
 z\)</span>.  Notice that we cannot use the posterior here because we won't have access
 to <span class="math">\(\bf x\)</span> at decompression time, therefore, would not be able to
 decompress <span class="math">\(\bf z\)</span>.</p>
-<div class="figure align-center">
-<img alt="Entropy Decoding with a Latent Variable Model" src="../../images/bbans_latent_decode.png" style="width: 600px;"><p class="caption">Figure 3: Entropy Decoding with a Latent Variable Model</p>
-</div>
-<p>Decoding is shown in Figure 3 and works basically as the reverse of encoding.
+<figure class="align-center"><img alt="Entropy Decoding with a Latent Variable Model" src="../../images/bbans_latent_decode.png" style="width: 600px;"><figcaption><p>Figure 3: Entropy Decoding with a Latent Variable Model</p>
+</figcaption></figure><p>Decoding is shown in Figure 3 and works basically as the reverse of encoding.
 The major thing to notice is that we have to do operations in a
 last-in-first-out order.  That is, first decode <span class="math">\(\bf z\)</span>, use it to
 generate distributional outputs for the components of <span class="math">\(\bf x\)</span>, then
@@ -333,10 +305,7 @@ continuous but we'll cover that below.  The more interesting question is can we
 do better?  The answer is a resounding "Yes!", and that's what this post is all
 about.  By using a very clever trick you can get some "bits back" to improve
 your compression performance.  Read on to find out more!</p>
-</div>
-</div>
-<div class="section" id="bits-back-coding">
-<h2><a class="toc-backref" href="#id7"><span class="sectnum">3</span> Bits-Back Coding</a></h2>
+</section></section><section id="bits-back-coding"><h2><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">3 </span>Bits-Back Coding</a></h2>
 <p>From the previous section, we know that we can encode and decode data using a
 latent variable model with relative ease.  The big downside is that we're
 "wasting" space by encoding the latent variables.  They're necessary to
@@ -346,12 +315,10 @@ some of this "waste".</p>
 <p>Notice in Figure 2, we randomly sample from (an estimate of) the posterior distribution.
 In some sense, we're introducing new information from the random sample here
 that we must encode.  Instead, why don't we utilize some of the existing bits
-we've encoded to get a "pseudo-random" sample <a class="footnote-reference brackets" href="#id2" id="id1">1</a> ?  Figure 4 shows the encoding
+we've encoded to get a "pseudo-random" sample <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> ?  Figure 4 shows the encoding
 process in more detail.</p>
-<div class="figure align-center">
-<img alt="Bits-Back Encoding with a Latent Variable Model" src="../../images/bbans_bb_encode.png" style="width: 600px;"><p class="caption">Figure 4: Bits-Back Encoding with a Latent Variable Model</p>
-</div>
-<p>The key difference here is that we're decoding the existing bitstream (from
+<figure class="align-center"><img alt="Bits-Back Encoding with a Latent Variable Model" src="../../images/bbans_bb_encode.png" style="width: 600px;"><figcaption><p>Figure 4: Bits-Back Encoding with a Latent Variable Model</p>
+</figcaption></figure><p>The key difference here is that we're decoding the existing bitstream (from
 previous data that we've compressed) to generate a (pseudo-) random sample <span class="math">\(\bf z\)</span>
 using the posterior distribution.  This replaces the random sampling we
 did in Figure 2.  Since the existing bitstream was encoded using a different
@@ -360,19 +327,15 @@ about this trick is that we're still going to encode <span class="math">\(\bf z\
 any bits we've popped off the bitstream to generate our pseudo-random sample,
 we get "back" (that is, aren't require to be on the bitstream anymore).  This
 <em>reduces</em> the effective average size of encoding each datum + latent variables.</p>
-<div class="figure align-center">
-<img alt="Bits-Back Decoding with a Latent Variable Model" src="../../images/bbans_bb_decode.png" style="width: 600px;"><p class="caption">Figure 5: Bits-Back Decoding with a Latent Variable Model</p>
-</div>
-<p>Figure 5 shows decoding with Bits-Back.  It is the same as latent variable
+<figure class="align-center"><img alt="Bits-Back Decoding with a Latent Variable Model" src="../../images/bbans_bb_decode.png" style="width: 600px;"><figcaption><p>Figure 5: Bits-Back Decoding with a Latent Variable Model</p>
+</figcaption></figure><p>Figure 5 shows decoding with Bits-Back.  It is the same as latent variable
 decoding with the exception that we have to "put back" the bits we took off
 originally.  Since our ANS encoding and decoding are lossless, the bits we
 put back should be exactly the bits we took off.  The number of bits we
 removed/put back will be dependent on the posterior distribution and the bits that
 were originally there.</p>
-<div class="figure align-center">
-<img alt="Visualization of Bitstream for Bits-Back Coding" src="../../images/bbans_bitstream_view.png" style="width: 600px;"><p class="caption">Figure 6: Visualization of Bitstream for Bits-Back Coding</p>
-</div>
-<p>To get a better sense of how it works, Figure 6 shows a visualization of
+<figure class="align-center"><img alt="Visualization of Bitstream for Bits-Back Coding" src="../../images/bbans_bitstream_view.png" style="width: 600px;"><figcaption><p>Figure 6: Visualization of Bitstream for Bits-Back Coding</p>
+</figcaption></figure><p>To get a better sense of how it works, Figure 6 shows a visualization of
 encoding and decoding two data points.  Colors represent the different
 data: green for existing bitstream, blue for <span class="math">\(\bf x^1\)</span>, and orange for <span class="math">\(\bf x^2\)</span>
 (superscript represents data point index).  The different shades represent either
@@ -386,8 +349,7 @@ time.  Decoding is the reverse operation of encoding: decode <span class="math">
 <span class="math">\(\bf x\)</span>, put back the removed bits by utilizing the posterior
 distribution (which is conditional on the <span class="math">\(\bf x\)</span> we just decoded).
 And this repeats until all data has been decoded.</p>
-<div class="section" id="theoretical-limit-of-bits-back-coding">
-<h3><a class="toc-backref" href="#id8"><span class="sectnum">3.1</span> Theoretical Limit of Bits-Back Coding</a></h3>
+<section id="theoretical-limit-of-bits-back-coding"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">3.1 </span>Theoretical Limit of Bits-Back Coding</a></h3>
 <p>Turning back to some more detailed mathematical analysis, let's see how good
 Bits-Back is theoretically.  We'll start off with a few assumptions:</p>
 <ol class="arabic simple">
@@ -443,9 +405,7 @@ So <em>theoretically</em> if we're able to satisfy all the assumptions and have 
 exact posterior then we'll have a really good compressor!  Of course, we'll never
 be in this theoretic ideal situation, we'll discuss some of the issues that
 reduce this efficiency in the next subsection.</p>
-</div>
-<div class="section" id="issues-affecting-the-efficiency-of-bits-back-coding">
-<h3><a class="toc-backref" href="#id9"><span class="sectnum">3.2</span> Issues Affecting The Efficiency of Bits-Back Coding</a></h3>
+</section><section id="issues-affecting-the-efficiency-of-bits-back-coding"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">3.2 </span>Issues Affecting The Efficiency of Bits-Back Coding</a></h3>
 <p><strong>Transmitting the Model</strong>: All the above discussion assumes that the sender
 and receiver have access to the latent variable model but that needs to be sent
 as well!  The assumption here is that the model would be so generally applicable
@@ -527,10 +487,7 @@ inefficiency because the whole point of this method is to get "bits back" so
 it's difficult to retrieve a truly random sample.  From [1], the effect of this
 wasn't so clear but they have some theoretical discussion referencing some
 prior work.</p>
-</div>
-</div>
-<div class="section" id="implementation-details">
-<h2><a class="toc-backref" href="#id10"><span class="sectnum">4</span> Implementation Details</a></h2>
+</section></section><section id="implementation-details"><h2><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">4 </span>Implementation Details</a></h2>
 <p>There were three main parts to my toy implementation: the ANS algorithm, a variational
 autoencoder, and the Bits-Back algorithm.  Below are some details on each.  You
 can find the code I used here on my <a class="reference external" href="https://github.com/bjlkeng/sandbox/tree/master/bitsback">Github</a>.</p>
@@ -632,10 +589,7 @@ doesn't affect too much.</p></li>
 <li><p>Again, I had to be careful not to implicitly convert some of the integer values to floats.
 So in some places, I do some explicit casting of <cite>astype(np.uint64)</cite> so the values don't
 get all mixed up when I send them into ANS.</p></li>
-</ul>
-</div>
-<div class="section" id="experiments">
-<h2><a class="toc-backref" href="#id11"><span class="sectnum">5</span> Experiments</a></h2>
+</ul></section><section id="experiments"><h2><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">5 </span>Experiments</a></h2>
 <p>My compression results for MNIST (regular, non-binarized) are shown in Table 1.
 My implementation can achieve 1.5264 bits/pixel (i.e. on average a pixel uses
 1.53 bits to represent it) vs. other implementations of 1.4 or less.
@@ -643,11 +597,11 @@ That's not half bad (better than my original implementation which had a bug wher
 got closer to 1.9 bits/pixel)!  I was at least able to beat gzip, which says something.
 It still feels kind of far from [1] at 1.41, but it feels like I got the main theoretical
 parts worked out.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: Compression Rates for MNIST (bits/pixel)</caption>
 <colgroup>
-<col style="width: 60%">
-<col style="width: 40%">
+<col style="width: 60.0%">
+<col style="width: 40.0%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Compressor</p></th>
@@ -696,9 +650,7 @@ approach the proper implementations.  As a toy implementation, I will make the b
 that I coded it in a way that's a bit more clear than [1]'s implementation (and
 has this handy write up) so maybe it's better for educational purposes?  I'll
 let you be the judge of that.</p>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id12"><span class="sectnum">6</span> Conclusion</a></h2>
+</section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">6 </span>Conclusion</a></h2>
 <p>So there you have it, a method for lossless compression using ML!  This mix of discrete
 problems (e.g. compression) and ML is an incredibly interesting direction.  If
 I get some time (and who knows when that will be), I'm definitely going to be
@@ -706,24 +658,17 @@ looking into some more of these topics.  But on this lossless compression topic,
 probably done for now.  There's another topic that I've been excited about recently
 and have already started to go down that rabbit hole, so expect one (probably more)
 posts on that subject.  Hope everyone is staying safe!</p>
-</div>
-<div class="section" id="references">
-<h2><a class="toc-backref" href="#id13"><span class="sectnum">7</span> References</a></h2>
+</section><section id="references"><h2><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">7 </span>References</a></h2>
 <ul class="simple">
 <li><p>Previous posts: <a class="reference external" href="../variational-autoencoders/">Variational Autoencoders</a>, <a class="reference external" href="../lossless-compression-with-asymmetric-numeral-systems/">Lossless Compression with Asymmetric Numeral Systems</a>, <a class="reference external" href="../the-expectation-maximization-algorithm/">Expectation Maximization Algorithm</a></p></li>
 <li><p>My implementation on Github: <a class="reference external" href="https://github.com/bjlkeng/sandbox/tree/master/bitsback">notebooks</a></p></li>
 <li><p>[1] "Practical Lossless Compression with Latent Variables using Bits Back Coding", Townsend, Bird, Barber, <a class="reference external" href="https://arxiv.org/abs/1901.04866">ICLR 2019</a>.</p></li>
 <li><p>[2] "Bit-Swap: Recursive Bits-Back Coding for Lossless Compression with Hierarchical Latent Variables", Kingma, Abbeel, Ho, <a class="reference external" href="https://arxiv.org/abs/1905.06845">ICML 2019</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>I'll be using this term "pseudo-random" to describe this faux random sampling process.  I know it's probably not accurate to even call it pseudo-random, but I'm using it colloquially to mean not truly random.</p>
-</dd>
-</dl>
+</aside></aside></section>
 </div>
-</div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/asymmetric-numeral-systems/" rel="tag">asymmetric numeral systems</a></li>
             <li><a class="tag p-category" href="../../categories/bits-back/" rel="tag">Bits-Back</a></li>

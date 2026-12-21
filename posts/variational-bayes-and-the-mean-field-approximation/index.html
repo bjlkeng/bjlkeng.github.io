@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/variational-bayes-and-the-mean-field-approximation/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../the-calculus-of-variations/" title="The Calculus of Variations" type="text/html">
 <link rel="next" href="../variational-autoencoders/" title="Variational Autoencoders" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -112,8 +99,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to cover Variational Bayesian methods and, in particular,
+    <p>This post is going to cover Variational Bayesian methods and, in particular,
 the most common one, the mean-field approximation.  This is a topic that I've
 been trying to understand for a while now but didn't quite have all the background
 that I needed.  After picking up the main ideas from
@@ -154,8 +140,7 @@ long as your approximation is pretty good, you can do all the nice Bayesian
 analysis you like, and the best part is it's relatively easy to compute!</p>
 <p>The next example shows a couple of Bayesian inference problems to make things
 more concrete.</p>
-<div class="admonition admonition-example-1-bayesian-inference-problems">
-<p class="admonition-title">Example 1: Bayesian Inference Problems</p>
+<aside class="admonition admonition-example-1-bayesian-inference-problems"><p class="admonition-title">Example 1: Bayesian Inference Problems</p>
 <ol class="arabic">
 <li>
 <p><strong>Fitting a univariate Gaussian with unknown mean and variance</strong>:
@@ -207,9 +192,7 @@ joint distribution posterior (including both parameters and latent variables):
 <span class="math">\(q(\mu_1,\ldots,\mu_K, \Lambda_1,\ldots, \Lambda_K, \pi, z_1, \ldots, z_N)\)</span>
 that approximates the true posterior in all of these latent variables and parameters.</p>
 </li>
-</ol>
-</div>
-<p>Now that we know our problem, next thing we need to is define what it means to
+</ol></aside><p>Now that we know our problem, next thing we need to is define what it means to
 be a good approximation.  In many of these cases,
 the <a class="reference external" href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence">Kullback-Leibler divergence</a> (KL divergence)
 is a good choice, which is non-symmetric measure of the difference between two
@@ -240,8 +223,7 @@ each partition is independent (a simplifying assumption).</p></li>
 all the other partitions.</p></li>
 </ul>
 <p>Now that we have an overview of this process, let's see how it actually works.</p>
-<div class="admonition admonition-kullback-leibler-divergence">
-<p class="admonition-title">Kullback-Leibler Divergence</p>
+<aside class="admonition admonition-kullback-leibler-divergence"><p class="admonition-title">Kullback-Leibler Divergence</p>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence">Kullback-Leibler divergence</a>
 (aka information gain) is a non-symmetric measure of the difference between
 two probability distributions <span class="math">\(P\)</span> and <span class="math">\(Q\)</span>.  It is defined for discrete
@@ -260,7 +242,7 @@ information entropy because I think it's a bit more intuitive.</p>
 <h5> KL Divergence as Information Gain </h5>
 <p>To quickly summarize, <a class="reference external" href="https://en.wikipedia.org/wiki/Entropy_(information_theory)">entropy</a>
 is the average amount of information or "surprise" for a probability
-distribution <a class="footnote-reference brackets" href="#id5" id="id1">1</a>.  Entropy is defined as for both discrete and continuous distributions:</p>
+distribution <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  Entropy is defined as for both discrete and continuous distributions:</p>
 <div class="math">
 \begin{align*}
 H(P) &amp;:= E_P[I_P(X)] = -\sum_{i=1}^n P(i) \log(P(i)) \\
@@ -315,10 +297,8 @@ is large and <span class="math">\(Q \rightarrow 0\)</span>, the logarithm blows 
 when choosing our approximate distribution <span class="math">\(Q\)</span> to minimize forward KL
 divergence, we want to "cover" all the non-zero parts of <span class="math">\(P\)</span> as best
 we can.  Figure 1 shows a good visualization of this.</p>
-<div class="figure align-center">
-<img alt="Forward KL Divergence (source: `Eric Jang's Blog &lt;http://blog.evjang.com/2016/08/variational-bayes.html&gt;`__)" src="../../images/forward-KL.png" style="height: 300px;"><p class="caption">Figure 1: Forward KL Divergence (source: <a class="reference external" href="http://blog.evjang.com/2016/08/variational-bayes.html">Eric Jang's Blog</a>)</p>
-</div>
-<p>From Figure 1, our original distribution <span class="math">\(P\)</span> is multimodal, while our
+<figure class="align-center"><img alt="Forward KL Divergence (source: `Eric Jang's Blog &lt;http://blog.evjang.com/2016/08/variational-bayes.html&gt;`__)" src="../../images/forward-KL.png" style="height: 300px;"><figcaption><p>Figure 1: Forward KL Divergence (source: <a class="reference external" href="http://blog.evjang.com/2016/08/variational-bayes.html">Eric Jang's Blog</a>)</p>
+</figcaption></figure><p>From Figure 1, our original distribution <span class="math">\(P\)</span> is multimodal, while our
 approximate one <span class="math">\(Q\)</span> is bell shaped.  In the top diagram, if we just try
 to "cover" one of the humps, then the other hump of <span class="math">\(P\)</span> has a large
 mass with a near-zero value of <span class="math">\(Q\)</span>, resulting in a large KL divergence.
@@ -339,10 +319,8 @@ is small, we want <span class="math">\(Q\)</span> to be (proportionally) small t
 might blow up.  Additionally, when <span class="math">\(P\)</span> is large, it doesn't cause us
 any particular problems because it just means the ratio is close to 0.
 Figure 2 shows this visually.</p>
-<div class="figure align-center">
-<img alt="Reverse KL Divergence (source: `Eric Jang's Blog &lt;http://blog.evjang.com/2016/08/variational-bayes.html&gt;`__)" src="../../images/reverse-KL.png" style="height: 300px;"><p class="caption">Figure 2: Reverse KL Divergence (source: <a class="reference external" href="http://blog.evjang.com/2016/08/variational-bayes.html">Eric Jang's Blog</a>)</p>
-</div>
-<p>From Figure 2, we see in the top diagram that if we try to fit our unimodal
+<figure class="align-center"><img alt="Reverse KL Divergence (source: `Eric Jang's Blog &lt;http://blog.evjang.com/2016/08/variational-bayes.html&gt;`__)" src="../../images/reverse-KL.png" style="height: 300px;"><figcaption><p>Figure 2: Reverse KL Divergence (source: <a class="reference external" href="http://blog.evjang.com/2016/08/variational-bayes.html">Eric Jang's Blog</a>)</p>
+</figcaption></figure><p>From Figure 2, we see in the top diagram that if we try to fit our unimodal
 distribution "in-between" the two maxima of <span class="math">\(P\)</span>, the tails cause us
 some problems where <span class="math">\(P\)</span> drops off much faster than <span class="math">\(Q\)</span> causing
 the ratio at those points to blow up.  The bottom diagram shows a better
@@ -356,8 +334,7 @@ could hope for with the shape of our approximation.</p>
 <p>In our use of KL divergence, we'll be using reverse KL divergence, not only
 because of the nice properties above, but for the more practical reason that
 the math works out nicely :p</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> From KL divergence to Optimization </h4>
 <p>Remember what we're trying to accomplish: we have some intractable Bayesian
 inference problem <span class="math">\(P(\theta|X)\)</span> we're trying to compute, where
@@ -413,7 +390,7 @@ Rearranging we get:</p>
             \tag{9}
 \end{align*}
 </div>
-<p>where <span class="math">\(\mathcal{L}\)</span> is called the (negative) <em>variational free energy</em> <a class="footnote-reference brackets" href="#id6" id="id2">2</a>,
+<p>where <span class="math">\(\mathcal{L}\)</span> is called the (negative) <em>variational free energy</em> <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>,
 NOT the likelihood (I don't like the choice of symbols either but that's how it's shown
 in most texts).  Recall that the evidence on the LHS is constant (for a given
 model), thus if we maximize the variational free energy <span class="math">\(\mathcal{L}\)</span>, we
@@ -452,7 +429,7 @@ p(\theta|X) \approx q(\theta) = q(\theta_1, \ldots, \theta_n) = \prod_{i=1}^N q_
 <h5> Deriving the Functional Form of <span class="math">\(q_j(\theta_j)\)</span> </h5>
 <p>From Equation 10, we can plug it back into our variational free energy
 <span class="math">\(\mathcal{L}\)</span> and try to derive the functional form of <span class="math">\(q_j\)</span> using
-variational calculus <a class="footnote-reference brackets" href="#id7" id="id3">3</a>.  Let's start with <span class="math">\(\mathcal{L}\)</span> and try to
+variational calculus <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.  Let's start with <span class="math">\(\mathcal{L}\)</span> and try to
 re-write it isolating the terms for <span class="math">\(q_j(\theta_j)\)</span> in hopes of taking
 a functional derivative afterwards to find the optimal form of the function.
 Note that <span class="math">\(\mathcal{L}\)</span> is a <a class="reference external" href="https://en.wikipedia.org/wiki/Functional_(mathematics)">functional</a> that depends on our
@@ -751,7 +728,7 @@ algorithm to compute <span class="math">\(q(\mu)\)</span> and <span class="math"
 <p>Once we have the parameters for <span class="math">\(q(\mu)\)</span> and <span class="math">\(q(\tau)\)</span>, we can compute
 anything we want such as the mean, variance, 95% credible interval etc.</p>
 <p><br></p>
-<h4> Variational Bayes EM for mixtures of Gaussians <a class="footnote-reference brackets" href="#id8" id="id4">4</a> </h4>
+<h4> Variational Bayes EM for mixtures of Gaussians <a class="brackets" href="#footnote-4" id="footnote-reference-4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a> </h4>
 <p>The previous example of a univariate Gaussian already seems a bit complex
 (one of the downsides for VB) so I just want to mention that we can do this
 for the second case in Example 1 too, the Bayesian Gaussian Mixture Model.
@@ -829,26 +806,16 @@ learning domain but with strong roots in probability.</p>
 <li><p><a class="reference external" href="http://blog.evjang.com/2016/08/variational-bayes.html">A Beginner's Guide to Variational Methods: Mean-Field Approximation</a>, Eric Jang.</p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id5"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>There are a few different ways to intuitively understand information entropy.  See my previous post on <a class="reference external" href="../maximum-entropy-distributions/">Maximum Entropy Distributions</a> for a slightly different explanation.</p>
-</dd>
-<dt class="label" id="id6"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>The term variational free energy is from an alternative interpretation from physics.  As with a lot of ML techniques, this one has its roots in physics where they make great use of probability to model the physical world.</p>
-</dd>
-<dt class="label" id="id7"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>This is one of the parts that I struggled with because many texts skip over this part (probably because it needs variational calculus).  They very rarely show the derivation of the functional form.</p>
-</dd>
-<dt class="label" id="id8"><span class="brackets"><a class="fn-backref" href="#id4">4</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-4" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-4">4</a><span class="fn-bracket">]</span></span>
 <p>This section heavily draws upon the treatment from Murphy's Machine Learning: A Probabilistic Perspective.  You should take a look at it for a more thorough treatment.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/bayesian/" rel="tag">Bayesian</a></li>
             <li><a class="tag p-category" href="../../categories/kullback-leibler/" rel="tag">Kullback-Leibler</a></li>

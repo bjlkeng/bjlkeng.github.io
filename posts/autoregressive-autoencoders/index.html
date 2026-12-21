@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/autoregressive-autoencoders/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../semi-supervised-learning-with-variational-autoencoders/" title="Semi-supervised Learning with Variational Autoencoders" type="text/html">
 <link rel="next" href="../variational-autoencoders-with-inverse-autoregressive-flows/" title="Variational Autoencoders with Inverse Autoregressive Flows" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>You might think that I'd be bored with autoencoders by now but I still
+    <p>You might think that I'd be bored with autoencoders by now but I still
 find them extremely interesting!  In this post, I'm going to be explaining
 a cute little idea that I came across in the paper <a class="reference external" href="https://arxiv.org/pdf/1502.03509.pdf">MADE: Masked Autoencoder
 for Distribution Estimation</a>.
@@ -143,10 +129,8 @@ dimension <span class="math">\(z\)</span> back to a reconstructed version of the
 <span class="math">\(\hat{x}\)</span> is called the <em>decoder</em>.  It's an "autoencoder" because
 it's using the same value <span class="math">\(x\)</span> value on the input and output.  Figure 1
 shows a picture of what this looks like.</p>
-<div class="figure align-center">
-<img alt="Vanilla Autoencoder" src="../../images/autoencoder_structure.png" style="width: 400px;"><p class="caption">Figure 1: Vanilla Autoencoder (source: <a class="reference external" href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia</a>)</p>
-</div>
-<p>From Figure 1, we typically will use a neural network as the encoder and
+<figure class="align-center"><img alt="Vanilla Autoencoder" src="../../images/autoencoder_structure.png" style="width: 400px;"><figcaption><p>Figure 1: Vanilla Autoencoder (source: <a class="reference external" href="https://en.wikipedia.org/wiki/Autoencoder">Wikipedia</a>)</p>
+</figcaption></figure><p>From Figure 1, we typically will use a neural network as the encoder and
 a different (usually similar) neural network as the decoder.  Additionally,
 we'll typically put a sensible loss function on the output to ensure <span class="math">\(x\)</span>
 and <span class="math">\(\hat{x}\)</span> are as close as possible:</p>
@@ -161,8 +145,7 @@ The loss function we use will depend on the form of the data.  For binary data,
 we'll use cross entropy and for real-valued data we'll use the mean squared
 error.  These correspond to modelling <span class="math">\(x\)</span> as a Bernoulli and Gaussian
 respectively (see the box).</p>
-<div class="admonition admonition-negative-log-likelihoods-nll-and-loss-functions">
-<p class="admonition-title">Negative Log-Likelihoods (NLL) and Loss Functions</p>
+<aside class="admonition admonition-negative-log-likelihoods-nll-and-loss-functions"><p class="admonition-title">Negative Log-Likelihoods (NLL) and Loss Functions</p>
 <p>The loss functions we typically use in training machine learning models are
 usually derived by an assumption on the probability distribution of each
 data point (typically assuming identically, independently distributed (IID)
@@ -223,8 +206,7 @@ simplify it (when optimizing) and still get the same point solution:</p>
 estimate of the parameter <span class="math">\(\mu\)</span> i.e. <span class="math">\(\hat{x}\)</span> in this case.  I
 have some more details on this in one of my previous posts on
 <a class="reference external" href="../probabilistic-interpretation-of-regularization/">regularization</a>.</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Losing Your Identity </h5>
 <p>Now this is all well and good but an astute observer will notice that unless we
 put some additional constraints, our autoencoder can just set <span class="math">\(z=x\)</span> (i.e.
@@ -409,10 +391,8 @@ never assign index <span class="math">\(D\)</span> because it will never be used
 in connecting anything to <span class="math">\(D\)</span> (nothing can ever depend on the
 <span class="math">\(D^{\text{th}}\)</span> input).  Figure 2 (from the original paper) shows this
 whole process pictorially.</p>
-<div class="figure align-center">
-<img alt="MADE Masks" src="../../images/made_mask.png" style="width: 450px;"><p class="caption">Figure 2: MADE Masks (Source: <a class="reference external" href="https://arxiv.org/pdf/1502.03509.pdf">[1]</a>)</p>
-</div>
-<p>A few things to notice:</p>
+<figure class="align-center"><img alt="MADE Masks" src="../../images/made_mask.png" style="width: 450px;"><figcaption><p>Figure 2: MADE Masks (Source: <a class="reference external" href="https://arxiv.org/pdf/1502.03509.pdf">[1]</a>)</p>
+</figcaption></figure><p>A few things to notice:</p>
 <ul class="simple">
 <li><p>Output 1 is not connected to anything.  It will just be estimated with a
 single constant parameter derived from the bias node.</p></li>
@@ -487,10 +467,8 @@ get around to playing with RNNs it's not going to be as wonderful but for now
 I quite like it.)</em></p>
 <p>I was able to generate some new digits that are not very pretty, shown
 in Figure 3.</p>
-<div class="figure align-center">
-<img alt="Generated MNIST images using Autoregressive Autoencoder" src="../../images/mnist-made.png" style="width: 400px;"><p class="caption">Figure 3: Generated MNIST images using Autoregressive Autoencoder</p>
-</div>
-<p>It's a bit hard to make out any numbers here.  If you squint hard enough, you
+<figure class="align-center"><img alt="Generated MNIST images using Autoregressive Autoencoder" src="../../images/mnist-made.png" style="width: 400px;"><figcaption><p>Figure 3: Generated MNIST images using Autoregressive Autoencoder</p>
+</figcaption></figure><p>It's a bit hard to make out any numbers here.  If you squint hard enough, you
 can make out some "4"s,  "3"s, "6"s, maybe some "9"s?  The ones in the paper look
 a lot better (although still not perfect, there were definitely some that were
 hard to make out).</p>
@@ -552,7 +530,6 @@ to come!</p>
 <li><p>Github code for "MADE: Masked Autoencoder for Distribution Estimation", <a class="reference external" href="https://github.com/mgermain/MADE">https://github.com/mgermain/MADE</a></p></li>
 </ul>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/autoregressive/" rel="tag">autoregressive</a></li>

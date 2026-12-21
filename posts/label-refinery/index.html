@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/label-refinery/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../universal-resnet-the-one-neuron-approximator/" title="Universal ResNet: The One-Neuron Approximator" type="text/html">
 <link rel="next" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/" title="Importance Sampling and Estimating Marginal Likelihood in Variational Autoencoders" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -112,8 +99,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to be about a really simple idea that is surprisingly effective
+    <p>This post is going to be about a really simple idea that is surprisingly effective
 from a paper by Bagherinezhad et al. called <a class="reference external" href="https://arxiv.org/abs/1805.02641">Label Refinery: Improving ImageNet
 Classification through Label Progression</a>.
 The title pretty much says it all but I'll also discuss some intuition and show
@@ -141,10 +127,8 @@ of the ground truth labels.  That's right: we're using the predicted labels
 in place of ground truth labels!  The claim is that this "refinement" step
 will improve your test accuracy.  Figure 1 from the paper shows this
 visually.</p>
-<div class="figure align-center">
-<img alt="Label Refinery Illustration" src="../../images/label_refinery1.png" style="height: 200px;"><p class="caption">Figure 1: The basic idea behind Label Refinery (source: [1])</p>
-</div>
-<p>You can see at each iteration we're using the predicted labels ("Refined
+<figure class="align-center"><img alt="Label Refinery Illustration" src="../../images/label_refinery1.png" style="height: 200px;"><figcaption><p>Figure 1: The basic idea behind Label Refinery (source: [1])</p>
+</figcaption></figure><p>You can see at each iteration we're using the predicted labels ("Refined
 Label") to feed into the next model as the training labels.  At some point, the last
 model in the chain becomes your classifier.  Along the way, inexplicably, the
 accuracy improves.</p>
@@ -166,10 +150,8 @@ output) to train result in better accuracy?  It's actually quite simple.</p>
 <p>The big idea is that <em>images can have multiple labels</em>! Well... duh!  However,
 this is a big problem for datasets like ImageNet where each image has exactly
 one label (i.e. a <em>hard</em> label).  Take Figure 2 for example.</p>
-<div class="figure align-center">
-<img alt="Label Refinery Illustration" src="../../images/label_refinery2.png" style="height: 200px;"><p class="caption">Figure 2: Illustration of multiple label problem (source: [1])</p>
-</div>
-<p>Figure 2 shows a picture of a "Persian cat" from ImageNet's training set.  This
+<figure class="align-center"><img alt="Label Refinery Illustration" src="../../images/label_refinery2.png" style="height: 200px;"><figcaption><p>Figure 2: Illustration of multiple label problem (source: [1])</p>
+</figcaption></figure><p>Figure 2 shows a picture of a "Persian cat" from ImageNet's training set.  This
 label is not bad but you could also conceivably label this image as a "ball" too.
 This problem is magnified though when training a network using standard image augmentation
 techniques such as cropping.  We can see the cropped image should clearly be
@@ -179,19 +161,15 @@ classifier to learn "Persian cat".  On the other hand, if we use the label refin
 we can have a <em>soft labelling</em> of the image.  So it could be "80% persian cat" and
 "20% ball".  This help reduce overfitting to the training images.
 The next figure shows another example of this.</p>
-<div class="figure align-center">
-<img alt="Label Refinery Illustration" src="../../images/label_refinery3.png" style="height: 200px;"><p class="caption">Figure 3: Examples of similar image patches. (source: [1])</p>
-</div>
-<p>Figure 3 shows examples of random crops of "dough" and "butternut squash".  You can
+<figure class="align-center"><img alt="Label Refinery Illustration" src="../../images/label_refinery3.png" style="height: 200px;"><figcaption><p>Figure 3: Examples of similar image patches. (source: [1])</p>
+</figcaption></figure><p>Figure 3 shows examples of random crops of "dough" and "butternut squash".  You can
 see that they are visually very similar.  Similarly, if we use hard labels for the
 crops, we'll most likely have a very hard time learning the two
 because for two similar images we have completely different labels.  Contrast
 that with having a soft label of "dough", "butternut squash",
 "burrito", "french loaf" etc. for the various patches.</p>
-<div class="figure align-center">
-<img alt="Label Refinery Illustration" src="../../images/label_refinery4.png" style="height: 400px;"><p class="caption">Figure 4: Examples of iterative refinement. (source: [1])</p>
-</div>
-<p>Figure 4 shows another example with the top three predictions at each iteration
+<figure class="align-center"><img alt="Label Refinery Illustration" src="../../images/label_refinery4.png" style="height: 400px;"><figcaption><p>Figure 4: Examples of iterative refinement. (source: [1])</p>
+</figcaption></figure><p>Figure 4 shows another example with the top three predictions at each iteration
 of label refinery trained on AlexNet.  You can see that the first iteration
 overfits to "barbershop" especially when considering the cropped "shop"
 image.  Using label refinery on the fifth iteration, we have a more reasonable
@@ -211,13 +189,9 @@ we would expect that it might perform better on SVHN compared to CIFAR10 because
 SVHN will actually have multiple labels in the same picture (multiple numbers in the
 same image but only one hard label).  Figure 5 and 6 show samples from the
 training data.</p>
-<div class="figure align-center">
-<img alt="CIFAR 10 Sample" src="../../images/label_refinery5.png" style="height: 300px;"><p class="caption">Figure 5: CIFAR10 Sample Images</p>
-</div>
-<div class="figure align-center">
-<img alt="SVHN Sample" src="../../images/label_refinery6.png" style="height: 300px;"><p class="caption">Figure 6: SVHN Sample Images</p>
-</div>
-<p></p>
+<figure class="align-center"><img alt="CIFAR 10 Sample" src="../../images/label_refinery5.png" style="height: 300px;"><figcaption><p>Figure 5: CIFAR10 Sample Images</p>
+</figcaption></figure><figure class="align-center"><img alt="SVHN Sample" src="../../images/label_refinery6.png" style="height: 300px;"><figcaption><p>Figure 6: SVHN Sample Images</p>
+</figcaption></figure><p></p>
 <h5> Experimental Setup </h5>
 <p>I used the <a class="reference external" href="https://keras.io/applications/#resnet50">ResNet50</a> model from
 Keras as my base classifier replacing the last layer with a 10-way softmax
@@ -243,15 +217,7 @@ standard deviation are reported</p></li>
 <p>Finally, let's take a look at the experiments!  Table 1 shows the results on
 both datasets.</p>
 <p><em>Table 1: Label Refinery Experiments with CIFAR10 and SVHN datasets with and without image augmentation.</em></p>
-<table>
-<colgroup>
-<col style="width: 27%">
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 18%">
-</colgroup>
-<tbody>
+<table><tbody>
 <tr>
 <td></td>
 <td colspan="2"><p><strong>CIFAR10</strong></p></td>
@@ -286,8 +252,7 @@ Iteration</strong></p></td>
 <td><p>73.9 ± 31</p></td>
 <td><p>91.5 ± 1.2</p></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>From Table 1, the first column shows the label refinery iteration.  <span class="math">\(R_1\)</span> means
 the first classifier in the refinery chain (using the ground truth labels),
 <span class="math">\(R_2\)</span> means we took the output of <span class="math">\(R_1\)</span> and used it as labels for
@@ -353,7 +318,6 @@ of the year.  Thanks for reading!</p>
 <li><p>[3] <a class="reference external" href="http://ufldl.stanford.edu/housenumbers/">SVHN Dataset</a></p></li>
 </ul>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/cifar10/" rel="tag">CIFAR10</a></li>
             <li><a class="tag p-category" href="../../categories/label-refinery/" rel="tag">label refinery</a></li>

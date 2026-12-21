@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/a-note-on-using-log-likelihood-for-generative-models/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../pixelcnn/" title="PixelCNN" type="text/html">
 <link rel="next" href="../model-explanability-with-shapley-additive-explanations-shap/" title="Model Explainability with SHapley Additive exPlanations (SHAP)" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -110,8 +97,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>One of the things that I find is usually missing from many ML papers is how
+    <p>One of the things that I find is usually missing from many ML papers is how
 they relate to the fundamentals.  There's always a throwaway line where it
 assumes something that is not at all obvious (see my post on
 <a class="reference external" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/">Importance Sampling</a>).  I'm the kind of person who likes to
@@ -246,8 +232,7 @@ probably only works for smooth functions.)</p>
 <p>The interesting thing here is that we've totally resolved the problem of dealing
 with continuous data!  We're dealing only with PDFs now and removed the zero
 probability case when looking at <span class="math">\(P(x|M_i)\)</span> in isolation.</p>
-<div class="admonition admonition-example-1-probability-an-observation-is-from-a-given-two-gaussian-hypotheses">
-<p class="admonition-title">Example 1: Probability an Observation is from a Given Two
+<aside class="admonition admonition-example-1-probability-an-observation-is-from-a-given-two-gaussian-hypotheses"><p class="admonition-title">Example 1: Probability an Observation is from a Given Two
 Gaussian Hypotheses</p>
 <p>Suppose we have a datum <span class="math">\(x=0\)</span> that we know is drawn from
 one of two Gaussian distributions:</p>
@@ -272,8 +257,7 @@ P(M_2|x) &amp;= \frac{f_{M_2}P(M_2)}{f_{M_1}P(M_1)+ f_{M_2}P(M_2)} \\
 \end{align*}
 </div>
 <p>Therefore, <span class="math">\(x\)</span> is more likely to be drawn from distribution <span class="math">\(M_1\)</span>.</p>
-</div>
-<p>Before we finish off this section, we should notice one thing.  Given a fixed
+</aside><p>Before we finish off this section, we should notice one thing.  Given a fixed
 set of hypotheses (or models) the denominator in Equation 5 doesn't change.
 That is, <span class="math">\(P(X)\)</span> is constant.  Therefore, assuming all models are equally
 likely, we can do a relative comparison of models just by their PDFs.
@@ -467,7 +451,7 @@ pixel" metric that we see often in papers (e.g. [4], [5]).</p>
 a continuous distribution (e.g. normal, logistic etc.)?  When mixing discrete
 image data with continuous distributions you get zero probability events
 like we discussed above, which could lead to a infinite differential entropy
-during training <a class="footnote-reference brackets" href="#id2" id="id1">1</a>.  One alternative is the "rounding" method above. Another
+during training <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  One alternative is the "rounding" method above. Another
 "trick" described in [1] (and previously in a few other papers), is to
 add <em>uniform</em> noise to de-quantize the data.  Let's see how this works.</p>
 <p>Suppose we have image data <span class="math">\({\bf x} \in \{0,\ldots,255\}^D\)</span> with
@@ -556,14 +540,10 @@ Hope you liked it!</p>
 <li><p>[5] "PixelCNN++: Improving the PixelCNN with Discretized Logistic Mixture Likelihood and Other Modifications," Tim Salimans, Andrej Karpathy, Xi Chen, Diederik P. Kingma, <a class="reference external" href="http://arxiv.org/abs/1701.05517">http://arxiv.org/abs/1701.05517</a>.</p></li>
 <li><p>Previous posts: <a class="reference external" href="../autoregressive-autoencoders/">Autoregressive Autoencoders</a>, <a class="reference external" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/">Importance Sampling and Estimating Marginal Likelihood in Variational Autoencoders</a>, <a class="reference external" href="../pixelcnn/">PixelCNN</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Imagine you have a single data point <span class="math">\(x=0\)</span> and you are trying to learn a normal distribution.  What's the best fit normal distribution?  Well definitely you want the mean to be 0 but what about the variance?  Of course, you want it to be infinitesimally small which maximizes the density, but this means in the limit the density tends to infinity causing the degenerate scenario described above.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/generative-models/" rel="tag">generative models</a></li>
             <li><a class="tag p-category" href="../../categories/log-likelihood/" rel="tag">log-likelihood</a></li>

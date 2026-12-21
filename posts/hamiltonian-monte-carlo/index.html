@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/hamiltonian-monte-carlo/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../lossless-compression-with-latent-variable-models-using-bits-back-coding/" title="Lossless Compression with Latent Variable Models using Bits-Back Coding" type="text/html">
 <link rel="next" href="../normalizing-flows-with-real-nvp/" title="Normalizing Flows with Real NVP" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>Here's a topic I thought that I would never get around to learning because it was "too hard".
+    <p>Here's a topic I thought that I would never get around to learning because it was "too hard".
 When I first started learning about Bayesian methods, I knew enough that I
 should learn a thing or two about MCMC since that's the backbone
 of most Bayesian analysis; so I learned something about it
@@ -142,45 +128,40 @@ respective areas.</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
 <li>
-<p><a class="reference internal" href="#background" id="id5"><span class="sectnum">1</span> Background</a></p>
+<p><a class="reference internal" href="#background" id="toc-entry-1"><span class="sectnum">1 </span>Background</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#markov-chain-monte-carlo" id="id6"><span class="sectnum">1.1</span> Markov Chain Monte Carlo</a></p></li>
-<li><p><a class="reference internal" href="#motivation" id="id7"><span class="sectnum">1.2</span> Motivation</a></p></li>
+<li><p><a class="reference internal" href="#markov-chain-monte-carlo" id="toc-entry-2"><span class="sectnum">1.1 </span>Markov Chain Monte Carlo</a></p></li>
+<li><p><a class="reference internal" href="#motivation" id="toc-entry-3"><span class="sectnum">1.2 </span>Motivation</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#hamiltonian-mechanics" id="id8"><span class="sectnum">2</span> Hamiltonian Mechanics</a></p>
+<p><a class="reference internal" href="#hamiltonian-mechanics" id="toc-entry-4"><span class="sectnum">2 </span>Hamiltonian Mechanics</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#classical-mechanics" id="id9"><span class="sectnum">2.1</span> Classical Mechanics</a></p></li>
-<li><p><a class="reference internal" href="#lagrangian-mechanics" id="id10"><span class="sectnum">2.2</span> Lagrangian Mechanics</a></p></li>
-<li><p><a class="reference internal" href="#the-hamiltonian-and-hamilton-s-equations" id="id11"><span class="sectnum">2.3</span> The Hamiltonian and Hamilton's Equations</a></p></li>
-<li><p><a class="reference internal" href="#properties-of-hamiltonian-mechanics" id="id12"><span class="sectnum">2.4</span> Properties of Hamiltonian Mechanics</a></p></li>
-<li><p><a class="reference internal" href="#discretizing-hamiltonian-s-equations" id="id13"><span class="sectnum">2.5</span> Discretizing Hamiltonian's Equations</a></p></li>
+<li><p><a class="reference internal" href="#classical-mechanics" id="toc-entry-5"><span class="sectnum">2.1 </span>Classical Mechanics</a></p></li>
+<li><p><a class="reference internal" href="#lagrangian-mechanics" id="toc-entry-6"><span class="sectnum">2.2 </span>Lagrangian Mechanics</a></p></li>
+<li><p><a class="reference internal" href="#the-hamiltonian-and-hamilton-s-equations" id="toc-entry-7"><span class="sectnum">2.3 </span>The Hamiltonian and Hamilton's Equations</a></p></li>
+<li><p><a class="reference internal" href="#properties-of-hamiltonian-mechanics" id="toc-entry-8"><span class="sectnum">2.4 </span>Properties of Hamiltonian Mechanics</a></p></li>
+<li><p><a class="reference internal" href="#discretizing-hamiltonian-s-equations" id="toc-entry-9"><span class="sectnum">2.5 </span>Discretizing Hamiltonian's Equations</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#hamiltonian-monte-carlo" id="id14"><span class="sectnum">3</span> Hamiltonian Monte Carlo</a></p>
+<p><a class="reference internal" href="#hamiltonian-monte-carlo" id="toc-entry-10"><span class="sectnum">3 </span>Hamiltonian Monte Carlo</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#from-thermodynamics-to-hmc" id="id15"><span class="sectnum">3.1</span> From Thermodynamics to HMC</a></p></li>
-<li><p><a class="reference internal" href="#hmc-algorithm" id="id16"><span class="sectnum">3.2</span> HMC Algorithm</a></p></li>
-<li><p><a class="reference internal" href="#hmc-algorithm-correctness" id="id17"><span class="sectnum">3.3</span> HMC Algorithm Correctness</a></p></li>
-<li><p><a class="reference internal" href="#additional-notes" id="id18"><span class="sectnum">3.4</span> Additional Notes</a></p></li>
+<li><p><a class="reference internal" href="#from-thermodynamics-to-hmc" id="toc-entry-11"><span class="sectnum">3.1 </span>From Thermodynamics to HMC</a></p></li>
+<li><p><a class="reference internal" href="#hmc-algorithm" id="toc-entry-12"><span class="sectnum">3.2 </span>HMC Algorithm</a></p></li>
+<li><p><a class="reference internal" href="#hmc-algorithm-correctness" id="toc-entry-13"><span class="sectnum">3.3 </span>HMC Algorithm Correctness</a></p></li>
+<li><p><a class="reference internal" href="#additional-notes" id="toc-entry-14"><span class="sectnum">3.4 </span>Additional Notes</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#experiments" id="id19"><span class="sectnum">4</span> Experiments</a></p></li>
-<li><p><a class="reference internal" href="#conclusion" id="id20"><span class="sectnum">5</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#further-reading" id="id21"><span class="sectnum">6</span> Further Reading</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#experiments" id="toc-entry-15"><span class="sectnum">4 </span>Experiments</a></p></li>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-16"><span class="sectnum">5 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#further-reading" id="toc-entry-17"><span class="sectnum">6 </span>Further Reading</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="background">
-<h2><a class="toc-backref" href="#id5"><span class="sectnum">1</span> Background</a></h2>
-<div class="section" id="markov-chain-monte-carlo">
-<h3><a class="toc-backref" href="#id6"><span class="sectnum">1.1</span> Markov Chain Monte Carlo</a></h3>
+<p><section id="background"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Background</a></h2>
+<section id="markov-chain-monte-carlo"><h3><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">1.1 </span>Markov Chain Monte Carlo</a></h3>
 <p>This section is going to give a brief overview of MCMC and the
 Metropolis-Hastings algorithm.  For a more detailed treatment, see my
 <a class="reference external" href="../markov-chain-monte-carlo-mcmc-and-the-metropolis-hastings-algorithm/">previous post</a>.</p>
@@ -190,10 +171,8 @@ The main idea is that you construct a Markov Chain such that the steady state
 distribution of the Markov Chain approximates your target distribution.
 The samples from your target distribution can then be generated just by
 traversing that Markov Chain.</p>
-<div class="figure align-center">
-<img alt="Visualization of a Markov Chain Monte Carlo" src="../../images/mcmc.png" style="height: 270px;"><p class="caption"><strong>Figure 1: Visualization of a Markov Chain Monte Carlo.</strong></p>
-</div>
-<p>Figure 1 shows a crude visualization of the idea.  The "states" of the Markov Chain
+<figure class="align-center"><img alt="Visualization of a Markov Chain Monte Carlo" src="../../images/mcmc.png" style="height: 270px;"><figcaption><p><strong>Figure 1: Visualization of a Markov Chain Monte Carlo.</strong></p>
+</figcaption></figure><p>Figure 1 shows a crude visualization of the idea.  The "states" of the Markov Chain
 are the support of your probability distribution (the figure only shows
 states with discrete values for simplicity but they can also be continuous).
 Three important conditions that are required to construct a Markov chain
@@ -262,9 +241,7 @@ but this isn't so easy to do. If we had a closed form for the density then we
 could just sample from the original distribution directly, which would negate
 the need for MCMC in the first place!  Fortunately, there are other algorithms
 like HMC that can do better (in most cases).</p>
-</div>
-<div class="section" id="motivation">
-<h3><a class="toc-backref" href="#id7"><span class="sectnum">1.2</span> Motivation</a></h3>
+</section><section id="motivation"><h3><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">1.2 </span>Motivation</a></h3>
 <p>Let's take a look at the basic case of using a normal distribution as our
 proposal distribution centered on our current state (in 1D).  We can see that
 <span class="math">\(g(x | y) = g(y | x)\)</span> making our proposal symmetric.
@@ -279,10 +256,8 @@ you're randomly selecting a point from your current location.  It works well in
 some situations but it's not without its problems.  The main issue is that it
 doesn't very efficiently explore the state space.  Figure 2 shows a
 visualization of this idea.</p>
-<div class="figure align-center">
-<img alt="Bimodal distribution" src="../../images/hmc_motivation.png" style="height: 270px;"><p class="caption"><strong>Figure 2: It's difficult to calibrate random walk MH algorithms</strong></p>
-</div>
-<p>From Figure 2, consider a bimodal distribution with a random walk MH algorithm.
+<figure class="align-center"><img alt="Bimodal distribution" src="../../images/hmc_motivation.png" style="height: 270px;"><figcaption><p><strong>Figure 2: It's difficult to calibrate random walk MH algorithms</strong></p>
+</figcaption></figure><p>From Figure 2, consider a bimodal distribution with a random walk MH algorithm.
 If you start in one of the modes (left side) with a very tight proposal distribution (Proposal A),
 you may get "stuck" in that mode without visiting the other mode.
 Theoretically, you'll eventually end up in the other mode but practically you
@@ -299,10 +274,7 @@ away any samples (Step 4 from MH algorithm above)?  Sounds too good to be true
 doesn't it?  Yes, yes it is too good to be true, but we can <em>sort of</em> get there
 with Hamiltonian Monte Carlo!  But let's not get ahead of ourselves, let's first
 start with an explanation of Hamiltonian Dynamics.</p>
-</div>
-</div>
-<div class="section" id="hamiltonian-mechanics">
-<h2><a class="toc-backref" href="#id8"><span class="sectnum">2</span> Hamiltonian Mechanics</a></h2>
+</section></section><section id="hamiltonian-mechanics"><h2><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">2 </span>Hamiltonian Mechanics</a></h2>
 <p>Before we dive into Hamiltonian dynamics, let's do a quick review of high
 school physics with Newton's second law of motion to understand how we can use
 it to describe the motion of (macroscopic) objects.  Then we'll move on to
@@ -311,8 +283,7 @@ Finally, we'll move on to Hamiltonian mechanics (and its approximations), which
 can be considered as a modification of Lagrangian mechanics.  We'll see that
 these concepts are not as scary as they sound, as long as we remember some
 calculus and how to solve some relatively simple differential equations.</p>
-<div class="section" id="classical-mechanics">
-<h3><a class="toc-backref" href="#id9"><span class="sectnum">2.1</span> Classical Mechanics</a></h3>
+<section id="classical-mechanics"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">2.1 </span>Classical Mechanics</a></h3>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Classical_mechanics">Classical mechanics</a>
 (or Newtonian mechanics) is the physical theory that describes the motion
 of macroscopic objects like a ball, spaceship or even planetary bodies.
@@ -341,12 +312,9 @@ represent time derivatives but I'll use the apostrophe because I think it's prob
 more familiar to non-physics readers.</p>
 <p>I won't spend too much more time on this except to give a running example that
 we'll use throughout the rest of this section.</p>
-<div class="admonition admonition-example-1-a-simple-harmonic-oscillator-using-classical-mechanics">
-<p class="admonition-title">Example 1: A Simple Harmonic Oscillator using classical mechanics.</p>
-<div class="figure align-center">
-<img alt="Simple Harmonic Oscillator" src="../../images/hmc_mass_spring.gif" style="height: 200px;"><p class="caption"><strong>Figure 3: Simple Harmonic Oscillator (source: [3])</strong></p>
-</div>
-<p>Consider a mass (<span class="math">\(m\)</span>) suspended from a spring in Figure 3, where
+<aside class="admonition admonition-example-1-a-simple-harmonic-oscillator-using-classical-mechanics"><p class="admonition-title">Example 1: A Simple Harmonic Oscillator using classical mechanics.</p>
+<figure class="align-center"><img alt="Simple Harmonic Oscillator" src="../../images/hmc_mass_spring.gif" style="height: 200px;"><figcaption><p><strong>Figure 3: Simple Harmonic Oscillator (source: [3])</strong></p>
+</figcaption></figure><p>Consider a mass (<span class="math">\(m\)</span>) suspended from a spring in Figure 3, where
 <span class="math">\(k\)</span> is the force constant of the spring, and positive <span class="math">\(x\)</span> is the
 downward direction with <span class="math">\(x=0\)</span> set at the spring's equilibrium.
 Using Newton's second law (Equation 2), we get the following differential equation
@@ -388,8 +356,7 @@ y(t) = Acos(\frac{k}{m}t + \phi) \tag{6}
 </div>
 <p>Given an initial position and velocity, we can solve Equation 6 for the
 particular constants.</p>
-</div>
-<p>Example 1 gives the general idea of how to find the motion of an object:</p>
+</aside><p>Example 1 gives the general idea of how to find the motion of an object:</p>
 <ol class="arabic simple">
 <li><p>Calculate the net forces.</p></li>
 <li><p>Solve the (typically second order) differential equation from Equation 2 (Newton's second law).</p></li>
@@ -397,12 +364,10 @@ particular constants.</p>
 </ol>
 <p>It turns out this is not the only way to find the equation(s) of motion.  The next section
 gives us an alternative that is <em>sometimes</em> more convenient to use.</p>
-</div>
-<div class="section" id="lagrangian-mechanics">
-<h3><a class="toc-backref" href="#id10"><span class="sectnum">2.2</span> Lagrangian Mechanics</a></h3>
+</section><section id="lagrangian-mechanics"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">2.2 </span>Lagrangian Mechanics</a></h3>
 <p>Instead of using the classical formulation to solve the equation, we can use
 the Lagrangian method.  It starts out by defining this strange quantity
-called the <em>Lagrangian</em> <a class="footnote-reference brackets" href="#id3" id="id1">1</a>:</p>
+called the <em>Lagrangian</em> <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>:</p>
 <div class="math">
 \begin{equation*}
 L\big(x(t), \frac{dx(t)}{dt}, t\big) = K - U = \text{Kinetic Energy} - \text{Potential Energy} \tag{7}
@@ -451,8 +416,7 @@ calculus since <span class="math">\(L\)</span> is just a multivariate function o
 a functional).  The proof of Equation 9 is pretty interesting but I'll refer
 you to Chapter 6 of [2] if you're interested (which you can find online as a
 sample chapter).</p>
-<div class="admonition admonition-historical-remark">
-<p class="admonition-title">Historical Remark</p>
+<aside class="admonition admonition-historical-remark"><p class="admonition-title">Historical Remark</p>
 <p>As with a lot of mathematics, the Euler-Lagrange equation has its roots in physics.
 A young Lagrange at the age of 19 (!)
 solved the <a class="reference external" href="https://en.wikipedia.org/wiki/Tautochrone_curve">tautochrone problem</a>
@@ -462,8 +426,7 @@ Lagrangian mechanics.  Euler saw the potential in Lagrange's work and realized
 that the method could extend beyond mechanics, so he worked with Lagrange to
 generalize it to apply to <em>any</em> functionals of that form, developing
 variational calculus in the process.</p>
-</div>
-<p>So why did we introduce all of these seemingly random expressions?  It turns
+</aside><p>So why did we introduce all of these seemingly random expressions?  It turns
 out that they are useful in the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Stationary-action_principle">principle of least action</a>:</p>
 <blockquote>
@@ -510,8 +473,7 @@ thus we have a positive force.</p>
 certain cases the Lagrangian is easier to formulate and solve than the
 classical approach (although not in the simple example below).  Additionally,
 it is going to be useful to help us derive the Hamiltonian.</p>
-<div class="admonition admonition-example-2-a-simple-harmonic-oscillator-using-lagrangian-mechanics">
-<p class="admonition-title">Example 2: A Simple Harmonic Oscillator using Lagrangian mechanics.</p>
+<aside class="admonition admonition-example-2-a-simple-harmonic-oscillator-using-lagrangian-mechanics"><p class="admonition-title">Example 2: A Simple Harmonic Oscillator using Lagrangian mechanics.</p>
 <p>Using the same problem in Example 1, let's solve it using the Lagrangian.
 We can define the Lagrangian as (omitting the parameters for cleanliness):</p>
 <div class="math">
@@ -540,8 +502,7 @@ Equation 4, which yields the same solution <span class="math">\(x(t) = Acos(\fra
 We didn't really gain anything by using the Lagrangian but often times in
 multiple dimensions, potentially with a different coordinate basis, the
 Lagrangian method is easier to use.</p>
-</div>
-<p>One last note before we move on to the next section.  It turns out the
+</aside><p>One last note before we move on to the next section.  It turns out the
 Euler-Lagrange equation from Equation 9 is agnostic to the coordinate system we are using.
 In other words, for another coordinate system <span class="math">\(q_i:= q_i(x_1,\ldots,x_N;t)\)</span>
 (with the appropriate inverse mapping <span class="math">\(x_i:= x_i(q_1,\ldots,q_N;t)\)</span>),
@@ -556,9 +517,7 @@ the Euler-Lagrange equation still works:</p>
 <span class="math">\(x\)</span>'s), we'll be using the generic <span class="math">\(q\)</span> to denote position
 with its corresponding first (<span class="math">\(q'\)</span>) and second derivatives (<span class="math">\(q''\)</span>)
 for velocity and acceleration, respectively.</p>
-</div>
-<div class="section" id="the-hamiltonian-and-hamilton-s-equations">
-<h3><a class="toc-backref" href="#id11"><span class="sectnum">2.3</span> The Hamiltonian and Hamilton's Equations</a></h3>
+</section><section id="the-hamiltonian-and-hamilton-s-equations"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">2.3 </span>The Hamiltonian and Hamilton's Equations</a></h3>
 <p>We're slowly making our way towards HMC and we're almost there!  Let's discuss
 how we can solve the equations of motion using Hamiltonian mechanics.  We first
 start off with another esoteric quantity:</p>
@@ -668,8 +627,7 @@ with respect to the position is the negative first time derivative of the
 generalized momentum. Equations 20 and 21 are called <em>Hamilton's equations</em>,
 which will allow us to compute the equation of motion as we did in the previous
 two methods.  The next example shows this in more detail.</p>
-<div class="admonition admonition-explanation-of-math-frac-partial-l-q-q-q-p-partial-q-frac-partial-l-q-q-partial-q-frac-partial-l-q-q-partial-q-frac-partial-q-q-p-partial-q">
-<p class="admonition-title">Explanation of <span class="math">\(\frac{\partial L(q, q'(q, p))}{\partial q} = \frac{\partial L(q, q')}{\partial q} + \frac{\partial L(q, q')}{\partial q'} \frac{\partial q'(q, p)}{\partial q}\)</span></p>
+<aside class="admonition admonition-explanation-of-math-frac-partial-l-q-q-q-p-partial-q-frac-partial-l-q-q-partial-q-frac-partial-l-q-q-partial-q-frac-partial-q-q-p-partial-q"><p class="admonition-title">Explanation of <span class="math">\(\frac{\partial L(q, q'(q, p))}{\partial q} = \frac{\partial L(q, q')}{\partial q} + \frac{\partial L(q, q')}{\partial q'} \frac{\partial q'(q, p)}{\partial q}\)</span></p>
 <p>This expression is <em>partially</em> (get it?) confusing because of the notation and partially confusing because
 it's not typically seen when discussing the chain rule for partial differentiation.  Notice that the LHS looks
 <em>almost</em> identical to the first term in the RHS.  The difference being that
@@ -692,9 +650,7 @@ To see that, let's re-write the LHS using some dummy functions.</p>
 <p>As you can see the first term on the RHS has a "constant" <span class="math">\(q'\)</span> from
 the partial differentiation of <span class="math">\(f(q) = q\)</span>.  The notation seems a bit messy,
 I did a double take when I first saw it, but hopefully this makes it clear as mud.</p>
-</div>
-<div class="admonition admonition-example-3-a-simple-harmonic-oscillator-using-hamiltonian-mechanics">
-<p class="admonition-title">Example 3: A Simple Harmonic Oscillator using Hamiltonian mechanics.</p>
+</aside><aside class="admonition admonition-example-3-a-simple-harmonic-oscillator-using-hamiltonian-mechanics"><p class="admonition-title">Example 3: A Simple Harmonic Oscillator using Hamiltonian mechanics.</p>
 <p>Using the same problem in Example 1 and 2, let's solve it using Hamiltonian
 mechanics.  We start by writing the Lagrangian (repeating Equation 12):</p>
 <div class="math">
@@ -751,10 +707,7 @@ Newton's second law (where <span class="math">\(\frac{dp}{dt} = m\frac{dx'}{dt} 
 mirrors Equation 3, while Equation 27 is just the definition of velocity
 (where <span class="math">\(p=mv\)</span>).  As a result, we'll end up with exactly the same
 solution for <span class="math">\(x(t)\)</span> as the previous examples.</p>
-</div>
-</div>
-<div class="section" id="properties-of-hamiltonian-mechanics">
-<h3><a class="toc-backref" href="#id12"><span class="sectnum">2.4</span> Properties of Hamiltonian Mechanics</a></h3>
+</aside></section><section id="properties-of-hamiltonian-mechanics"><h3><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">2.4 </span>Properties of Hamiltonian Mechanics</a></h3>
 <p>After going through example 3, you may wonder what was the point of all of this
 manipulation?  We essentially just ended with Newton's second law, which
 required an even more round about way via writing the Lagrangian, Hamiltonian,
@@ -807,9 +760,7 @@ time) as the surface moves through phase space.</p>
 that will be used to avoid accounting for the change in volume (via Jacobians)
 in our HMC algorithm since the multi-dimensional "volume" is preserved.  More
 on this later.</p>
-</div>
-<div class="section" id="discretizing-hamiltonian-s-equations">
-<h3><a class="toc-backref" href="#id13"><span class="sectnum">2.5</span> Discretizing Hamiltonian's Equations</a></h3>
+</section><section id="discretizing-hamiltonian-s-equations"><h3><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">2.5 </span>Discretizing Hamiltonian's Equations</a></h3>
 <p>The simple examples we saw in the last subsections worked out nicely because we
 could solve the differential equations for a closed form solution.  As you can
 imagine in most cases, we won't have such a nice closed form solution.  Thus,
@@ -854,11 +805,9 @@ some delta away from the curve after the first iteration.  Figure 4 (top left)
 shows how the method quickly spirals out of control towards infinity even with
 a small epsilon with our simple harmonic oscillator from Examples 1-3
 (the black line shows the exact trajectory).</p>
-<div class="figure align-center">
-<img alt="Leapfrog method to approximate Hamiltonian dynamics" src="../../images/hmc_leapfrog.png" style="width: 100%;"><p class="caption"><strong>Figure 4: Methods to approximate Hamiltonian dynamics: Euler's method, modified Euler's method, and Leapfrog
+<figure class="align-center"><img alt="Leapfrog method to approximate Hamiltonian dynamics" src="../../images/hmc_leapfrog.png" style="width: 100%;"><figcaption><p><strong>Figure 4: Methods to approximate Hamiltonian dynamics: Euler's method, modified Euler's method, and Leapfrog
 using the harmonic oscillator from Examples 1-3.</strong></p>
-</div>
-<p><strong>Modified Euler's Method</strong>: A simple modification to Euler's method is to
+</figcaption></figure><p><strong>Modified Euler's Method</strong>: A simple modification to Euler's method is to
 update <span class="math">\(p\)</span> and <span class="math">\(q\)</span> separately.  First update <span class="math">\(p\)</span>,
 then use that result to update <span class="math">\(q\)</span> and repeat (the other way around also
 works).  More precisely, we get this approximation in phase space:</p>
@@ -929,10 +878,8 @@ and then running Euler's method and modified Euler's method.  For the vanilla
 Euler's method, you can see the region growing larger with each iteration. This
 has the tendency to cause points to spiral out to infinity (since the area of this region
 grows, so do the points that define it).  Modified Euler's doesn't have this problem.</p>
-<div class="figure align-center">
-<img alt="Visualization of volume preservation of modified Euler's method" src="../../images/hmc_vol_preserve.png" style="width: 100%;"><p class="caption"><strong>Figure 5: Contrasting volume preservation nature of the modified Euler's method vs. Euler's method.</strong></p>
-</div>
-<p>It's not clear to me that volume preservation in general guarantees that it
+<figure class="align-center"><img alt="Visualization of volume preservation of modified Euler's method" src="../../images/hmc_vol_preserve.png" style="width: 100%;"><figcaption><p><strong>Figure 5: Contrasting volume preservation nature of the modified Euler's method vs. Euler's method.</strong></p>
+</figcaption></figure><p>It's not clear to me that volume preservation in general guarantees that it
 won't spiral to infinite, nor that non-volume preservation necessarily
 guarantees it will spiral to infinite but it does sure seem to help empirically.
 The guarantees (if any) are likely related to the <a class="reference external" href="https://en.wikipedia.org/wiki/Symplectic_integrator">symplectic nature</a> of the method but I didn't really look into it much further than that.</p>
@@ -961,14 +908,11 @@ only thing causing motion, so negating <span class="math">\(p\)</span> essential
 Since we're only updating either <span class="math">\(p\)</span> or <span class="math">\(q\)</span>, it allows us to
 essentially run the algorithm in reverse.  As you might guess, this
 reversibility condition is going to be helpful for use in MCMC.</p>
-</div>
-</div>
-<div class="section" id="hamiltonian-monte-carlo">
-<h2><a class="toc-backref" href="#id14"><span class="sectnum">3</span> Hamiltonian Monte Carlo</a></h2>
+</section></section><section id="hamiltonian-monte-carlo"><h2><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">3 </span>Hamiltonian Monte Carlo</a></h2>
 <p>Finally we get to the good stuff: Hamiltonian Monte Carlo (HMC)!
 The main idea behind HMC is that we're going to use Hamiltonian dynamics to
 simulate moving around our target distribution's density.  The analogy
-used in [1] is imagine a puck moving along a frictionless 2D surface <a class="footnote-reference brackets" href="#id4" id="id2">2</a>.  It
+used in [1] is imagine a puck moving along a frictionless 2D surface <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.  It
 slides up and down hills, losing or gaining velocity (i.e. kinetic energy)
 based on the gradient of the hill (i.e. potential energy).  Sound familiar?
 This analogy with a physical system is precisely the reason why Hamiltonian
@@ -979,8 +923,7 @@ that the variables in our target distribution will correspond to the position
 of our target distribution, and the momentum variables (<span class="math">\(p\)</span>) will be
 artificially introduced to allow us to sample properly.  So without further
 adieu, let's get into the details!</p>
-<div class="section" id="from-thermodynamics-to-hmc">
-<h3><a class="toc-backref" href="#id15"><span class="sectnum">3.1</span> From Thermodynamics to HMC</a></h3>
+<section id="from-thermodynamics-to-hmc"><h3><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">3.1 </span>From Thermodynamics to HMC</a></h3>
 <p>The physical system we're going to base this on is from thermodynamics
 (which is only slightly more complex than the mechanical systems we're been
 looking at).  A commonly studied situation in thermodynamics is one of
@@ -1032,13 +975,10 @@ is <em>not</em> just an exponentially distributed variable.</p>
 closed system but randomly interacting with the heat bath, which basically
 translates to changing its velocity (or momentum).  This is an important idea
 that we're going to use momentarily.</p>
-<div class="admonition admonition-example-4-example-of-canonical-ensemble-for-a-classical-system-with-a-particle-in-a-potential-well">
-<p class="admonition-title">Example 4: Example of canonical ensemble for a classical system with a particle in a potential well.</p>
-<div class="figure align-center">
-<img alt="Example of canonical ensemble for a classical system with a particle in a potential well." src="../../images/hmc_canonical_ensemble.png" style="width: 50%;"><p class="caption"><strong>Figure 6: Example of canonical ensemble for a classical system with a
+<aside class="admonition admonition-example-4-example-of-canonical-ensemble-for-a-classical-system-with-a-particle-in-a-potential-well"><p class="admonition-title">Example 4: Example of canonical ensemble for a classical system with a particle in a potential well.</p>
+<figure class="align-center"><img alt="Example of canonical ensemble for a classical system with a particle in a potential well." src="../../images/hmc_canonical_ensemble.png" style="width: 50%;"><figcaption><p><strong>Figure 6: Example of canonical ensemble for a classical system with a
 particle in a potential well (source: Wikipedia)</strong></p>
-</div>
-<p>Figure 6 shows a simple 1 dimensional classical (i.e., non-quantum) system
+</figcaption></figure><p>Figure 6 shows a simple 1 dimensional classical (i.e., non-quantum) system
 where a particle is trapped inside a potential well.  The system is
 submerged in a heat bath (not-shown) to keep it in thermal equilibrium.
 The top diagram shows the momentum vs. position, in other words
@@ -1074,9 +1014,7 @@ microstates <span class="math">\((q, p)\)</span>, <em>not</em> the internal syst
 This is hidden in the normalization constant <span class="math">\(Z\)</span>, which sums over all
 microstates to normalize the probabilities to 1.  As a result, the distribution
 over energy states can be quite complex as shown.</p></li>
-</ul>
-</div>
-<p>As we can see from Equation 38 and Example 4, we have related the Hamiltonian
+</ul></aside><p>As we can see from Equation 38 and Example 4, we have related the Hamiltonian
 to a probability distribution.  We now (finally!) have everything we need to
 setup the HMC method.</p>
 <p>This whole digression into thermodynamics is not for naught!  We are in fact
@@ -1178,9 +1116,7 @@ simulate this system because, in general, Hamilton's equations do not yield a
 closed form solution.  So we'll have to discretize Hamiltoninan dynamics and add
 in a Metropolis-Hastings update step to make sure we're faithfully simulating our
 target distribution.  The next subsection describes the HMC algorithm in more detail.</p>
-</div>
-<div class="section" id="hmc-algorithm">
-<h3><a class="toc-backref" href="#id16"><span class="sectnum">3.2</span> HMC Algorithm</a></h3>
+</section><section id="hmc-algorithm"><h3><a class="toc-backref" href="#toc-entry-12" role="doc-backlink"><span class="sectnum">3.2 </span>HMC Algorithm</a></h3>
 <p>The core part of the HMC algorithm follows essentially the same structure as
 the Metropolis-Hastings algorithm: propose a new sample, accept with some
 probability.  The difference is that Hamiltonian dynamics are used to find a
@@ -1237,208 +1173,208 @@ version of HMC).</p>
 <p><strong>Listing 1: Hamiltonian Monte Carlo Python-like Pseudocode</strong></p>
 <div class="code"><table class="codetable">
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-1"><code data-line-number=" 1"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-1"></a><span class="k">def</span> <span class="nf">hmc_iteration</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">grad_U</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">current_q</span><span class="p">,</span> <span class="n">std_dev</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-1"><code data-line-number=" 1"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-1" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">hmc_iteration</span><span class="p">(</span><span class="n">U</span><span class="p">,</span> <span class="n">grad_U</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">current_q</span><span class="p">,</span> <span class="n">std_dev</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-2"><code data-line-number=" 2"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-2"></a>    <span class="sd">'''</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-2"><code data-line-number=" 2"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-2" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-2"></a><span class="w">    </span><span class="sd">'''</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-3"><code data-line-number=" 3"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-3"></a><span class="sd">         U: function returns the potential energy given a state q</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-3"><code data-line-number=" 3"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-3" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-3"></a><span class="sd">         U: function returns the potential energy given a state q</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-4"><code data-line-number=" 4"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-4"></a><span class="sd">         grad_u: function returns gradient of U given q</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-4"><code data-line-number=" 4"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-4" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-4"></a><span class="sd">         grad_u: function returns gradient of U given q</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-5"><code data-line-number=" 5"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-5"></a><span class="sd">         epsilon: step size</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-5"><code data-line-number=" 5"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-5" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-5"></a><span class="sd">         epsilon: step size</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-6"><code data-line-number=" 6"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-6"></a><span class="sd">         L: number of Leapfrog steps</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-6"><code data-line-number=" 6"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-6" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-6"></a><span class="sd">         L: number of Leapfrog steps</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-7"><code data-line-number=" 7"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-7"></a><span class="sd">         current_q: current generalized state trajectory starts from</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-7"><code data-line-number=" 7"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-7" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-7"></a><span class="sd">         current_q: current generalized state trajectory starts from</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-8"><code data-line-number=" 8"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-8"></a><span class="sd">         std_dev: vector of standard deviations for Gaussian (hyperparameter)</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-8"><code data-line-number=" 8"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-8" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-8"></a><span class="sd">         std_dev: vector of standard deviations for Gaussian (hyperparameter)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-9"><code data-line-number=" 9"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-9"></a><span class="sd">    '''</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-9"><code data-line-number=" 9"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-9" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-9"></a><span class="sd">    '''</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-10"><code data-line-number="10"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-10"></a>    <span class="n">q</span> <span class="o">=</span> <span class="n">current_q</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-10"><code data-line-number="10"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-10" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-10"></a>    <span class="n">q</span> <span class="o">=</span> <span class="n">current_q</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-11"><code data-line-number="11"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-11"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">sample_normal</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">std_dev</span><span class="p">)</span> <span class="c1"># sample zero-mean Gaussian</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-11"><code data-line-number="11"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-11" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-11"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">sample_normal</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">std_dev</span><span class="p">)</span> <span class="c1"># sample zero-mean Gaussian</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-12"><code data-line-number="12"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-12"></a>    <span class="n">current_p</span> <span class="o">=</span> <span class="n">p</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-12"><code data-line-number="12"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-12" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-12"></a>    <span class="n">current_p</span> <span class="o">=</span> <span class="n">p</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-13"><code data-line-number="13"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-13"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-13"><code data-line-number="13"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-13" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-13"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-14"><code data-line-number="14"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-14"></a>    <span class="c1"># Leapfrog: half step for momentum</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-14"><code data-line-number="14"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-14" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-14"></a>    <span class="c1"># Leapfrog: half step for momentum</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-15"><code data-line-number="15"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-15"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-15"><code data-line-number="15"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-15" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-15"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-16"><code data-line-number="16"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-16"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-16"><code data-line-number="16"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-16" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-16"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-17"><code data-line-number="17"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-17"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">L</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-17"><code data-line-number="17"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-17" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-17"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">L</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-18"><code data-line-number="18"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-18"></a>        <span class="c1"># Leapfrog: full step for position</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-18"><code data-line-number="18"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-18" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-18"></a>        <span class="c1"># Leapfrog: full step for position</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-19"><code data-line-number="19"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-19"></a>        <span class="n">q</span> <span class="o">=</span> <span class="n">q</span> <span class="o">+</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">p</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-19"><code data-line-number="19"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-19" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-19"></a>        <span class="n">q</span> <span class="o">=</span> <span class="n">q</span> <span class="o">+</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">p</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-20"><code data-line-number="20"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-20"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-20"><code data-line-number="20"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-20" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-20"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-21"><code data-line-number="21"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-21"></a>        <span class="c1"># Leapfrog: combine 2 half-steps for momentum across iterations</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-21"><code data-line-number="21"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-21" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-21"></a>        <span class="c1"># Leapfrog: combine 2 half-steps for momentum across iterations</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-22"><code data-line-number="22"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-22"></a>        <span class="k">if</span> <span class="p">(</span><span class="n">i</span> <span class="o">!=</span> <span class="n">L</span><span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-22"><code data-line-number="22"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-22" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-22"></a>        <span class="k">if</span> <span class="p">(</span><span class="n">i</span> <span class="o">!=</span> <span class="n">L</span><span class="o">-</span><span class="mi">1</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-23"><code data-line-number="23"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-23"></a>            <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-23"><code data-line-number="23"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-23" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-23"></a>            <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-24"><code data-line-number="24"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-24"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-24"><code data-line-number="24"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-24" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-24"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-25"><code data-line-number="25"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-25"></a>    <span class="c1"># Leapfrog: final half step for momentum</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-25"><code data-line-number="25"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-25" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-25"></a>    <span class="c1"># Leapfrog: final half step for momentum</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-26"><code data-line-number="26"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-26"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-26"><code data-line-number="26"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-26" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-26"></a>    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span> <span class="o">-</span> <span class="n">epsilon</span> <span class="o">*</span> <span class="n">grad_U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-27"><code data-line-number="27"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-27"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-27"><code data-line-number="27"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-27" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-27"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-28"><code data-line-number="28"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-28"></a>    <span class="c1"># Negate trajectory to make proposal symmetric</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-28"><code data-line-number="28"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-28" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-28"></a>    <span class="c1"># Negate trajectory to make proposal symmetric</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-29"><code data-line-number="29"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-29"></a>    <span class="n">p</span> <span class="o">=</span> <span class="o">-</span><span class="n">p</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-29"><code data-line-number="29"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-29" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-29"></a>    <span class="n">p</span> <span class="o">=</span> <span class="o">-</span><span class="n">p</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-30"><code data-line-number="30"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-30"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-30"><code data-line-number="30"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-30" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-30"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-31"><code data-line-number="31"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-31"></a>    <span class="c1"># Compute potential and kinetic energies</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-31"><code data-line-number="31"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-31" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-31"></a>    <span class="c1"># Compute potential and kinetic energies</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-32"><code data-line-number="32"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-32"></a>    <span class="n">current_U</span> <span class="o">=</span> <span class="n">U</span><span class="p">(</span><span class="n">current_q</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-32"><code data-line-number="32"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-32" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-32"></a>    <span class="n">current_U</span> <span class="o">=</span> <span class="n">U</span><span class="p">(</span><span class="n">current_q</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-33"><code data-line-number="33"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-33"></a>    <span class="n">current_K</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">current_p</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-33"><code data-line-number="33"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-33" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-33"></a>    <span class="n">current_K</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">current_p</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-34"><code data-line-number="34"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-34"></a>    <span class="n">proposed_U</span> <span class="o">=</span> <span class="n">U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-34"><code data-line-number="34"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-34" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-34"></a>    <span class="n">proposed_U</span> <span class="o">=</span> <span class="n">U</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-35"><code data-line-number="35"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-35"></a>    <span class="n">proposed_K</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-35"><code data-line-number="35"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-35" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-35"></a>    <span class="n">proposed_K</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-36"><code data-line-number="36"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-36"></a>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-36"><code data-line-number="36"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-36" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-36"></a>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-37"><code data-line-number="37"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-37"></a>    <span class="c1"># Accept with probability specified using Equation 44:</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-37"><code data-line-number="37"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-37" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-37"></a>    <span class="c1"># Accept with probability specified using Equation 44:</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-38"><code data-line-number="38"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-38"></a>    <span class="k">if</span> <span class="n">rand</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">exp</span><span class="p">(</span><span class="n">current_U</span> <span class="o">-</span> <span class="n">proposed_U</span> <span class="o">+</span> <span class="n">current_K</span> <span class="o">-</span> <span class="n">proposed_K</span><span class="p">):</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-38"><code data-line-number="38"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-38" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-38"></a>    <span class="k">if</span> <span class="n">rand</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">exp</span><span class="p">(</span><span class="n">current_U</span> <span class="o">-</span> <span class="n">proposed_U</span> <span class="o">+</span> <span class="n">current_K</span> <span class="o">-</span> <span class="n">proposed_K</span><span class="p">):</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-39"><code data-line-number="39"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-39"></a>        <span class="k">return</span> <span class="n">q</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-39"><code data-line-number="39"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-39" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-39"></a>        <span class="k">return</span> <span class="n">q</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-40"><code data-line-number="40"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-40"></a>    <span class="k">else</span><span class="p">:</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-40"><code data-line-number="40"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-40" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-40"></a>    <span class="k">else</span><span class="p">:</span>
 </code></td>
 </tr>
 <tr>
-<td class="linenos linenodiv"><a href="#rest_code_2f589360d49846c4982a462564a9410b-41"><code data-line-number="41"></code></a></td>
-<td class="code"><code><a name="rest_code_2f589360d49846c4982a462564a9410b-41"></a>        <span class="k">return</span> <span class="n">current_q</span>
+<td class="linenos linenodiv"><a href="#rest_code_2a9c9c53eb99414a8bbfe679c856aba8-41"><code data-line-number="41"></code></a></td>
+<td class="code"><code><a id="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-41" name="rest_code_2a9c9c53eb99414a8bbfe679c856aba8-41"></a>        <span class="k">return</span> <span class="n">current_q</span>
 </code></td>
 </tr>
 </table></div>
@@ -1450,9 +1386,7 @@ depend fully on your target distribution so it can't be helped.</p>
 <p>It's not obvious that the above algorithm would be correct, particularly the
 acceptance step, which we simply stated without much reasoning.  We'll examine
 its correctness the next subsection.</p>
-</div>
-<div class="section" id="hmc-algorithm-correctness">
-<h3><a class="toc-backref" href="#id17"><span class="sectnum">3.3</span> HMC Algorithm Correctness</a></h3>
+</section><section id="hmc-algorithm-correctness"><h3><a class="toc-backref" href="#toc-entry-13" role="doc-backlink"><span class="sectnum">3.3 </span>HMC Algorithm Correctness</a></h3>
 <p>To show that HMC correctly produces samples, we will show that the algorithm
 correctly samples from the <em>joint</em> canonical ensemble distribution <span class="math">\(P(q, p)\)</span>.
 Since we already identified that this joint distribution can be factored into independent
@@ -1568,9 +1502,7 @@ follows from the fact that we can reverse our Leapfrog steps by negating the mom
 and running it back the same number of steps.  If we didn't include this step,
 then we would have to include another adjustment factor (<span class="math">\(g(y|x) / g(x|y)\)</span>),
 which comes from the more generic MH step described in Equation 1.</p>
-</div>
-<div class="section" id="additional-notes">
-<h3><a class="toc-backref" href="#id18"><span class="sectnum">3.4</span> Additional Notes</a></h3>
+</section><section id="additional-notes"><h3><a class="toc-backref" href="#toc-entry-14" role="doc-backlink"><span class="sectnum">3.4 </span>Additional Notes</a></h3>
 <p>It should be pretty obvious that the explanation above only presents the core
 math behind HMC.  To make it practically work, there are a lot more details.
 Here are just a few of the issues that make a real world implementation complex
@@ -1601,11 +1533,7 @@ sample a point from your path.  In this way, you likely have seen enough of
 the local landscape to not double back on your path (which wastes
 computation) but still have enough momentum to reach the tails.  As far as I
 can tell, most implementations of HMC will have a NUTS sampler.</p></li>
-</ul>
-</div>
-</div>
-<div class="section" id="experiments">
-<h2><a class="toc-backref" href="#id19"><span class="sectnum">4</span> Experiments</a></h2>
+</ul></section></section><section id="experiments"><h2><a class="toc-backref" href="#toc-entry-15" role="doc-backlink"><span class="sectnum">4 </span>Experiments</a></h2>
 <p>As usual, I implemented a toy version of HMC to better understand how it works.
 You can take a look at the code on <a class="reference external" href="https://github.com/bjlkeng/sandbox/blob/master/hmc/hmc.ipynb">Github</a>
 (note: I didn't spend much time cleaning up the code).  It's a pretty simple implementation
@@ -1618,10 +1546,8 @@ distribution, respectively.  I show the histogram of 1000 samples (overlaid
 with the actual density) with its associated autocorrelation plot.  You can see
 that the HMC algorithm has a higher acceptance rate (97% vs. 70%), which
 results in fewer steps needed to sample.</p>
-<div class="figure align-center">
-<img alt="Histogram of samples from toy implementation of HMC and MH for a standard normal distribution" src="../../images/hmc_experiment1.png" style="width: 100%;"><p class="caption"><strong>Figure 7: Histogram of samples from toy implementation of HMC and MH for a standard normal distribution</strong></p>
-</div>
-<p>Overall the samples look more or less reasonable.  This is backed up by the
+<figure class="align-center"><img alt="Histogram of samples from toy implementation of HMC and MH for a standard normal distribution" src="../../images/hmc_experiment1.png" style="width: 100%;"><figcaption><p><strong>Figure 7: Histogram of samples from toy implementation of HMC and MH for a standard normal distribution</strong></p>
+</figcaption></figure><p>Overall the samples look more or less reasonable.  This is backed up by the
 autocorrelation (AC) plots, which shows little to no correlation between
 samples (i.e. independence).  I had to (manually) tune both algorithms in order
 to get to a point where the AC plots didn't show significant correlation.  For
@@ -1641,10 +1567,8 @@ low autocorrelation plot.  In the plot titles, "Acc" stands for acceptance rate,
 "eps" is epsilon, "st" is steps, "pstd" is standard deviation for momentum
 normal distribution (same for both dimensions), "prop" is proposal distribution
 (same standard deviation for both dimensions).</p>
-<div class="figure align-center">
-<img alt="Histogram of samples from toy implementation of HMC, MH, and Numpy for a bivariate normal distribution" src="../../images/hmc_experiment2.png" style="width: 100%;"><p class="caption"><strong>Figure 8: Histogram of samples from toy implementation of HMC, MH, and Numpy for a bivariate normal distribution</strong></p>
-</div>
-<p>Looking at the top left HMC samples and the bottom right Numpy direct sampling,
+<figure class="align-center"><img alt="Histogram of samples from toy implementation of HMC, MH, and Numpy for a bivariate normal distribution" src="../../images/hmc_experiment2.png" style="width: 100%;"><figcaption><p><strong>Figure 8: Histogram of samples from toy implementation of HMC, MH, and Numpy for a bivariate normal distribution</strong></p>
+</figcaption></figure><p>Looking at the top left HMC samples and the bottom right Numpy direct sampling,
 we can see they are visually very similar.  This is a good case of being able
 to generate reasonable samples.  I ran another HMC example but with a
 smaller standard deviation (top right), and you can see all the samples are
@@ -1664,9 +1588,7 @@ above, I thought it wasn't worth it.  I'll leave the MCMC implementations to
 the pros. I'm already quite satisfied with the understanding that I've gained
 going through this exercise (not to mention my newfound appreciation for its
 complexity) .</p>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id20"><span class="sectnum">5</span> Conclusion</a></h2>
+</section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-16" role="doc-backlink"><span class="sectnum">5 </span>Conclusion</a></h2>
 <p>It's really rewarding to finally understand (to a satisfactory degree) a topic
 that you thought was "too difficult" just a few years ago.  I originally wasn't
 looking to do a post on HMC but went down this rabbit hole trying to understand
@@ -1675,9 +1597,7 @@ able to independently study things, too bad time is so limited.  In any case, I'
 hoping to <em>eventually</em> get back to the topic that I was originally interested
 in at some point, and hopefully be able to find time to post more often.  In
 the meantime, stay safe and have a happy holidays!</p>
-</div>
-<div class="section" id="further-reading">
-<h2><a class="toc-backref" href="#id21"><span class="sectnum">6</span> Further Reading</a></h2>
+</section><section id="further-reading"><h2><a class="toc-backref" href="#toc-entry-17" role="doc-backlink"><span class="sectnum">6 </span>Further Reading</a></h2>
 <ul class="simple">
 <li><p>Previous posts: <a class="reference external" href="../markov-chain-monte-carlo-mcmc-and-the-metropolis-hastings-algorithm/">Markov Chain Monte Carlo Methods, Rejection Sampling and the Metropolis-Hastings Algorithm</a>, <a class="reference external" href="../the-calculus-of-variations/">The Calculus of Variations</a></p></li>
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Metropolis%E2%80%93Hastings_algorithm">Metropolis-Hastings Algorithm</a>,
@@ -1688,18 +1608,11 @@ the meantime, stay safe and have a happy holidays!</p>
 <li><p>[2] David Morin, <a class="reference external" href="https://scholar.harvard.edu/david-morin/classical-mechanics">Introduction to Classical Mechanics</a>, 2008.</p></li>
 <li><p>[3] <a class="reference external" href="http://hyperphysics.phy-astr.gsu.edu/hbase/shm2.html">HyperPhysics</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id3"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>The usual symbols they use for the Lagrangian are <span class="math">\(L = T - U\)</span> representing the kinetic and potential energy respectively.  However, <span class="math">\(T\)</span> makes no sense to me, so since we're not really talking about physics here, I'll just use <span class="math">\(K\)</span> to make it clear for the rest of us.</p>
-</dd>
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>This physical analogy is not exactly accurate because gravity, which affects the velocity of the puck, doesn't quite match our target density.  Instead, a better analogy would be a particle moving around in a vector field (e.g. an electron moving around in an electric field defined by our target density).  Although more accurate, it's less intuitive than a puck sliding along a surface so I get why the other analogy is better.</p>
-</dd>
-</dl>
-</div>
-</div>
+</aside></aside></section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/bayesian/" rel="tag">Bayesian</a></li>

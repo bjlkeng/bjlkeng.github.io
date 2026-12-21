@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/optimal-betting-and-the-kelly-criterion/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../gamblers-fallacy-and-the-law-of-small-numbers/" title="The Gambler's Fallacy and The Law of Small Numbers" type="text/html">
 <link rel="next" href="../sampling-from-a-normal-distribution/" title="Sampling from a Normal Distribution" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>My last post was about some <a class="reference external" href="../gamblers-fallacy-and-the-law-of-small-numbers/">common mistakes</a> when betting
+    <p>My last post was about some <a class="reference external" href="../gamblers-fallacy-and-the-law-of-small-numbers/">common mistakes</a> when betting
 or gambling, even with a basic understanding of probability.  This post is going to
 talk about the other side: optimal betting strategies using some very
 interesting results from some very famous mathematicians in the 50s and 60s.
@@ -145,7 +131,7 @@ and his colleagues later went on to use the Kelly Criterion in other
 varied gambling applications such as horse racing, sports betting, and even the
 stock market.  Thorp's hedge fund outperformed many of his peers and it was
 this success that made Wall Street take notice of the Kelly Criterion.  There is a
-great book called Fortune's Formula <a class="footnote-reference brackets" href="#id8" id="id1">1</a> that details the stories and
+great book called Fortune's Formula <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> that details the stories and
 adventures surrounding these brilliant minds.</p>
 <p></p>
 <h5> Surely, Almost Surely </h5>
@@ -179,14 +165,14 @@ though the probability of landing on that point is <span class="math">\(0\)</spa
 occur.  For these situations, it's not <em>sure</em> that we won't hit that specific
 point but it's <em>almost sure</em>.  A subtle difference but quite important one.</p>
 <p><br></p>
-<h4> Optimal Betting <a class="footnote-reference brackets" href="#id10" id="id2">2</a> </h4>
+<h4> Optimal Betting <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> </h4>
 <p></p>
 <h5> Optimal Betting with Coin Tossing </h5>
 <p>Imagine playing a game with an infinite wealthy opponent who will always take
 an even bet made on repeated independent tosses of a biased coin.
 Further, let the probability of winning be <span class="math">\(p &gt; \frac{1}{2}\)</span> and
-losing be <span class="math">\(q = 1 - p\)</span> <a class="footnote-reference brackets" href="#id11" id="id3">3</a>, so we have a positive overall expected value
-for the game <a class="footnote-reference brackets" href="#id12" id="id4">4</a>.  You start with <span class="math">\(X_0\)</span> of initial
+losing be <span class="math">\(q = 1 - p\)</span> <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, so we have a positive overall expected value
+for the game <a class="brackets" href="#footnote-4" id="footnote-reference-4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.  You start with <span class="math">\(X_0\)</span> of initial
 capital.  Question: <em>How much should we bet each time?</em></p>
 <dl class="simple">
 <dt>
@@ -235,7 +221,7 @@ outcome <em>except</em> winning on every toss).  Taking the limit as <span class
 lim_{n \rightarrow \infty} (1 - p^n) = 1 \tag{3}
 \end{equation*}
 </div>
-<p>So we can see that this aggressive strategy is almost surely <a class="footnote-reference brackets" href="#id13" id="id5">5</a> going to result in ruin.</p>
+<p>So we can see that this aggressive strategy is almost surely <a class="brackets" href="#footnote-5" id="footnote-reference-5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> going to result in ruin.</p>
 <p>Another strategy might be to try and minimize ruin.  You can probably already intuit
 that this strategy involves making the <em>minimum</em> bet.  From Equation 2, this is
 not desirable because it will also minimize our expected return.  This suggests that we
@@ -297,7 +283,7 @@ g(f) &amp;= E[G(f)] \\
 \end{align*}
 </div>
 <p>The last line simplifies because the expected proportion of successes and
-failures is just their probabilities <a class="footnote-reference brackets" href="#id14" id="id6">6</a>.  Now all we have to do is a simple
+failures is just their probabilities <a class="brackets" href="#footnote-6" id="footnote-reference-6" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a>.  Now all we have to do is a simple
 exercise in calculus to find the optimal value <span class="math">\(f^*\)</span> that maximizes <span class="math">\(g(f)\)</span>:</p>
 <div class="math">
 \begin{align*}
@@ -312,7 +298,7 @@ g'(f) = \frac{p}{1+f} - \frac{q}{1-f} &amp;= 0 \\
 <p>So we now have our optimal betting criterion (for even bets), fractional bets
 with <span class="math">\(f^*=p-q\)</span>.</p>
 <p>Another interesting behavior of varying our fractional bets can be gleaned by
-graphing <span class="math">\(G(f)\)</span> <a class="footnote-reference brackets" href="#id15" id="id7">7</a>:</p>
+graphing <span class="math">\(G(f)\)</span> <a class="brackets" href="#footnote-7" id="footnote-reference-7" role="doc-noteref"><span class="fn-bracket">[</span>7<span class="fn-bracket">]</span></a>:</p>
 <img alt="G(f)" class="align-center" src="../../images/g_of_f.png" style="height: 450px;"><p>We can see that our <span class="math">\(f^*\)</span> maximizes the growth rate.  However, there is a point
 <span class="math">\(f_c\)</span> where our growth rate becomes negative.  This implies that if we
 over-bet <span class="math">\(f &gt; f_c\)</span>, we will almost surely reach ruin (because we have a
@@ -400,38 +386,22 @@ as an exercise to the reader.</p>
 <li><p>William Poundstone, <em>Fortune's Formula: The Untold Story of the Scientific Betting System That Beat the Casinos and Wall Street</em>. 2005. ISBN 978-0809045990.  See also a brief <a class="reference external" href="http://home.williampoundstone.net/Kelly.htm">biography</a> of Kelly on William Poundstone's web page.</p></li>
 </ul>
 <p><br><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id8"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>William Poundstone, <em>Fortune's Formula: The Untold Story of the Scientific Betting System That Beat the Casinos and Wall Street</em>. 2005. ISBN 978-0809045990.  See also a brief <a class="reference external" href="http://home.williampoundstone.net/Kelly.htm">biography</a> of Kelly on William Poundstone's web page.</p>
-</dd>
-<dt class="label" id="id10"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>This whole section just basically summarizes (with a bit more step-by-step for the math) the paper "<em>The Kelly Criterion in Blackjack Sports Betting, and the Stock Market</em>".  So if you're really interested, it's probably best to check it out directly.</p>
-</dd>
-<dt class="label" id="id11"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>It doesn't really matter if the bias is heads or tails.  The point is that <em>you</em> get to pick the winning side!</p>
-</dd>
-<dt class="label" id="id12"><span class="brackets"><a class="fn-backref" href="#id4">4</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-4" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-4">4</a><span class="fn-bracket">]</span></span>
 <p>The expected value of winning for bet <span class="math">\(B\)</span> is <span class="math">\(Bp-Bq = B(p-q) &gt; 0\)</span> since <span class="math">\(p &gt; q\)</span>.</p>
-</dd>
-<dt class="label" id="id13"><span class="brackets"><a class="fn-backref" href="#id5">5</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-5" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-5">5</a><span class="fn-bracket">]</span></span>
 <p>Almost surely here because it's theoretically possible that you can keep winning forever but it's such a small possibility that it basically can't happen.  This is analogous to the red dot in the unit square.</p>
-</dd>
-<dt class="label" id="id14"><span class="brackets"><a class="fn-backref" href="#id6">6</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-6" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-6">6</a><span class="fn-bracket">]</span></span>
 <p>The expected value of a binomial distribution (e.g. coin tossing) is just <span class="math">\(np\)</span>.  So <span class="math">\(np/n = p\)</span>.</p>
-</dd>
-<dt class="label" id="id15"><span class="brackets"><a class="fn-backref" href="#id7">7</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-7" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-7">7</a><span class="fn-bracket">]</span></span>
 <p>Image from "<em>The Kelly Criterion in Blackjack Sports Betting, and the Stock Market</em>".</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/betting/" rel="tag">betting</a></li>
             <li><a class="tag p-category" href="../../categories/kelly-criterion/" rel="tag">Kelly Criterion</a></li>

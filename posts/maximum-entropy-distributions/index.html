@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/maximum-entropy-distributions/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../lagrange-multipliers/" title="Lagrange Multipliers" type="text/html">
 <link rel="next" href="../the-calculus-of-variations/" title="The Calculus of Variations" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -110,8 +97,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post will talk about a method to find the probability distribution that best
+    <p>This post will talk about a method to find the probability distribution that best
 fits your given state of knowledge.  Using the principle of maximum
 entropy and some testable information (e.g. the mean), you can find the
 distribution that makes the fewest assumptions about your data (the one with maximal
@@ -181,8 +167,7 @@ I(p) := \log(1/p) = -\log(p) \tag{1}
 <p>The base of the logarithm isn't too important since it will just adjust the
 value by a constant.  A usual choice is base 2 which we'll usually call a
 "bit", or base <span class="math">\(e\)</span>, which we'll call a "nat".</p>
-<div class="admonition admonition-properties-of-information">
-<p class="admonition-title">Properties of Information</p>
+<aside class="admonition admonition-properties-of-information"><p class="admonition-title">Properties of Information</p>
 <p>The definition of information came about based on certain reasonable
 properties we ideally have:</p>
 <ol class="arabic simple">
@@ -199,9 +184,7 @@ you have a infinitely large amount of information.</p></li>
 <li><p><span class="math">\(I(p_i, p_j)=I(p_i) + I(p_j)\)</span> - for independent events <span class="math">\(i\)</span> and
 <span class="math">\(j\)</span>, information should be additive.  That is, getting the information
 (for independent events) together, or separately, should be the same.</p></li>
-</ol>
-</div>
-<p>Now that we have an idea about the information of a single event, we can define
+</ol></aside><p>Now that we have an idea about the information of a single event, we can define
 entropy in the context of a probability distribution (over a set of events).
 For a given discrete probability distribution for random variable <span class="math">\(X\)</span>,
 we define entropy of <span class="math">\(X\)</span> (denoted by <span class="math">\(H(X)\)</span>) as the expected value
@@ -223,9 +206,8 @@ transmitting only "A"s, the information transmitted is 0 (because
 <span class="math">\(P(\text{"A"})=1\)</span> and <span class="math">\(0\)</span> for other letters), so the entropy is naturally
 0.  When transmitting English text, the entropy will be
 the average entropy using <a class="reference external" href="https://en.wikipedia.org/wiki/Letter_frequency#Relative_frequencies_of_letters_in_the_English_language">letter frequencies</a>
-<a class="footnote-reference brackets" href="#id2" id="id1">1</a>.</p>
-<div class="admonition admonition-example-1-entropy-of-a-fair-coin">
-<p class="admonition-title">Example 1: Entropy of a fair coin.</p>
+<a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+<aside class="admonition admonition-example-1-entropy-of-a-fair-coin"><p class="admonition-title">Example 1: Entropy of a fair coin.</p>
 <p>For a random variable X corresponding to the toss of a fair coin we have,
 <span class="math">\(P(X=H)=p\)</span> and <span class="math">\(P(X=T)=1-p\)</span> with <span class="math">\(p=0.5\)</span>.  Using Equation
 2 (using base 2):</p>
@@ -241,11 +223,8 @@ H(X) &amp;= p\log_2(1/p) + (1-p)\log_2(1/p) \\
 If we vary the value of <span class="math">\(p\)</span>, we get a symmetric curve shown in Figure
 1.  The more biased towards H or T, the less entropy (information/surprise)
 we get (on average).</p>
-<div class="figure align-center">
-<img alt="Entropy with varying :math:`p` (source: Wikipedia)" src="../../images/binary_entropy.png" style="height: 300px;"><p class="caption">Figure 1: Entropy with varying <span class="math">\(p\)</span> (source: Wikipedia)</p>
-</div>
-</div>
-<p>A continuous analogue to (discrete) entropy is called <em>differential entropy</em>
+<figure class="align-center"><img alt="Entropy with varying :math:`p` (source: Wikipedia)" src="../../images/binary_entropy.png" style="height: 300px;"><figcaption><p>Figure 1: Entropy with varying <span class="math">\(p\)</span> (source: Wikipedia)</p>
+</figcaption></figure></aside><p>A continuous analogue to (discrete) entropy is called <em>differential entropy</em>
 (or continuous entropy).  It has a very similar equation using integrals
 instead of sums:</p>
 <div class="math">
@@ -276,8 +255,7 @@ expected value or variance of a distribution, along with its support.</p>
 formulate it as maximizing a function (entropy) in the presence of multiple
 constraints.  This is typically solved using <a class="reference external" href="https://en.wikipedia.org/wiki/Lagrange_multiplier">Lagrange multipliers</a> (see my <a class="reference external" href="../lagrange-multipliers/">previous post</a>).  Let's take a look at a bunch of
 examples to get a feel for how this works.</p>
-<div class="admonition admonition-example-2-discrete-probability-distribution-with-support-math-a-a-1-ldots-b-1-b-with-math-b-a-and-math-a-b-in-mathbb-z">
-<p class="admonition-title">Example 2: Discrete Probability distribution with support
+<aside class="admonition admonition-example-2-discrete-probability-distribution-with-support-math-a-a-1-ldots-b-1-b-with-math-b-a-and-math-a-b-in-mathbb-z"><p class="admonition-title">Example 2: Discrete Probability distribution with support
 <span class="math">\(\{a, a+1, \ldots, b-1, b\}\)</span>
 with <span class="math">\(b &gt; a\)</span> and <span class="math">\(a,b \in \mathbb{Z}\)</span>.</p>
 <p>First the function we're maximizing:</p>
@@ -326,9 +304,7 @@ indifference</a> which
 states that given mutually exclusive and exhaustive indistinguishable
 possibilities, each possibility should be assigned equal probability of
 <span class="math">\(\frac{1}{n}\)</span>.</p>
-</div>
-<div class="admonition admonition-example-3-jaynes-dice-https-arxiv-org-abs-1408-6803">
-<p class="admonition-title">Example 3: <a class="reference external" href="https://arxiv.org/abs/1408.6803">Jaynes' Dice</a></p>
+</aside><aside class="admonition admonition-example-3-jaynes-dice-https-arxiv-org-abs-1408-6803"><p class="admonition-title">Example 3: <a class="reference external" href="https://arxiv.org/abs/1408.6803">Jaynes' Dice</a></p>
 <blockquote>
 <p>A die has been tossed a very large number N of times, and we are told
 that the average number of spots per toss was not 3.5, as we might
@@ -384,44 +360,42 @@ with parameter <span class="math">\(\lambda_1\)</span> and <span class="math">\(
 normalization constant to make sure the probabilities sum to 1.  Equation 16
 gives us the desired value of <span class="math">\(\lambda_1\)</span>.  We can easily find a solution
 using any root solver, such as the code below:</p>
-<pre class="code python"><a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-1"></a><span class="kn">from</span> <span class="nn">numpy</span> <span class="kn">import</span> <span class="n">exp</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-2"></a><span class="kn">from</span> <span class="nn">scipy.optimize</span> <span class="kn">import</span> <span class="n">newton</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-3"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-4"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mf">4.5</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-5"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-6"></a><span class="c1"># Equation 15</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-7"></a><span class="k">def</span> <span class="nf">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">):</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-8"></a>    <span class="k">return</span> <span class="mf">1.</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">lamb</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-9"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-10"></a><span class="c1"># Equation 16</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-11"></a><span class="k">def</span> <span class="nf">f</span><span class="p">(</span><span class="n">lamb</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="n">B</span><span class="p">):</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-12"></a>    <span class="n">y</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">lamb</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-13"></a>    <span class="k">return</span> <span class="n">y</span> <span class="o">*</span> <span class="n">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">)</span> <span class="o">-</span> <span class="n">B</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-14"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-15"></a><span class="c1"># Equation 17</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-16"></a><span class="k">def</span> <span class="nf">p</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">lamb</span><span class="p">):</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-17"></a>    <span class="k">return</span> <span class="n">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">)</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span> <span class="o">*</span> <span class="n">lamb</span><span class="p">)</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-18"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-19"></a><span class="n">lamb</span> <span class="o">=</span> <span class="n">newton</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Lambda = </span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">lamb</span><span class="p">)</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-21"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-22"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"p_</span><span class="si">%d</span><span class="s2"> = </span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">p</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">lamb</span><span class="p">)))</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-23"></a>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-24"></a><span class="c1"># Output:</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-25"></a><span class="c1">#   Lambda = -0.3710</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-26"></a><span class="c1">#   p_1 = 0.0544</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-27"></a><span class="c1">#   p_2 = 0.0788</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-28"></a><span class="c1">#   p_3 = 0.1142</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-29"></a><span class="c1">#   p_4 = 0.1654</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-30"></a><span class="c1">#   p_5 = 0.2398</span>
-<a name="rest_code_fddc8eeb68f348c7b5acef8c28650877-31"></a><span class="c1">#   p_6 = 0.3475</span>
-</pre>
+<div class="code"><pre class="code python"><a id="rest_code_6f17cae658f34030a5d61b6b56926f17-1" name="rest_code_6f17cae658f34030a5d61b6b56926f17-1" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-2" name="rest_code_6f17cae658f34030a5d61b6b56926f17-2" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">newton</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-3" name="rest_code_6f17cae658f34030a5d61b6b56926f17-3" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-3"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-4" name="rest_code_6f17cae658f34030a5d61b6b56926f17-4" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-4"></a><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mf">4.5</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-5" name="rest_code_6f17cae658f34030a5d61b6b56926f17-5" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-5"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-6" name="rest_code_6f17cae658f34030a5d61b6b56926f17-6" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-6"></a><span class="c1"># Equation 15</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-7" name="rest_code_6f17cae658f34030a5d61b6b56926f17-7" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">):</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-8" name="rest_code_6f17cae658f34030a5d61b6b56926f17-8" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-8"></a>    <span class="k">return</span> <span class="mf">1.</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">lamb</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-9" name="rest_code_6f17cae658f34030a5d61b6b56926f17-9" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-9"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-10" name="rest_code_6f17cae658f34030a5d61b6b56926f17-10" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-10"></a><span class="c1"># Equation 16</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-11" name="rest_code_6f17cae658f34030a5d61b6b56926f17-11" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">lamb</span><span class="p">,</span> <span class="n">B</span><span class="o">=</span><span class="n">B</span><span class="p">):</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-12" name="rest_code_6f17cae658f34030a5d61b6b56926f17-12" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-12"></a>    <span class="n">y</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span><span class="o">*</span><span class="n">lamb</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-13" name="rest_code_6f17cae658f34030a5d61b6b56926f17-13" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-13"></a>    <span class="k">return</span> <span class="n">y</span> <span class="o">*</span> <span class="n">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">)</span> <span class="o">-</span> <span class="n">B</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-14" name="rest_code_6f17cae658f34030a5d61b6b56926f17-14" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-14"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-15" name="rest_code_6f17cae658f34030a5d61b6b56926f17-15" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-15"></a><span class="c1"># Equation 17</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-16" name="rest_code_6f17cae658f34030a5d61b6b56926f17-16" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-16"></a><span class="k">def</span><span class="w"> </span><span class="nf">p</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">lamb</span><span class="p">):</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-17" name="rest_code_6f17cae658f34030a5d61b6b56926f17-17" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-17"></a>    <span class="k">return</span> <span class="n">z</span><span class="p">(</span><span class="n">lamb</span><span class="p">)</span> <span class="o">*</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">k</span> <span class="o">*</span> <span class="n">lamb</span><span class="p">)</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-18" name="rest_code_6f17cae658f34030a5d61b6b56926f17-18" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-18"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-19" name="rest_code_6f17cae658f34030a5d61b6b56926f17-19" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-19"></a><span class="n">lamb</span> <span class="o">=</span> <span class="n">newton</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">x0</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-20" name="rest_code_6f17cae658f34030a5d61b6b56926f17-20" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-20"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Lambda = </span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">lamb</span><span class="p">)</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-21" name="rest_code_6f17cae658f34030a5d61b6b56926f17-21" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-21"></a><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-22" name="rest_code_6f17cae658f34030a5d61b6b56926f17-22" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-22"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"p_</span><span class="si">%d</span><span class="s2"> = </span><span class="si">%.4f</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">p</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">lamb</span><span class="p">)))</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-23" name="rest_code_6f17cae658f34030a5d61b6b56926f17-23" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-23"></a>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-24" name="rest_code_6f17cae658f34030a5d61b6b56926f17-24" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-24"></a><span class="c1"># Output:</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-25" name="rest_code_6f17cae658f34030a5d61b6b56926f17-25" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-25"></a><span class="c1">#   Lambda = -0.3710</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-26" name="rest_code_6f17cae658f34030a5d61b6b56926f17-26" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-26"></a><span class="c1">#   p_1 = 0.0544</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-27" name="rest_code_6f17cae658f34030a5d61b6b56926f17-27" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-27"></a><span class="c1">#   p_2 = 0.0788</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-28" name="rest_code_6f17cae658f34030a5d61b6b56926f17-28" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-28"></a><span class="c1">#   p_3 = 0.1142</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-29" name="rest_code_6f17cae658f34030a5d61b6b56926f17-29" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-29"></a><span class="c1">#   p_4 = 0.1654</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-30" name="rest_code_6f17cae658f34030a5d61b6b56926f17-30" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-30"></a><span class="c1">#   p_5 = 0.2398</span>
+<a id="rest_code_6f17cae658f34030a5d61b6b56926f17-31" name="rest_code_6f17cae658f34030a5d61b6b56926f17-31" href="#rest_code_6f17cae658f34030a5d61b6b56926f17-31"></a><span class="c1">#   p_6 = 0.3475</span>
+</pre></div>
 <p>The distribution is skewed much more towards <span class="math">\(6\)</span>.  If you re-run the
 program with <span class="math">\(B=3.5\)</span>, you'll get a uniform distribution, which is
 what we would expect from a fair die.</p>
-</div>
-<div class="admonition admonition-example-4-continuous-probability-distribution-with-support-math-a-b-with-math-b-a">
-<p class="admonition-title">Example 4: Continuous probability distribution with support
+</aside><aside class="admonition admonition-example-4-continuous-probability-distribution-with-support-math-a-b-with-math-b-a"><p class="admonition-title">Example 4: Continuous probability distribution with support
 <span class="math">\([a, b]\)</span> with <span class="math">\(b &gt; a\)</span>.</p>
 <p>This is the continuous analogue to Example 2, so we'll use differential entropy
 instead of the discrete version along with the corresponding probability
@@ -466,8 +440,7 @@ p(x) &amp;= e^{-1 - \lambda} = \frac{1}{b-a} \tag{23}
 </div>
 <p>So no surprises here, we get a uniform distribution on the interval
 <span class="math">\([a,b]\)</span>, analogous to the discrete version.</p>
-</div>
-<p>Wikipedia has a table of some common <a class="reference external" href="https://en.wikipedia.org/wiki/Maximum_entropy_probability_distribution#Other_examples">maximum entropy distributions</a>,
+</aside><p>Wikipedia has a table of some common <a class="reference external" href="https://en.wikipedia.org/wiki/Maximum_entropy_probability_distribution#Other_examples">maximum entropy distributions</a>,
 here are few you might encounter:</p>
 <ul class="simple">
 <li><p>Support <span class="math">\(\{0, 1\}\)</span> with <span class="math">\(E(x)=p\)</span>: Bernoulli distribution</p></li>
@@ -494,14 +467,10 @@ at night :)</p>
 <li><p>"The Brandeis Dice Problem &amp; Statistical Mechanics", Steven J. van Enk., <a class="reference external" href="https://arxiv.org/pdf/1408.6803">arxiv 1408.6803</a>.</p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>This isn't exactly right because beyond the letter frequencies, we also can predict what the word is, which will change the information and entropy.  Natural language also has redundancies such as "q must always be followed by u", so this will change our probability distribution.  See <a class="reference external" href="http://people.seas.harvard.edu/~jones/cscie129/papers/stanford_info_paper/entropy_of_english_9.htm">Entropy and Redundancy in English</a> for more details.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/entropy/" rel="tag">entropy</a></li>
             <li><a class="tag p-category" href="../../categories/probability/" rel="tag">probability</a></li>

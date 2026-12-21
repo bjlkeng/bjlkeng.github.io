@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/normal-difference-distribution/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../hypothesis-testing/" title="A Primer on Statistical Inference and Hypothesis Testing" type="text/html">
 <link rel="next" href="../the-empirical-distribution-function/" title="The Empirical Distribution Function" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -112,8 +99,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to look at some elementary statistics for direct marketing.
+    <p>This post is going to look at some elementary statistics for direct marketing.
 Most of the techniques are direct applications of topics learned in a first
 year statistics course hence the "elementary".  I'll start off by covering some
 background and terminology on the direct marketing and then introduce some of
@@ -227,7 +213,7 @@ effectiveness of the offer), a generic offer (measuring the A vs. B
 effectiveness of your offer), or some variation that allows you to compare one
 treatment to another.</p>
 <p>The randomized control group allows us the "control" for confounding variables.
-That is, for hidden biases that might be introduced when running the experiment <a class="footnote-reference brackets" href="#id9" id="id1">1</a>
+That is, for hidden biases that might be introduced when running the experiment <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>
 such as a holiday or perhaps a competitor's sale.
 It also allows us to make causal statements about the relationship between two
 variables.  Instead of just saying treatment A is correlated or associated with
@@ -235,13 +221,13 @@ a sales increase, we can say treatment A <em>causes</em> a sales increase.
 Randomized control groups are the primary method in which we can verify causality
 between two events.</p>
 <p>A few important points when practically designing an experiment in this
-scenario <a class="footnote-reference brackets" href="#id10" id="id2">2</a>:</p>
+scenario <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>:</p>
 <ul class="simple">
 <li><p>A randomly selected control group is needed in order to make a causal statement.</p></li>
 <li><p>The samples (i.e. customers) are independent and measured on an individual
 basis (not just the total revenue but the revenue for each customer too).</p></li>
 <li><p>Sample size have to be large enough (for both groups) in order to have a
-statistically significant conclusion <a class="footnote-reference brackets" href="#id11" id="id3">3</a>.</p></li>
+statistically significant conclusion <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>.</p></li>
 </ul>
 <p>We'll cover more on these topics below.</p>
 <p><br></p>
@@ -256,7 +242,7 @@ Also denote the binary treatment variable as <span class="math">\(X_i=1\)</span>
 the offer) and <span class="math">\(X_i=0\)</span> as "not treated" (i.e. control group or not given the
 offer) for the <span class="math">\(i^{th}\)</span> customer.
 Note: we'll represent random variables with capital letters  and their corresponding values after they have been observed with
-lower case letters <a class="footnote-reference brackets" href="#id12" id="id4">4</a>.</p>
+lower case letters <a class="brackets" href="#footnote-4" id="footnote-reference-4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.</p>
 <p>To not bury the lead, a good point estimator for measuring campaign
 effectiveness is just using the difference of spend per customer (SPC) or
 <strong>lift</strong>  of the treatment and control group (i.e. difference of population
@@ -277,7 +263,7 @@ per customer between treatment and control.  In some of the more math heavy
 sections below, you'll see why we introduced all this notation.
 First, let's see why our control groups have to be randomized.</p>
 <p></p>
-<h5> Causal Inference <a class="footnote-reference brackets" href="#id13" id="id5">5</a> </h5>
+<h5> Causal Inference <a class="brackets" href="#footnote-5" id="footnote-reference-5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> </h5>
 <p>As I mentioned before, we can never simultaneously give a promotional offer
 <em>and</em> not give it at the same time (unless we had access to some kind of parallel universe).
 However, the ideal measurement for campaign effectiveness is exactly this
@@ -315,8 +301,7 @@ A = E[Y|X=1] - E[Y|X=0]  \tag{5}
 </div>
 <p>It's a widely known fact that association does not equal causation.
 Let's take a look at a small example why.</p>
-<div class="admonition admonition-example-1">
-<p class="admonition-title">Example 1</p>
+<aside class="admonition admonition-example-1"><p class="admonition-title">Example 1</p>
 <div class="math">
 \begin{equation*}
 \newcommand\T{\Rule{0pt}{1em}{.3em}}
@@ -348,8 +333,7 @@ A &amp;= \frac{$10 + $10 + $10 + $10}{4} - \frac{$0 + $0 + $0 + $0}{4} \\
 <span class="math">\(C_X\)</span> variables, they are the same regardless of whether or not the
 treatment was applied.  The association on the other hand is clearly positive
 at $10.</p>
-</div>
-<p>Coming up with other examples where association and lift have opposite signs is
+</aside><p>Coming up with other examples where association and lift have opposite signs is
 not too difficult.  The reason why we got such different
 values for <span class="math">\(A\)</span> and <span class="math">\(\text{lift}\)</span> is because <span class="math">\(C_{X=0}, C_{X=1}\)</span>
 are not independent of <span class="math">\(X\)</span>.  That is, the treatment is not independent of the
@@ -358,8 +342,7 @@ while putting the low value ones in the control group.  We want to ensure any
 confounding variables (like whether or not a customer is a high spender) is
 spread out proportionally across both treatment and control.  The next theorem
 states this idea.</p>
-<div class="admonition admonition-theorem">
-<p class="admonition-title"><strong>Theorem</strong></p>
+<aside class="admonition admonition-theorem"><p class="admonition-title"><strong>Theorem</strong></p>
 <p>If we randomly assign subjects to treatment and control such that <span class="math">\(P(X=0) &gt; 0\)</span>
 and <span class="math">\(P(X=1) &gt; 0\)</span>, then <span class="math">\(A=\text{lift}\)</span>.</p>
 <dl>
@@ -375,9 +358,7 @@ and <span class="math">\(P(X=1) &gt; 0\)</span>, then <span class="math">\(A=\te
 \end{align*}
 </div>
 </dd>
-</dl>
-</div>
-<p>Using Theorem 1 we can see that by assigning random control groups, our
+</dl></aside><p>Using Theorem 1 we can see that by assigning random control groups, our
 use of difference in SPC or association (Equation 2) is identical
 the actual causal effect i.e. lift.  However, if we
 don't have random assignments (and have some kind of bias in assignment towards
@@ -526,8 +507,7 @@ estimate it.  In that case, you could use a previously known sample variance
 the range of allowable values usually falls within <span class="math">\(4\sigma\)</span>.
 Both these will provide a decent estimate of the values.
 Let's take a look at an example.</p>
-<div class="admonition admonition-example-2">
-<p class="admonition-title">Example 2</p>
+<aside class="admonition admonition-example-2"><p class="admonition-title">Example 2</p>
 <p>From a past experiment, we know that customers usually spend between
 $20 and $80. We can send
 <span class="math">\(20,000\)</span> flyers to customers and want an error bound on spend per customer
@@ -568,8 +548,7 @@ because we did not make any assumptions about which one is larger (<span class="
 and control to be 4450.  Contrast this with setting <span class="math">\(c=1\)</span> in Equation
 19, which would yield <span class="math">\(n=6915\)</span>, a slightly larger control group than is
 necessary.</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Sample Size using Hypothesis Testing and Statistical Power </h5>
 <p>Another method to pick sample size is to use a hypothesis testing
 framework along with statistical power.  To conduct this procedure, we need a
@@ -622,8 +601,7 @@ n &amp;\geq \sigma^2_{\text{lift}} \frac{(z_{\alpha/2} + z_{1 - \beta})^2}{\Delt
 \end{align*}
 </div>
 <p>Let's take a look at an example of how this works.</p>
-<div class="admonition admonition-example-3">
-<p class="admonition-title">Example 3</p>
+<aside class="admonition admonition-example-3"><p class="admonition-title">Example 3</p>
 <p>Using the numbers from Example 2, how large of a sample size do we require if <span class="math">\(1-\beta=0.80\)</span> and now we
 can send <span class="math">\(30,000\)</span> flyers?</p>
 <p>Using Equation 23 and estimating <span class="math">\(\sigma \approx 15\)</span>, we have (where <span class="math">\(z_{1-\beta}\approx 0.84\)</span>):</p>
@@ -646,8 +624,7 @@ n = (1 + \frac{1}{c})(7056) &amp;= \frac{30000}{1 + c} \\
 </div>
 <p>So we should send approximately 11350 flyers to the control group and 18650 to the treatment group.
 Contrast this with setting <span class="math">\(c=1\)</span> resulting in <span class="math">\(n=14112\)</span>.</p>
-</div>
-<p></p>
+</aside><p></p>
 <h5> Binomial Outcome Variables </h5>
 <p>One last point, the above calculations for sample size are equally valid when the outcome
 is binary (e.g. for conversion or activation rate).  The big difference is how we estimate
@@ -691,30 +668,18 @@ on both subjects.</p>
 <li><p><a class="reference external" href="http://www.evanmiller.org/how-not-to-run-an-ab-test.html">How Not To Run An A/B Test</a>, Evan Miller.</p></li>
 </ul>
 <p><br><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id9"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>An interesting story I read about in <a class="reference external" href="https://en.wikipedia.org/wiki/The_Emperor_of_All_Maladies">The Emperor of All Maladies</a> about how several large scale trials testing the effectiveness of mammograms (low-dose x-ray imaging to detect breast cancer) were undone by implicit selection biases.  In one of the Canadian studies, nurses would write down trial patients names in a notebook where the first line corresponded to the treatment group, second control group, third treatment and so forth.  The nurses administering the trial subtlety biased the results by feeding patients who they thought were more in need to the treatment group.  A compassionate gesture but, statistically, a failed experiment.  Without the benefit of a truly randomized trial, they could not longer analyze the effectiveness of the treatment in isolation of confounding variables.</p>
-</dd>
-<dt class="label" id="id10"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>The topic of design of <a class="reference external" href="https://en.wikipedia.org/wiki/Randomized_controlled_trial">randomized control trials</a> can actually be quite complex.  In this explanation, we're assuming relatively large population sizes (10s of thousands), which allows us to make a lot of simplifying assumptions.  When dealing with small sample sizes, the variation of the samples can be quite large making it much more important to design your experiment properly.  For larger population sizes, we usually "hide" behind the central limit theorem and normal approximations.</p>
-</dd>
-<dt class="label" id="id11"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>Many marketers are tempted to <em>not</em> take a control group.  Their reasoning is something along the lines of "but I'm missing out on sales!", in which you should respond back "how do you know that?"  It's quite possible the offer could have absolutely no meaningful effect on your customers (e.g. targeting wrong product to people who don't want it) and possibly a negative effect (e.g. the discount may be too high with not enough people coming in)!  Just because you're giving people a discount doesn't mean it always increases sales.  Further, even if you have an increase, you don't know <em>how much</em> of an increase it is by i.e. the effect size.  If two different offers boosted sales by 1% vs. 10%, you should know that!  This is how you can test and learn to improve your overall business.</p>
-</dd>
-<dt class="label" id="id12"><span class="brackets"><a class="fn-backref" href="#id4">4</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-4" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-4">4</a><span class="fn-bracket">]</span></span>
 <p>For example, <span class="math">\(X\)</span> and <span class="math">\(Y\)</span> represent random variables which we can manipulate and analyze properties from <em>before</em> we have actually observed any values for them.  That means any analysis we apply on them doesn't depend one the actual numbers we observe.  After we observe some samples, we'll have explicit values for them like <span class="math">\(x=1\)</span> and <span class="math">\(y=48\)</span>, where we use lower case to distinguish these realizations of the random variables.</p>
-</dd>
-<dt class="label" id="id13"><span class="brackets"><a class="fn-backref" href="#id5">5</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-5" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-5">5</a><span class="fn-bracket">]</span></span>
 <p>This section was primarily based on <em>All of Statistics</em>, Chapter 16.  It has a great explanation of how randomized control groups work.  Check it out if my quick explanation glosses over too many things.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/direct-marketing/" rel="tag">direct marketing</a></li>
             <li><a class="tag p-category" href="../../categories/normal/" rel="tag">normal</a></li>

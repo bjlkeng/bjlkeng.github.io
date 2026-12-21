@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/probability-the-logic-of-science/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../accessible-satisfiability/" title="Accessible Satisfiability" type="text/html">
 <link rel="next" href="../gamblers-fallacy-and-the-law-of-small-numbers/" title="The Gambler's Fallacy and The Law of Small Numbers" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -111,8 +98,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>Modern probability theory is typically derived from the
+    <p>Modern probability theory is typically derived from the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_axioms">Kolmogorov axioms</a>,
 using measure theory with concepts like events and sample space.
 In one way, it's intuitive to understand how this works as Laplace
@@ -451,7 +437,7 @@ We know that <span class="math">\(P(B|C)=1\)</span>, this means that given backg
 certainty.
 When we add the additional information that A is plausible with absolute
 certainty (i.e. <span class="math">\(B|AC\)</span>), it doesn't have any affect on <span class="math">\(B\)</span> (because
-C is already telling us that <span class="math">\(B\)</span> is true) <a class="footnote-reference brackets" href="#id2" id="id1">1</a>.
+C is already telling us that <span class="math">\(B\)</span> is true) <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.
 From this, we can conclude that <span class="math">\(P(B|AC)=1\)</span> because the fact <span class="math">\(A\)</span>
 is irrelevant to our robot when computing <span class="math">\(P(B|AC)\)</span>.</p>
 <p>Plugging that along with <span class="math">\(P(A|C)=1\)</span> into the formula we get the desired
@@ -514,13 +500,6 @@ propositions aids us in understanding these equations.  Given our major premise
 <span class="math">\(C \equiv A \implies B\)</span>, let's look at the truth table for the relevant
 propositions.</p>
 <table>
-<colgroup>
-<col style="width: 7%">
-<col style="width: 7%">
-<col style="width: 41%">
-<col style="width: 20%">
-<col style="width: 25%">
-</colgroup>
 <thead><tr>
 <th class="head"><p>A</p></th>
 <th class="head"><p>B</p></th>
@@ -651,14 +630,10 @@ lot better and, dare I say, even start to like the subject!</p>
 <li><p><a class="reference external" href="http://nbviewer.ipython.org/url/norvig.com/ipython/Probability.ipynb">Probability, Paradox, and the Reasonable Person Principle</a> by Peter Norvig</p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>You might wonder what happens when <span class="math">\(A\)</span> and <span class="math">\(C\)</span> are mutually exclusive propositions (i.e. impossible to happen at the same time).  In this case, <span class="math">\(P(B|AC)\)</span> is not defined but also our original question is ill formed because we couldn't have the case <span class="math">\(P(A|C)=1\)</span> (we would instead have <span class="math">\(P(A|C)=1\)</span>).</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/jaynes/" rel="tag">Jaynes</a></li>
             <li><a class="tag p-category" href="../../categories/logic/" rel="tag">logic</a></li>

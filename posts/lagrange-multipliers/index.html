@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/lagrange-multipliers/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../the-expectation-maximization-algorithm/" title="The Expectation-Maximization Algorithm" type="text/html">
 <link rel="next" href="../maximum-entropy-distributions/" title="Maximum Entropy Distributions" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -110,8 +97,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post is going to be about finding the maxima or minima of a function
+    <p>This post is going to be about finding the maxima or minima of a function
 subject to some constraints.  This is usually introduced in a multivariate
 calculus course, unfortunately (or fortunately?) I never got the chance to take
 a multivariate calculus course that covered this topic.  In my undergraduate class, computer
@@ -126,7 +112,7 @@ subject to constraints: Lagrange multipliers.  The concepts
 behind it are actually quite intuitive once we come up with the right analogue
 in physical reality, so as usual we'll start there.  We'll work through some
 problems and hopefully by the end of this post, this topic won't seem as
-mysterious anymore <a class="footnote-reference brackets" href="#id3" id="id1">1</a>.</p>
+mysterious anymore <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
 <!-- TEASER_END -->
 <p><br></p>
 <h4> Motivation </h4>
@@ -177,11 +163,9 @@ this as a blue (purple?) surface.  Now image we draw a red path (as shown in
 Figure 1) on our <span class="math">\((x, y)\)</span> plane, defined by <span class="math">\(g(x, y)=0\)</span>.  We wish
 to find the highest point on the hill that stays on this red path (i.e.
 maximize <span class="math">\(f(x,y)\)</span> such that <span class="math">\(g(x,y)=0\)</span>).</p>
-<div class="figure align-center">
-<img alt="Lagrange Multipliers 3D (source: Wikipedia)" src="../../images/450px-LagrangeMultipliers3D.png" style="height: 300px;"><p class="caption">Figure 1: A 3D depiction of <span class="math">\(f(x,y)\)</span> (blue surface) and <span class="math">\(g(x,y)\)</span>
+<figure class="align-center"><img alt="Lagrange Multipliers 3D (source: Wikipedia)" src="../../images/450px-LagrangeMultipliers3D.png" style="height: 300px;"><figcaption><p>Figure 1: A 3D depiction of <span class="math">\(f(x,y)\)</span> (blue surface) and <span class="math">\(g(x,y)\)</span>
 (red line). (source: Wikipedia)</p>
-</div>
-<p>If we imagine ourselves trying to solve this problem in the physical world, there is (at
+</figcaption></figure><p>If we imagine ourselves trying to solve this problem in the physical world, there is (at
 least) one easy way to go about it: Keep walking along the red path, which
 potentially will take you up and down the hill, until you find the highest
 point (<span class="math">\(f(x,y)\)</span> maximized).  This brute force approach may be a simple way to
@@ -196,8 +180,7 @@ familiar, this resembles the idea of setting derivative to <span class="math">\(
 In higher dimensions the generalization of the derivative is a gradient but
 we're not simply setting it to <span class="math">\(0\)</span> because, remember, we're actually
 walking along the <span class="math">\(g(x,y)\)</span> path.</p>
-<div class="admonition admonition-gradients">
-<p class="admonition-title">Gradients</p>
+<aside class="admonition admonition-gradients"><p class="admonition-title">Gradients</p>
 <p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Gradient">gradient</a>, denoted with the
 <span class="math">\(\nabla\)</span> symbol, defines a vector of
 the <span class="math">\(n\)</span> partial derivatives of a function of several variables:
@@ -213,8 +196,7 @@ place on our hill.  One hikes in the direction of steepest ascent uphill
 (the gradient).  The other one is more timid and just walks along the hill
 at the same height (contour lines).  The theorem says that the two hikers
 will (initially) walk perpendicular to each other.</p>
-</div>
-<p>There are two cases to consider if we've walked up and down the hill while staying
+</aside><p>There are two cases to consider if we've walked up and down the hill while staying
 along our path.  Either we've reached the top of the hill and the gradient of
 <span class="math">\(f(x,y)\)</span> will be zero.  Or while walking along the path <span class="math">\(g(x,y)=0\)</span>,
 we have reached a level part of <span class="math">\(f(x,y)\)</span> which means our <span class="math">\(f\)</span>
@@ -224,12 +206,10 @@ the gradient of <span class="math">\(g\)</span> at this point is also perpendicu
 Hence, the two gradients are pointing in the same direction.  Figure 2 shows a
 depiction of this idea in 2D, where blue is our hill, red is our path and the
 arrows represent the gradient.</p>
-<div class="figure align-center">
-<img alt="Lagrange Multipliers 2D (source: Wikipedia)" src="../../images/450px-LagrangeMultipliers2D.png" style="height: 300px;"><p class="caption">Figure 2: A 2D depiction of <span class="math">\(f(x,y)\)</span> and <span class="math">\(g(x,y)=0\)</span>.  The
+<figure class="align-center"><img alt="Lagrange Multipliers 2D (source: Wikipedia)" src="../../images/450px-LagrangeMultipliers2D.png" style="height: 300px;"><figcaption><p>Figure 2: A 2D depiction of <span class="math">\(f(x,y)\)</span> and <span class="math">\(g(x,y)=0\)</span>.  The
 points on each ellipses define a constant height.  The arrows define the
 direction of the gradient. (source: Wikipedia)</p>
-</div>
-<p>We can see that at our level point along the path, our red line is tangent to the
+</figcaption></figure><p>We can see that at our level point along the path, our red line is tangent to the
 contour line of the hill, thus the gradients point in the same direction (up to
 a constant multiplier).  This makes sense because our path and the contour line
 follow the same direction (at least at that point), which means the gradients
@@ -299,8 +279,7 @@ for each constraint:</p>
 <h4> Examples </h4>
 <p>Now let's take a look at solving the examples from above to get a feel for how
 Lagrange multipliers work.</p>
-<div class="admonition admonition-example-1-minimizing-surface-area-of-a-can-given-a-constraint">
-<p class="admonition-title">Example 1: Minimizing surface area of a can given a constraint.</p>
+<aside class="admonition admonition-example-1-minimizing-surface-area-of-a-can-given-a-constraint"><p class="admonition-title">Example 1: Minimizing surface area of a can given a constraint.</p>
 <p><strong>Problem</strong>: Find the minimal surface area of a can with the constraint that its
 volume needs to be at least <span class="math">\(250 cm^3\)</span>.</p>
 <p>Recall the surface area of a cylinder is:</p>
@@ -350,9 +329,7 @@ h &amp;= \frac{K}{4\pi}(\frac{16\pi}{K})^{\frac{2}{3}}
 </div>
 <p>Plugging in K=250, we get (rounded) <span class="math">\(r=3.414, h=6.823\)</span>, giving a
 volume of <span class="math">\(250 cm^3\)</span>, and a surface area of <span class="math">\(219.7 cm^2\)</span>.</p>
-</div>
-<div class="admonition admonition-example-2-milkmaid-problem">
-<p class="admonition-title">Example 2: Milkmaid Problem.</p>
+</aside><aside class="admonition admonition-example-2-milkmaid-problem"><p class="admonition-title">Example 2: Milkmaid Problem.</p>
 <p>Since we don't have a concrete definition of <span class="math">\(g(x,y)\)</span>, we'll just
 set this problem up.  The most important part is defining our function to
 minimize.  Given our starting point <span class="math">\(P\)</span>, our point we hit along the
@@ -365,9 +342,7 @@ f(x,y) = \sqrt{(P_x - x)^2 + (P_y - y)^2} + \sqrt{(C_x - x)^2 + (C_y - y)^2}
 </div>
 <p>From here, you can use the same method as above to solve for <span class="math">\(x\)</span> and
 <span class="math">\(y\)</span> with the constraint for the river as <span class="math">\(g(x,y)=0\)</span>.</p>
-</div>
-<div class="admonition admonition-example-3-maximum-likelihood-estimate-mle-for-a-multinomial-distribution">
-<p class="admonition-title">Example 3: Maximum likelihood estimate (MLE) for a multinomial distribution.</p>
+</aside><aside class="admonition admonition-example-3-maximum-likelihood-estimate-mle-for-a-multinomial-distribution"><p class="admonition-title">Example 3: Maximum likelihood estimate (MLE) for a multinomial distribution.</p>
 <p><strong>Problem</strong>: Suppose we have observed <span class="math">\(n\)</span> rolls of a six-sided die.
 What is the MLE estimate for the probability of each side of the die
 (<span class="math">\(p_1, \ldots, p_6\)</span>)?</p>
@@ -412,8 +387,7 @@ p_k &amp;= \frac{x_k}{\lambda} = \frac{x_k}{\sum_{k=1}^{6} x_k} \tag{17}
 <p>Which is exactly what you would expect from the MLE estimate: the
 probability of a side coming up is proportional to the relative number of
 times you have seen it come up.</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Conclusion </h4>
 <p>Lagrange multipliers are one of those fundamental tools in calculus that some
 of us never got around to learning.  This was really frustrating for me when
@@ -431,14 +405,10 @@ has helped some of you along with your understanding.</p>
 <li><p><a class="reference external" href="https://www.khanacademy.org/math/multivariable-calculus/applications-of-multivariable-derivatives/constrained-optimization/a/lagrange-multipliers-single-constraint">Lagrange Multipliers</a>, Kahn Academy</p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id3"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>This post draws heavily on a great tutorial by Steuard Jensen: <a class="reference external" href="http://www.slimy.com/~steuard/teaching/tutorials/Lagrange.html">An Introduction to Lagrange Multipliers</a>.  I highly encourage you to check it out.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/calculus/" rel="tag">calculus</a></li>
             <li><a class="tag p-category" href="../../categories/lagrange-multipliers/" rel="tag">lagrange multipliers</a></li>

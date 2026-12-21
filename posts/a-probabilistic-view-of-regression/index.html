@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/a-probabilistic-view-of-regression/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../normal-approximations-to-the-posterior-distribution/" title="Normal Approximation to the Posterior Distribution" type="text/html">
 <link rel="next" href="../beyond-collaborative-filtering/" title="Beyond Collaborative Filtering" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>One thing that I always disliked about introductory material to linear
+    <p>One thing that I always disliked about introductory material to linear
 regression is how randomness is explained.  The explanations always
 seemed unintuitive because, as I have frequently seen it, they appear as an
 after thought rather than the central focus of the model.
@@ -242,7 +228,7 @@ Here we derive the maximum likelihood estimate for <span class="math">\(\mu\)</s
 \end{align*}
 </div>
 <p>We use a couple of tricks here.  It turns out maximizing the likelihood is the same as
-maximizing the log-likelihood <a class="footnote-reference brackets" href="#id8" id="id1">1</a> and it makes the manipulation much easier.
+maximizing the log-likelihood <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> and it makes the manipulation much easier.
 Also, we can remove any additive or multiplicative constants where appropriate
 because they do not affect the maximum likelihood value.</p>
 <p>To find the actual value of the optimum point, we can take the partial
@@ -290,13 +276,13 @@ expected value.</p>
 not be equal to its "true" value (if such a thing exists).  Had we sampled our data
 points slightly differently, we would get a slightly different estimate of
 <span class="math">\(\mu\)</span>. <em>This all points to the fact that</em> <span class="math">\(\mu\)</span> <em>is a random variable</em>
-<a class="footnote-reference brackets" href="#id9" id="id2">2</a>.  I won't talk too much more about this point since it's a bit outside
+<a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.  I won't talk too much more about this point since it's a bit outside
 scope for this post but perhaps I'll discuss it in the future.</p>
 <p><br></p>
 <h4> Modeling Explanatory Variables </h4>
 <p>Now that we have an understanding that <span class="math">\(y\)</span> is a random variable, let's
 add in some explanatory variables.  We can model the expected value of
-<span class="math">\(y\)</span> as a linear function of <span class="math">\(p\)</span> explanatory variables <a class="footnote-reference brackets" href="#id10" id="id3">3</a> similar to
+<span class="math">\(y\)</span> as a linear function of <span class="math">\(p\)</span> explanatory variables <a class="brackets" href="#footnote-3" id="footnote-reference-3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a> similar to
 Equation 2:</p>
 <div class="math">
 \begin{equation*}
@@ -468,22 +454,14 @@ I hope this post helped you see some of the beauty of this fundamental topic too
 <a class="reference external" href="https://en.wikipedia.org/wiki/Generalized_linear_model">Generalized linear models</a>,
 <a class="reference external" href="https://en.wikipedia.org/wiki/Poisson_regression">Poisson Regression</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id8"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Since logarithm is monotonically increasing, it achieves the same maximum as the logarithm of a function at the same point.  It's also much more convenient to work with because many probability distributions have an exponents or are multiplicative.  The logarithm brings down the exponents and changes the multiplications to additions.</p>
-</dd>
-<dt class="label" id="id9"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>This is true at least in a Bayesian interpretation.  In a frequentist interpretation, there is a fixed true value of <span class="math">\(\mu\)</span>, and what is random is the confidence interval we can find that "traps" it.  I've written a bit about it <a class="reference external" href="../hypothesis-testing/">here</a>.</p>
-</dd>
-<dt class="label" id="id10"><span class="brackets"><a class="fn-backref" href="#id3">3</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-3" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-3">3</a><span class="fn-bracket">]</span></span>
 <p>We explicitly use the conditional notation here because the value of <span class="math">\(y\)</span> depends on <span class="math">\({\bf x}\)</span>.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/bayesian/" rel="tag">Bayesian</a></li>
             <li><a class="tag p-category" href="../../categories/logistic/" rel="tag">logistic</a></li>

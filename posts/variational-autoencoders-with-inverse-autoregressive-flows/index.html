@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/variational-autoencoders-with-inverse-autoregressive-flows/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../autoregressive-autoencoders/" title="Autoregressive Autoencoders" type="text/html">
 <link rel="next" href="../residual-networks/" title="Residual Networks" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -116,8 +103,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>In this post, I'm going to be describing a really cool idea about how
+    <p>In this post, I'm going to be describing a really cool idea about how
 to improve variational autoencoders using inverse autoregressive
 flows.  The main idea is that we can generate more powerful posterior
 distributions compared to a more basic isotropic Gaussian by applying a
@@ -125,7 +111,7 @@ series of invertible transformations.  This, in theory, will allow
 your variational autoencoder to fit better by concentrating the
 stochastic samples around a closer approximation to the true
 posterior.  The math works out so nicely while the results are kind of
-marginal <a class="footnote-reference brackets" href="#id3" id="id1">1</a>.  As usual, I'll go through some intuition, some math,
+marginal <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  As usual, I'll go through some intuition, some math,
 and have an implementation with few experiments I ran.  Enjoy!</p>
 <!-- TEASER_END -->
 <p><br></p>
@@ -140,10 +126,8 @@ We have our latent diagonal Gaussian variables, followed by a
 deterministic high-capacity model (i.e. deep net), which then outputs
 the parameters for our output variables (e.g. Bernoulli's if we're
 modelling black and which pixels).</p>
-<div class="figure align-center">
-<img alt='Variational "Decoder" Diagram' src="../../images/variational_autoencoder4.png" style="height: 300px;"><p class="caption">Figure 1: The generative model component of a variational autoencoder</p>
-</div>
-<p>The main problem here is that training this generative model is pretty
+<figure class="align-center"><img alt='Variational "Decoder" Diagram' src="../../images/variational_autoencoder4.png" style="height: 300px;"><figcaption><p>Figure 1: The generative model component of a variational autoencoder</p>
+</figcaption></figure><p>The main problem here is that training this generative model is pretty
 difficult.  The brute force way is to make an input/output dataset by
 taking each output you have (e.g. images) and cross it with a ton of
 random samples from <span class="math">\(z\)</span>.  If <span class="math">\(z\)</span> has many dimensions, then
@@ -166,12 +150,10 @@ accomplish this though, we have to use fully factorized diagonal Gaussian
 variables and a "reparameterization trick" in order to properly get the thing
 to actually work (see my <a class="reference external" href="../variational-autoencoders/">previous post</a>
 for details).  The structure is shown in Figure 2.</p>
-<div class="figure align-center">
-<img alt="Variational Autoencoder Diagram" src="../../images/autoencoder_reparam_trick.png" style="height: 300px;"><p class="caption">Figure 2: Left: A naive implementation of an autoencoder without the
+<figure class="align-center"><img alt="Variational Autoencoder Diagram" src="../../images/autoencoder_reparam_trick.png" style="height: 300px;"><figcaption><p>Figure 2: Left: A naive implementation of an autoencoder without the
 reparameterization trick.  Right: A vanilla variational autoencoder with the
 "reparameterization trick" (Source: [4])</p>
-</div>
-<p>As you can imagine, the posterior network is an estimate of the true
+</figcaption></figure><p>As you can imagine, the posterior network is an estimate of the true
 posterior (as is the case for variational inference methods).
 Unfortunately our fully factorized diagonal Gaussians can't model every
 distribution.  In particular, the fact that they're fully factorized can
@@ -197,8 +179,7 @@ something more flexible that can match the true posterior.
 It's called a normalizing flow because the density "flows" through
 each transform.  See the box below about transforming probability
 density functions.</p>
-<div class="admonition admonition-transforming-probability-density-functions">
-<p class="admonition-title">Transforming Probability Density Functions</p>
+<aside class="admonition admonition-transforming-probability-density-functions"><p class="admonition-title">Transforming Probability Density Functions</p>
 <p>Given a n-dimensional random variable <span class="math">\(\bf x\)</span> with joint
 density function <span class="math">\(f({\bf x})\)</span>, we can transform it into
 another n-dimensional random variable <span class="math">\(\bf y\)</span> via an
@@ -247,8 +228,7 @@ of <span class="math">\({\bf x}\)</span> and <span class="math">\(H\)</span> but
 we want to evaluate <span class="math">\(g({\bf y})\)</span> but don't want to
 explicitly compute <span class="math">\(H^{-1}\)</span>. Instead, it's easier to just
 work with <span class="math">\(H\)</span>.</p>
-</div>
-<p>Let's see some math to make this idea a bit more precise.
+</aside><p>Let's see some math to make this idea a bit more precise.
 Start off with a simple posterior for our initial variable, call it
 <span class="math">\(\bf z_0\)</span>.  In vanilla VAEs we use a fully factorized Gaussian
 e.g.  <span class="math">\(q({\bf z_0}|{\bf x}) \sim \mathcal{N}({\bf \mu(x)}, {\bf \sigma(x)})\)</span>.
@@ -331,11 +311,9 @@ vector and transform it to a <span class="math">\(\bf y\)</span> vector.  You'll
 to perform <span class="math">\(\mathcal{O}(D)\)</span> sequential computations, thus making it too slow for our
 intended purpose of use in a normalizing flow.  But what about the inverse
 transform?</p>
-<div class="figure align-center">
-<img alt="Autoregressive Transform" src="../../images/iaf.png" style="width: 550px;"><p class="caption">Figure 3: Gaussian version of Autoregressive Transform and Inverse
+<figure class="align-center"><img alt="Autoregressive Transform" src="../../images/iaf.png" style="width: 550px;"><figcaption><p>Figure 3: Gaussian version of Autoregressive Transform and Inverse
 Autoregressive Transforms</p>
-</div>
-<p>The inverse transform can actually be parallelized (we'll switch to <span class="math">\(\bf x\)</span> as
+</figcaption></figure><p>The inverse transform can actually be parallelized (we'll switch to <span class="math">\(\bf x\)</span> as
 the input variable instead of <span class="math">\(\epsilon\)</span>) as shown in Equation 8 and
 the right hand side of Figure 3 so long as we have <span class="math">\(\sigma_i &gt; 0\)</span>.</p>
 <div class="math">
@@ -385,12 +363,10 @@ Two things to note: (1) a context <span class="math">\(h\)</span> is additionall
 (2) the IAF step only involves multiplication and addition, not division and
 subtraction like in Equation 8.  I'll explain these two points as we work
 through the math below.</p>
-<div class="figure align-center">
-<img alt="Autoregressive Transform" src="../../images/iaf2.png"><p class="caption">Figure 4: (Left) An Inverse Autoregressive Flow (IAF) transforming the basic
+<figure class="align-center"><img alt="Autoregressive Transform" src="../../images/iaf2.png"><figcaption><p>Figure 4: (Left) An Inverse Autoregressive Flow (IAF) transforming the basic
 posterior of an variational encoder to a more complex posterior through
 multiple IAF transforms. (Right) A single IAF transform. (Source: [3])</p>
-</div>
-<p>To start off, we generate our basic latent variables as we would in an
+</figcaption></figure><p>To start off, we generate our basic latent variables as we would in an
 vanilla VAE starting from a standard diagonal Gaussian
 <span class="math">\({\bf \epsilon} \sim \mathcal{N}(0, I)\)</span>:</p>
 <div class="math">
@@ -505,7 +481,7 @@ for the IAF layers.  I only used the "basic" version of the IAF network from
 the paper, not the extension based on ResNet.
 As usual, things were pretty easy to put together using Keras because I
 basically took the code for a VAEs, added the code I had for a MADE, and
-modified the loss function as needed <a class="footnote-reference brackets" href="#id4" id="id2">2</a>.</p>
+modified the loss function as needed <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <p>The network for the encoder consists of a few convolution layers, a couple of dense
 layers, and a symmetric structure for the decoder except with transposed
 convolutions.  I used 32 latent dimensions for MNIST and 128 for CIFAR10 with
@@ -514,13 +490,13 @@ layers respectively.  For the IAF portion, I used separate MADE layers (with 2
 hidden layers each) for the <span class="math">\(\bf m\)</span> and <span class="math">\(\bf s\)</span> variables with 10x
 hidden nodes relative to the latent dimensions.  As the paper suggested, I
 reversed the order of <span class="math">\(\bf z_t\)</span> after each IAF transform.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: IAF Results</caption>
 <colgroup>
-<col style="width: 33%">
-<col style="width: 22%">
-<col style="width: 22%">
-<col style="width: 22%">
+<col style="width: 33.3%">
+<col style="width: 22.2%">
+<col style="width: 22.2%">
+<col style="width: 22.2%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
@@ -629,18 +605,12 @@ Happy Holidays!</p>
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_density_function#Dependent_variables_and_change_of_variables">Probability Density Function: Dependent variables and change of variables</a></p></li>
 <li><p>Github code for "Improving Variational Inference with Inverse Autoregressive Flow": <a class="reference external" href="https://github.com/openai/iaf/">https://github.com/openai/iaf/</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id3"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>At least by my estimate the results are kind of marginal. Improving the posterior on its own doesn't seem to have a significant boost in the ELBO or the output variable likelihood.  The IAF paper [3] actually does have really good results on CIFAR10 but uses a novel architecture combined with IAF transforms.  But by itself, the IAF doesn't seem to do that much.</p>
-</dd>
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>Actually, it was a bit harder than that because I had to work through a bunch of bugs and misinterpretations of the math, but the number of lines added was quite small.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/autoregressive/" rel="tag">autoregressive</a></li>

@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/bayesian-learning-via-stochastic-gradient-langevin-dynamics-and-bayes-by-backprop/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../an-introduction-to-stochastic-calculus/" title="An Introduction to Stochastic Calculus" type="text/html">
 <link rel="next" href="../building-a-qa-bot-of-me-with-openai-and-cloudflare/" title="LLM Fun: Building a Q&amp;A Bot of Myself" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -118,8 +105,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>After a long digression, I'm finally back to one of the main lines of research
+    <p>After a long digression, I'm finally back to one of the main lines of research
 that I wanted to write about.  The two main ideas in this post are not that
 recent but have been quite impactful (one of the
 <a class="reference external" href="https://icml.cc/virtual/2021/test-of-time/11808">papers</a> won a recent ICML
@@ -129,53 +115,49 @@ interested in the intersection of these topics?</p>
 <p>This post is about two techniques to perform scalable Bayesian inference.  They
 both address the problem using stochastic gradient descent (SGD) but in very
 different ways.  One leverages the observation that SGD plus some noise will
-converge to Bayesian posterior sampling <a class="citation-reference" href="#welling2011" id="id1">[Welling2011]</a>, while the other generalizes the
+converge to Bayesian posterior sampling <a class="citation-reference" href="#welling2011" id="citation-reference-1" role="doc-biblioref">[Welling2011]</a>, while the other generalizes the
 "reparameterization trick" from variational autoencoders to enable non-Gaussian
-posterior approximations <a class="citation-reference" href="#blundell2015" id="id2">[Blundell2015]</a>.  Both are easily implemented in the modern deep
+posterior approximations <a class="citation-reference" href="#blundell2015" id="citation-reference-2" role="doc-biblioref">[Blundell2015]</a>.  Both are easily implemented in the modern deep
 learning toolkit thus benefit from the massive scalability of that toolchain.
 As usual, I will go over the necessary background (or refer you to my previous
 posts), intuition, some math, and a couple of toy examples that I implemented.</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#motivation" id="id24"><span class="sectnum">1</span> Motivation</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#motivation" id="toc-entry-1"><span class="sectnum">1 </span>Motivation</a></p></li>
 <li>
-<p><a class="reference internal" href="#background" id="id25"><span class="sectnum">2</span> Background</a></p>
+<p><a class="reference internal" href="#background" id="toc-entry-2"><span class="sectnum">2 </span>Background</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#bayesian-networks-and-bayesian-hierarchical-models" id="id26"><span class="sectnum">2.1</span> Bayesian Networks and Bayesian Hierarchical Models</a></p></li>
-<li><p><a class="reference internal" href="#markov-chain-monte-carlo-and-hamiltonian-monte-carlo" id="id27"><span class="sectnum">2.2</span> Markov Chain Monte Carlo and Hamiltonian Monte Carlo</a></p></li>
-<li><p><a class="reference internal" href="#langevin-monte-carlo" id="id28"><span class="sectnum">2.3</span> Langevin Monte Carlo</a></p></li>
-<li><p><a class="reference internal" href="#stochastic-gradient-descent-and-rmsprop" id="id29"><span class="sectnum">2.4</span> Stochastic Gradient Descent and RMSprop</a></p></li>
-<li><p><a class="reference internal" href="#variational-inference-and-the-reparameterization-trick" id="id30"><span class="sectnum">2.5</span> Variational Inference and the Reparameterization Trick</a></p></li>
+<li><p><a class="reference internal" href="#bayesian-networks-and-bayesian-hierarchical-models" id="toc-entry-3"><span class="sectnum">2.1 </span>Bayesian Networks and Bayesian Hierarchical Models</a></p></li>
+<li><p><a class="reference internal" href="#markov-chain-monte-carlo-and-hamiltonian-monte-carlo" id="toc-entry-4"><span class="sectnum">2.2 </span>Markov Chain Monte Carlo and Hamiltonian Monte Carlo</a></p></li>
+<li><p><a class="reference internal" href="#langevin-monte-carlo" id="toc-entry-5"><span class="sectnum">2.3 </span>Langevin Monte Carlo</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-gradient-descent-and-rmsprop" id="toc-entry-6"><span class="sectnum">2.4 </span>Stochastic Gradient Descent and RMSprop</a></p></li>
+<li><p><a class="reference internal" href="#variational-inference-and-the-reparameterization-trick" id="toc-entry-7"><span class="sectnum">2.5 </span>Variational Inference and the Reparameterization Trick</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#stochastic-gradient-langevin-dynamics" id="id31"><span class="sectnum">3</span> Stochastic Gradient Langevin Dynamics</a></p>
+<p><a class="reference internal" href="#stochastic-gradient-langevin-dynamics" id="toc-entry-8"><span class="sectnum">3 </span>Stochastic Gradient Langevin Dynamics</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#correctness-of-sgld" id="id32"><span class="sectnum">3.1</span> Correctness of SGLD</a></p></li>
-<li><p><a class="reference internal" href="#preconditioning" id="id33"><span class="sectnum">3.2</span> Preconditioning</a></p></li>
-<li><p><a class="reference internal" href="#practical-considerations" id="id34"><span class="sectnum">3.3</span> Practical Considerations</a></p></li>
+<li><p><a class="reference internal" href="#correctness-of-sgld" id="toc-entry-9"><span class="sectnum">3.1 </span>Correctness of SGLD</a></p></li>
+<li><p><a class="reference internal" href="#preconditioning" id="toc-entry-10"><span class="sectnum">3.2 </span>Preconditioning</a></p></li>
+<li><p><a class="reference internal" href="#practical-considerations" id="toc-entry-11"><span class="sectnum">3.3 </span>Practical Considerations</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#bayes-by-backprop" id="id35"><span class="sectnum">4</span> Bayes by Backprop</a></p></li>
+<li><p><a class="reference internal" href="#bayes-by-backprop" id="toc-entry-12"><span class="sectnum">4 </span>Bayes by Backprop</a></p></li>
 <li>
-<p><a class="reference internal" href="#experiments" id="id36"><span class="sectnum">5</span> Experiments</a></p>
+<p><a class="reference internal" href="#experiments" id="toc-entry-13"><span class="sectnum">5 </span>Experiments</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#simple-gaussian-mixture-model" id="id37"><span class="sectnum">5.1</span> Simple Gaussian Mixture Model</a></p></li>
-<li><p><a class="reference internal" href="#stochastic-volatility-model" id="id38"><span class="sectnum">5.2</span> Stochastic Volatility Model</a></p></li>
-<li><p><a class="reference internal" href="#implementation-notes" id="id39"><span class="sectnum">5.3</span> Implementation Notes</a></p></li>
+<li><p><a class="reference internal" href="#simple-gaussian-mixture-model" id="toc-entry-14"><span class="sectnum">5.1 </span>Simple Gaussian Mixture Model</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-volatility-model" id="toc-entry-15"><span class="sectnum">5.2 </span>Stochastic Volatility Model</a></p></li>
+<li><p><a class="reference internal" href="#implementation-notes" id="toc-entry-16"><span class="sectnum">5.3 </span>Implementation Notes</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#conclusion" id="id40"><span class="sectnum">6</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id41"><span class="sectnum">7</span> References</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-17"><span class="sectnum">6 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#references" id="toc-entry-18"><span class="sectnum">7 </span>References</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="motivation">
-<h2><a class="toc-backref" href="#id24"><span class="sectnum">1</span> Motivation</a></h2>
+<p><section id="motivation"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Motivation</a></h2>
 <p>Bayesian learning is all about learning the <a class="reference external" href="https://en.wikipedia.org/wiki/Posterior_probability">posterior</a>
 distribution for the parameters of your statistical model, which in turns allows
 you to quantify the uncertainty about them.  The classic place to start is with
@@ -215,11 +197,8 @@ problems by leveraging one of the simplest optimization methods out there
 (stochastic gradient descent) along with the massive compute power of modern
 hardware (and its associated toolchain).  How can we leverage these
 developments to scale Bayesian learning?  Keep reading to find out!</p>
-</div>
-<div class="section" id="background">
-<h2><a class="toc-backref" href="#id25"><span class="sectnum">2</span> Background</a></h2>
-<div class="section" id="bayesian-networks-and-bayesian-hierarchical-models">
-<h3><a class="toc-backref" href="#id26"><span class="sectnum">2.1</span> Bayesian Networks and Bayesian Hierarchical Models</a></h3>
+</section><section id="background"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Background</a></h2>
+<section id="bayesian-networks-and-bayesian-hierarchical-models"><h3><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">2.1 </span>Bayesian Networks and Bayesian Hierarchical Models</a></h3>
 <p>We can take the idea of parameters and priors from Equation 1 to multiple
 levels.  Equation 1 implicitly assumes that there is one "level" of parameters
 (<span class="math">\(\theta\)</span>) that we're trying to estimate with prior distributions
@@ -262,9 +241,7 @@ their connectivity, there are many efficient algorithms that can perform either
 approximate or exact inference on them.  Most applications in ML seem to follow
 the Bayesian networks nomenclature since its context is more general.  We'll
 stick with this framing since most of the ML sources will explain it this way.</p>
-</div>
-<div class="section" id="markov-chain-monte-carlo-and-hamiltonian-monte-carlo">
-<h3><a class="toc-backref" href="#id27"><span class="sectnum">2.2</span> Markov Chain Monte Carlo and Hamiltonian Monte Carlo</a></h3>
+</section><section id="markov-chain-monte-carlo-and-hamiltonian-monte-carlo"><h3><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">2.2 </span>Markov Chain Monte Carlo and Hamiltonian Monte Carlo</a></h3>
 <p>This subsection gives a brief introduction Monte Carlo Markov Chains (MCMC) and
 Hamiltonian Monte Carlo.  I've written about both
 <a class="reference external" href="../markov-chain-monte-carlo-mcmc-and-the-metropolis-hastings-algorithm/">here</a>
@@ -346,13 +323,11 @@ according to this probability using a
 A(q^*, p^*) = \min[1, \exp\big(-U(q^*) + U(q) -K(p^*)+K(p)\big)] \tag{6}
 \end{equation*}
 </div>
-</div>
-<div class="section" id="langevin-monte-carlo">
-<h3><a class="toc-backref" href="#id28"><span class="sectnum">2.3</span> Langevin Monte Carlo</a></h3>
-<p>Langevin Monte Carlo (LMC) <a class="citation-reference" href="#radford2012" id="id3">[Radford2012]</a> is a special case of HMC where we only
+</section><section id="langevin-monte-carlo"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">2.3 </span>Langevin Monte Carlo</a></h3>
+<p>Langevin Monte Carlo (LMC) <a class="citation-reference" href="#radford2012" id="citation-reference-3" role="doc-biblioref">[Radford2012]</a> is a special case of HMC where we only
 take a <em>single</em> step in the simulation to propose a new state (versus multiple
 steps in a typical HMC algorithm).  It is sometimes referred to as the
-Metropolis-Adjusted-Langevin algorithm (MALA) (see <a class="citation-reference" href="#teh2015" id="id4">[Teh2015]</a> for more
+Metropolis-Adjusted-Langevin algorithm (MALA) (see <a class="citation-reference" href="#teh2015" id="citation-reference-4" role="doc-biblioref">[Teh2015]</a> for more
 details).  With some simplification, we will see that a new familiar
 behaviour emerges from this special case.</p>
 <p>Suppose we define kinetic energy as <span class="math">\(K(p) = \frac{1}{2}\sum p_i^2\)</span>,
@@ -400,7 +375,7 @@ small (otherwise your simulation will not be accurate), the former term
 will be very small and the latter term will resemble a simple
 Metropolis-Hastings random walk.  A big difference though is that LMC
 has better scaling properties when increasing dimensions compared to a pure
-random walk.  See <a class="citation-reference" href="#radford2012" id="id5">[Radford2012]</a> for more details.</p>
+random walk.  See <a class="citation-reference" href="#radford2012" id="citation-reference-5" role="doc-biblioref">[Radford2012]</a> for more details.</p>
 <p>Finally, we'll want to re-write Equation 7 using different notation
 to line up with our usual notation for stochastic gradient descent.
 First, we'll use <span class="math">\(\theta\)</span> instead of <span class="math">\(q\)</span> to imply that
@@ -427,8 +402,7 @@ U(\theta_t) &amp;= -log[f(\theta_t)] \\
 </div>
 <p>Which looks eerily like gradient descent except that we're adding Gaussian
 noise at the end, stay tuned!</p>
-<div class="admonition admonition-langevin-s-diffusion">
-<p class="admonition-title">Langevin's Diffusion</p>
+<aside class="admonition admonition-langevin-s-diffusion"><p class="admonition-title">Langevin's Diffusion</p>
 <p>In the field of stochastic differential equations, a general Itô diffusion
 process is of the form:</p>
 <div class="math">
@@ -461,10 +435,7 @@ of the standard Weiner process <span class="math">\(W_t\)</span> are zero-mean G
 variance equal to the time difference.  Once discretized with step size
 <span class="math">\(\epsilon\)</span>, this precisely equals our <span class="math">\(\varepsilon\)</span> sample from
 Equation 10.</p>
-</div>
-</div>
-<div class="section" id="stochastic-gradient-descent-and-rmsprop">
-<h3><a class="toc-backref" href="#id29"><span class="sectnum">2.4</span> Stochastic Gradient Descent and RMSprop</a></h3>
+</aside></section><section id="stochastic-gradient-descent-and-rmsprop"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">2.4 </span>Stochastic Gradient Descent and RMSprop</a></h3>
 <p>I'll only briefly cover stochastic gradient descent because I'm assuming most
 readers will be very familiar with this algorithm.
 <a class="reference external" href="https://en.wikipedia.org/wiki/Stochastic_gradient_descent">Stochastic gradient descent</a> (SGD)
@@ -539,9 +510,7 @@ parameter but with different magnitudes, it will update each parameter by the
 learning rate <span class="math">\(\epsilon_t\)</span>, attempting to descend each dimension at the same
 rate.  Empirically, these variations of SGD are necessary to make SGD practical
 for a wide range of models.</p>
-</div>
-<div class="section" id="variational-inference-and-the-reparameterization-trick">
-<h3><a class="toc-backref" href="#id30"><span class="sectnum">2.5</span> Variational Inference and the Reparameterization Trick</a></h3>
+</section><section id="variational-inference-and-the-reparameterization-trick"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">2.5 </span>Variational Inference and the Reparameterization Trick</a></h3>
 <p>I've written a lot about variational inference in past posts so I'll
 keep this section brief and only touch upon the relevant parts.
 If you want more detail and intuition, check out my posts on
@@ -615,10 +584,7 @@ distribution using the mean and covariances.  Thus, you can still backprop
 through <span class="math">\(z\)</span> to optimize the mean/covariance networks.  The last line
 approximates the expectation by taking a single sample, which often works fine
 when using SGD.</p>
-</div>
-</div>
-<div class="section" id="stochastic-gradient-langevin-dynamics">
-<h2><a class="toc-backref" href="#id31"><span class="sectnum">3</span> Stochastic Gradient Langevin Dynamics</a></h2>
+</section></section><section id="stochastic-gradient-langevin-dynamics"><h2><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">3 </span>Stochastic Gradient Langevin Dynamics</a></h2>
 <p>Stochastic Gradient Langevin Dynamics (SGLD) combines the ideas of Langevin
 Monte Carlo (Equation 10) with Stochastic Gradient Descent (Equation 11)
 given by:</p>
@@ -657,10 +623,9 @@ hyperparameters, you can <em>effectively</em> sample from the posterior distribu
 result.  It surely will be able to get close to a local minimum (similar to
 SGD) but why would it give the correct uncertainty estimates without the
 Metropolis-Hastings update step?  This is the topic of the next subsection.</p>
-<div class="section" id="correctness-of-sgld">
-<h3><a class="toc-backref" href="#id32"><span class="sectnum">3.1</span> Correctness of SGLD</a></h3>
-<p><em>Note:</em> <a class="citation-reference" href="#teh2015" id="id6">[Teh2015]</a> <em>has the hardcore proof of SGLD correctness versus a very
-informal sketch presented in the original paper</em> (<a class="citation-reference" href="#welling2011" id="id7">[Welling2011]</a>) <em>.  I'll mainly
+<section id="correctness-of-sgld"><h3><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">3.1 </span>Correctness of SGLD</a></h3>
+<p><em>Note:</em> <a class="citation-reference" href="#teh2015" id="citation-reference-6" role="doc-biblioref">[Teh2015]</a> <em>has the hardcore proof of SGLD correctness versus a very
+informal sketch presented in the original paper</em> (<a class="citation-reference" href="#welling2011" id="citation-reference-7" role="doc-biblioref">[Welling2011]</a>) <em>.  I'll mainly
 stick to the original paper's presentation (mostly because the hardcore proof
 is way beyond my comprehension), but will call out a couple of notable things
 from the formal proof.</em></p>
@@ -710,7 +675,7 @@ eventually get into a state where we can <em>theoretically</em> sample the poste
 distribution by taking the appropriate subsequence.  The paper makes a stronger
 argument that the subsequence convergence implies convergence of the entire
 sequence but it's not clear to me that it is the case.  At the end of this
-subsection, I'll also mention a theorem from the rigorous proof (<a class="citation-reference" href="#teh2015" id="id8">[Teh2015]</a>)
+subsection, I'll also mention a theorem from the rigorous proof (<a class="citation-reference" href="#teh2015" id="citation-reference-8" role="doc-biblioref">[Teh2015]</a>)
 that gives a practical result where this may not matter.</p>
 <p><strong>Transition</strong></p>
 <p>We'll argue that Equation 18/21 converges to the same transition probability
@@ -816,12 +781,12 @@ converge to the posterior as required.</p>
 <hr class="docutils">
 <p>Now the above argument showing that there exists a subsequence that samples
 from the posterior isn't that useful because we don't know what that
-subsequence is!  But <a class="citation-reference" href="#teh2015" id="id9">[Teh2015]</a> provides a much more rigorous treatment
+subsequence is!  But <a class="citation-reference" href="#teh2015" id="citation-reference-9" role="doc-biblioref">[Teh2015]</a> provides a much more rigorous treatment
 of the subject showing a much more useful result in Theorem 7.  Without
 going into all of the mathematical rigour, I'll present the basic idea
 (from what I can gather):</p>
 <blockquote>
-<p><strong>Theorem 1:</strong> (Summary of Theorem 7 from <a class="citation-reference" href="#teh2015" id="id10">[Teh2015]</a>)
+<p><strong>Theorem 1:</strong> (Summary of Theorem 7 from <a class="citation-reference" href="#teh2015" id="citation-reference-10" role="doc-biblioref">[Teh2015]</a>)
 For a test function <span class="math">\(\varphi: \mathbb{R}^d \to \mathbb{R}\)</span>, the
 expectation of <span class="math">\(\varphi\)</span> with respect to the exact posterior
 distribution <span class="math">\(\pi\)</span> can be approximated by the weighted sum of
@@ -840,10 +805,8 @@ instead we can just directly use the SGLD samples and their respective step size
 compute a weighted average for any actual quantity we would want (e.g.
 expectation, variance, credible interval etc.).  According to Theorem 1,
 this will converge to the exact quantity using the true posterior.
-See <a class="citation-reference" href="#teh2015" id="id11">[Teh2015]</a> for more details (if you dare!).</p>
-</div>
-<div class="section" id="preconditioning">
-<h3><a class="toc-backref" href="#id33"><span class="sectnum">3.2</span> Preconditioning</a></h3>
+See <a class="citation-reference" href="#teh2015" id="citation-reference-11" role="doc-biblioref">[Teh2015]</a> for more details (if you dare!).</p>
+</section><section id="preconditioning"><h3><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">3.2 </span>Preconditioning</a></h3>
 <p>One problem both with SGD and SGLD is that the gradients updates might
 be very slow due to the curvature of the loss surface.  This is known
 to be a common phenomenon in large parameter models like neural networks
@@ -854,14 +817,12 @@ other end, if one of the dimensions in your loss has large curvature
 (and thus gradient), it could cause unnecessary oscillations in one dimension
 while the other one with low curvature crawls along.  The solution to this
 problem is to use a preconditioner.</p>
-<div class="figure align-center">
-<img alt="Preconditioning" src="../../images/sgld-precondition.png" style="height: 250px;"><p class="caption"><strong>Figure 1: (Left) Original loss landscape, SGD converges slowly.
+<figure class="align-center"><img alt="Preconditioning" src="../../images/sgld-precondition.png" style="height: 250px;"><figcaption><p><strong>Figure 1: (Left) Original loss landscape, SGD converges slowly.
 (Right) Transformed loss landscape with a preconditioner with reduced
 oscillations and faster progress.  Notice the contour lines are more evenly spaced
-out in each direction. (source:</strong> <a class="citation-reference" href="#dauphin2015" id="id12">[Dauphin2015]</a> <strong>)</strong></p>
-</div>
-<p>Preconditioning is a type of local transform that changes the optimization landscape
-so the curvature is equal in all directions (<a class="citation-reference" href="#dauphin2015" id="id13">[Dauphin2015]</a>).  As shown in Figure 1, preconditioning
+out in each direction. (source:</strong> <a class="citation-reference" href="#dauphin2015" id="citation-reference-12" role="doc-biblioref">[Dauphin2015]</a> <strong>)</strong></p>
+</figcaption></figure><p>Preconditioning is a type of local transform that changes the optimization landscape
+so the curvature is equal in all directions (<a class="citation-reference" href="#dauphin2015" id="citation-reference-13" role="doc-biblioref">[Dauphin2015]</a>).  As shown in Figure 1, preconditioning
 can transform the curvature (shown by the contour lines) and as a result make SGD converge
 more quickly.  Formally, for a loss function <span class="math">\(f\)</span> with parameters <span class="math">\(\theta \in \mathbb{R}^d\)</span>,
 we introduce a non-singular matrix <span class="math">\({\bf D}^{\frac{1}{2}}\)</span> such that <span class="math">\(\hat{\theta}={\bf D}^{\frac{1}{2}}\theta\)</span>.
@@ -889,7 +850,7 @@ we'll define <span class="math">\({\bf G}={\bf D}^{-1}\)</span>):</p>
 <p>So the transformation turns out to be quite simple by multiplying our gradient
 with a user chosen preconditioning matrix <span class="math">\({\bf G}\)</span> that is usually a function of the
 current parameters <span class="math">\(\theta_{t-1}\)</span>.  In the context of SGLD, we
-have an equivalent result (<a class="citation-reference" href="#li2016" id="id14">[Li2016]</a>) where <span class="math">\({\bf G}\)</span> defines a
+have an equivalent result (<a class="citation-reference" href="#li2016" id="citation-reference-14" role="doc-biblioref">[Li2016]</a>) where <span class="math">\({\bf G}\)</span> defines a
 Riemannian manifold:</p>
 <div class="math">
 \begin{align*}
@@ -909,7 +870,7 @@ with the square of the number of parameters (similar to the
 Hessian).  It turns out that we don't specifically need the Fisher information matrix,
 we just need something that defines the Riemannian manifold metric, which only requires
 a <a class="reference external" href="https://en.wikipedia.org/wiki/Definite_matrix">positive definite matrix</a>.</p>
-<p>The insight from <a class="citation-reference" href="#li2016" id="id15">[Li2016]</a> was that we can use RMSprop as the preconditioning
+<p>The insight from <a class="citation-reference" href="#li2016" id="citation-reference-15" role="doc-biblioref">[Li2016]</a> was that we can use RMSprop as the preconditioning
 matrix since it satisfies the positive definite criteria, and has shown
 empirically to do well in SGD (being only a diagonal preconditioner matrix):</p>
 <div class="math">
@@ -919,7 +880,7 @@ G(\theta_{t+1}) = diag\big(\frac{1}{\lambda + \sqrt{v(\theta_{t+1})}}\big) \tag{
 </div>
 <p>where <span class="math">\(v(\theta_{t+1})=v(\theta, t)\)</span> from Equation 14 and
 <span class="math">\(\lambda\)</span> is a small constant to prevent numerical instability.</p>
-<p>Additionally, <a class="citation-reference" href="#li2016" id="id16">[Li2016]</a> has shown that there is no need to include the
+<p>Additionally, <a class="citation-reference" href="#li2016" id="citation-reference-16" role="doc-biblioref">[Li2016]</a> has shown that there is no need to include the
 <span class="math">\(\Gamma(\theta)\)</span> term in Equation 27 (even though it's not too hard to
 compute for a diagonal matrix).  This is because it introduces an additional
 bias term that scales with <span class="math">\(\frac{(1-\alpha)^2}{\alpha^3}\)</span> (from Equation 27),
@@ -927,9 +888,7 @@ which is practically always set close to 1 (e.g. PyTorch's default for
 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.optim.RMSprop.html">RMSprop</a> is <span class="math">\(\alpha = 0.99\)</span>).
 As a result, we can simply use off-the-shelf RMSprop with only a slight
 adjustment to the SGLD noise and gain the benefits of preconditioning.</p>
-</div>
-<div class="section" id="practical-considerations">
-<h3><a class="toc-backref" href="#id34"><span class="sectnum">3.3</span> Practical Considerations</a></h3>
+</section><section id="practical-considerations"><h3><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">3.3 </span>Practical Considerations</a></h3>
 <p>Besides preconditioning, SGLD has some other caveats inherited from MCMC.
 First your initial condition matters, so you likely want to run it for a while
 before you start sampling (i.e., "burn-in").  Similarly, adjacent samples
@@ -940,11 +899,8 @@ depending on your application.  Finally, for both deep learning and MCMC, your
 hyperparameters matter a lot.  For example, initial conditions, learning rate
 schedule, and priors all matter a lot.  So while a lot of the above techniques
 help, there's no free lunch here.</p>
-</div>
-</div>
-<div class="section" id="bayes-by-backprop">
-<h2><a class="toc-backref" href="#id35"><span class="sectnum">4</span> Bayes by Backprop</a></h2>
-<p>Bayes by Backprop (<a class="citation-reference" href="#blundell2015" id="id17">[Blundell2015]</a>) is a generalization of some previous work
+</section></section><section id="bayes-by-backprop"><h2><a class="toc-backref" href="#toc-entry-12" role="doc-backlink"><span class="sectnum">4 </span>Bayes by Backprop</a></h2>
+<p>Bayes by Backprop (<a class="citation-reference" href="#blundell2015" id="citation-reference-17" role="doc-biblioref">[Blundell2015]</a>) is a generalization of some previous work
 to allow an approximation of Bayesian uncertainty, particularly for weights in
 large scale neural network models where traditional MCMC methods do not scale.
 Approximation is the key word here as it utilizes variational inference
@@ -973,10 +929,10 @@ autoencoders.  The solution there was to use the "reparameterization trick"
 to rewrite the expectation in terms of a standard Gaussian distribution (and
 some additional transformations) to yield an equivalent loss function that we
 can backprop through.</p>
-<p><a class="citation-reference" href="#blundell2015" id="id18">[Blundell2015]</a> generalizes this concept beyond Gaussians
+<p><a class="citation-reference" href="#blundell2015" id="citation-reference-18" role="doc-biblioref">[Blundell2015]</a> generalizes this concept beyond Gaussians
 to any distribution with the following proposition:</p>
 <blockquote>
-<p><strong>Proposition 1:</strong> (Proposition 1 from <a class="citation-reference" href="#blundell2015" id="id19">[Blundell2015]</a>)
+<p><strong>Proposition 1:</strong> (Proposition 1 from <a class="citation-reference" href="#blundell2015" id="citation-reference-19" role="doc-biblioref">[Blundell2015]</a>)
 Let <span class="math">\(\varepsilon\)</span> be a random variable with probability density
 given by <span class="math">\(q(\varepsilon)\)</span> and let <span class="math">\(\theta = t(\phi, \varepsilon)\)</span>
 where <span class="math">\(t(\phi, \varepsilon)\)</span> is a deterministic function.
@@ -1060,13 +1016,10 @@ backprop through them to update the parameters of these approximate posteriors
 to hopefully achieve a good estimate of uncertainty.  However this does have the same limitations
 as variational inference, which will often <a class="reference external" href="https://www.quora.com/Why-and-when-does-mean-field-variational-Bayes-underestimate-variance">underestimate variance</a>.
 So there's also no free lunch here either.</p>
-</div>
-<div class="section" id="experiments">
-<h2><a class="toc-backref" href="#id36"><span class="sectnum">5</span> Experiments</a></h2>
-<div class="section" id="simple-gaussian-mixture-model">
-<h3><a class="toc-backref" href="#id37"><span class="sectnum">5.1</span> Simple Gaussian Mixture Model</a></h3>
+</section><section id="experiments"><h2><a class="toc-backref" href="#toc-entry-13" role="doc-backlink"><span class="sectnum">5 </span>Experiments</a></h2>
+<section id="simple-gaussian-mixture-model"><h3><a class="toc-backref" href="#toc-entry-14" role="doc-backlink"><span class="sectnum">5.1 </span>Simple Gaussian Mixture Model</a></h3>
 <p>The first experiment I did was try to reproduce the simple mixture model with
-tied means from <a class="citation-reference" href="#welling2011" id="id20">[Welling2011]</a>.  The model from the paper is specified as:</p>
+tied means from <a class="citation-reference" href="#welling2011" id="citation-reference-20" role="doc-biblioref">[Welling2011]</a>.  The model from the paper is specified as:</p>
 <div class="math">
 \begin{align*}
 \pi &amp;\sim Bernoulli(p) \\
@@ -1085,17 +1038,13 @@ training uses <span class="math">\(\sigma_x^2=2\)</span>.  Theoretically, if the
 random seed they might be able to get something bimodal, but I wasn't able to.
 Figure 2 shows a histogram of the data I generated with the modified
 <span class="math">\(\sigma_x^2=2.56\)</span>.</p>
-<div class="figure align-center">
-<img alt="mixture hist" src="../../images/sgld-mixture_hist.png" style="height: 350px;"><p class="caption"><strong>Figure 2: Histogram of</strong> <span class="math">\(x_i\)</span> <strong>datapoints</strong></p>
-</div>
-<p>From Equation 34, you can that the only parameters we need to estimate are
+<figure class="align-center"><img alt="mixture hist" src="../../images/sgld-mixture_hist.png" style="height: 350px;"><figcaption><p><strong>Figure 2: Histogram of</strong> <span class="math">\(x_i\)</span> <strong>datapoints</strong></p>
+</figcaption></figure><p>From Equation 34, you can that the only parameters we need to estimate are
 <span class="math">\(\theta_1\)</span> <span class="math">\(\theta_2\)</span>.  If our procedure is correct,
 our posterior distribution should have a lot of density around
 <span class="math">\((\theta_1, \theta_2) = (0, 1)\)</span>.</p>
-<div class="figure align-center">
-<img alt="mixture exact" src="../../images/sgld-mixture-exact.png" style="height: 450px;"><p class="caption"><strong>Figure 3: True posterior</strong></p>
-</div>
-<p>Since this is just a relatively simple two dimensional problem, you can
+<figure class="align-center"><img alt="mixture exact" src="../../images/sgld-mixture-exact.png" style="height: 450px;"><figcaption><p><strong>Figure 3: True posterior</strong></p>
+</figcaption></figure><p>Since this is just a relatively simple two dimensional problem, you can
 estimate the posterior by discretizing the space and calculating the
 unnormalized posterior (likelihood times prior) for each cell.  As long as you
 don't overflow your floating point variables, you should be able to get a
@@ -1104,9 +1053,8 @@ with a peak at <span class="math">\((-0.25, 1.5)\)</span> and <span class="math"
 the <span class="math">\((0, 1)\)</span> peak we were expecting, but considering that we only sampled
 100 points, this is the "best guess" based on the data we've seen (and the
 associated priors).</p>
-<div class="section" id="results">
-<h4>
-<span class="sectnum">5.1.1</span> Results</h4>
+<section id="results"><h4>
+<span class="sectnum">5.1.1 </span>Results</h4>
 <p><em>Update 2023-08-17: Section updated with a bug fix, thanks @davetornado!</em></p>
 <p>The first obvious thing to do is estimate the posterior using MCMC.  I used
 <a class="reference external" href="https://www.pymc.io/welcome.html">PyMC</a> for this because I think it has the
@@ -1115,10 +1063,8 @@ with the builtin <cite>NormalMixture</cite> distribution.  I used the default NU
 (extension of HMC) to generate 5000 samples with a 2000 sample burnin.
 Figure 4 shows the resulting contour plot, which line up very closely with the
 exact results in Figure 3.</p>
-<div class="figure align-center">
-<img alt="mixture mcmc" src="../../images/sgld-mixture_mcmc.png" style="height: 450px;"><p class="caption"><strong>Figure 4: MCMC estimate of posterior</strong></p>
-</div>
-<p>Next, I implemented both SGD and SGLD in PyTorch (using the same PyTorch
+<figure class="align-center"><img alt="mixture mcmc" src="../../images/sgld-mixture_mcmc.png" style="height: 450px;"><figcaption><p><strong>Figure 4: MCMC estimate of posterior</strong></p>
+</figcaption></figure><p>Next, I implemented both SGD and SGLD in PyTorch (using the same PyTorch
 Module).  This was pretty simple by leveraging the builtin <a class="reference external" href="https://pytorch.org/docs/stable/distributions.html">distributions</a> package, particularly
 the <a class="reference external" href="https://pytorch.org/docs/stable/distributions.html#mixturesamefamily">MixtureSameFamily</a>
 one.</p>
@@ -1135,10 +1081,8 @@ polynomial schedule so that the total number of gradient updates are the same
 (see the <a class="reference external" href="https://github.com/bjlkeng/sandbox/blob/master/stochastic_langevin/normal_mixture.ipynb">notebook</a>).
 I didn't do any burnin or thinning (although I probably should have?).
 The results are shown in Figure 5.</p>
-<div class="figure align-center">
-<img alt="mixture slgd" src="../../images/sgld-mixture_sgld.png" style="height: 650px;"><p class="caption"><strong>Figure 5: HMC and SGLD estimates of posterior for various batch sizes</strong></p>
-</div>
-<p>We can see that SGLD is no panacea for posterior estimation.  With batch size of 100,
+<figure class="align-center"><img alt="mixture slgd" src="../../images/sgld-mixture_sgld.png" style="height: 650px;"><figcaption><p><strong>Figure 5: HMC and SGLD estimates of posterior for various batch sizes</strong></p>
+</figcaption></figure><p>We can see that SGLD is no panacea for posterior estimation.  With batch size of 100,
 it spends most of its time in the bottom right mode, while mostly missing the
 top left one.  It makes sense the SGLD using the polynomial learning rate
 schedule would have a tendency to sit in one mode because we're rapidly
@@ -1157,10 +1101,7 @@ may provide more robust algorithms to do at-scale posterior sampling.  Having
 said that, perhaps you aren't too interested in trying to generate the exact
 posterior.  In those cases, SGLD seems to do a <em>good enough</em> job at estimating
 the uncertainty around one of the modes (at least in this simple case).</p>
-</div>
-</div>
-<div class="section" id="stochastic-volatility-model">
-<h3><a class="toc-backref" href="#id38"><span class="sectnum">5.2</span> Stochastic Volatility Model</a></h3>
+</section></section><section id="stochastic-volatility-model"><h3><a class="toc-backref" href="#toc-entry-15" role="doc-backlink"><span class="sectnum">5.2 </span>Stochastic Volatility Model</a></h3>
 <p>The next experiment I did was with a stochastic volatility model from this
 <a class="reference external" href="https://www.pymc.io/projects/examples/en/latest/case_studies/stochastic_volatility.html">example</a>
 in the PyMC docs.  This is actually kind of the opposite of what you would
@@ -1192,10 +1133,8 @@ across all 2905 time steps, which is parameterized by a common variance given by
 To be clear, we are modelling the entire time series at once with a different
 log-return and volatility random variable for each time step.
 Figure 6 shows the model using <a class="reference external" href="https://en.wikipedia.org/wiki/Plate_notation">plate notation</a>:</p>
-<div class="figure align-center">
-<img alt="vol model" src="../../images/sgld-vol_model.png" style="height: 400px;"><p class="caption"><strong>Figure 6: Stochastic volatility model described using plate notation (</strong> <a class="reference external" href="https://www.pymc.io/projects/examples/en/latest/case_studies/stochastic_volatility.html">source</a> <strong>)</strong></p>
-</div>
-<p>This is a relatively simple model for explaining asset prices.  It is obviously
+<figure class="align-center"><img alt="vol model" src="../../images/sgld-vol_model.png" style="height: 400px;"><figcaption><p><strong>Figure 6: Stochastic volatility model described using plate notation (</strong> <a class="reference external" href="https://www.pymc.io/projects/examples/en/latest/case_studies/stochastic_volatility.html">source</a> <strong>)</strong></p>
+</figcaption></figure><p>This is a relatively simple model for explaining asset prices.  It is obviously
 too simple to actually model stock prices.  One thing to point out is that we
 have a single variance (<span class="math">\(\sigma\)</span>) for the volatility process across all
 time.  This seems kind of unlikely given that we know different market regimes
@@ -1205,9 +1144,8 @@ Gaussian random walks.  This implies some sort of
 obviously is not true over long periods of time (this may be an acceptable
 assumption at very short time periods though).  In any case, it's a toy
 hierarchical model that we can use to test our two Bayesian learning methods.</p>
-<div class="section" id="modelling-the-hierarchy">
-<h4>
-<span class="sectnum">5.2.1</span> Modelling the Hierarchy</h4>
+<section id="modelling-the-hierarchy"><h4>
+<span class="sectnum">5.2.1 </span>Modelling the Hierarchy</h4>
 <p>The first thing to figure out is how to model Figure 6 using some combination
 of our two methods.  Initially I naively tried applying SGLD directly but came
 across a major issue: how do I deal with the volatility term <span class="math">\(s_i\)</span>?
@@ -1219,13 +1157,13 @@ the volatility <span class="math">\(s_i\)</span> is conditional on the step size
 If we naively model <span class="math">\(s_i\)</span> as a parameter, it loses its dependence on
 <span class="math">\(\sigma\)</span> and are unable to represent the model in Figure 6.</p>
 <p>It's not clear to me that there is a simple way around it using vanilla SGLD.
-The examples in <a class="citation-reference" href="#welling2011" id="id21">[Welling2011]</a> were non-hierarchical models such as Bayesian
+The examples in <a class="citation-reference" href="#welling2011" id="citation-reference-21" role="doc-biblioref">[Welling2011]</a> were non-hierarchical models such as Bayesian
 logistic regression that just needed to model uncertainty of the model
 coefficients.  After racking my brain for a while on how to model it, I
 remembered that there was another example where one gets gradients
 to flow through a latent variable -- variational autoencoders!  Yes, the good
 old reparameterization trick comes to save the day.  This led me to the work on
-this generalization in <a class="citation-reference" href="#blundell2015" id="id22">[Blundell2015]</a> and one of the ways you estimate
+this generalization in <a class="citation-reference" href="#blundell2015" id="citation-reference-22" role="doc-biblioref">[Blundell2015]</a> and one of the ways you estimate
 uncertainty in Bayesian neural networks.</p>
 <p>Let's write out some equations to make things more concrete. First the
 probability model with some simplifying notation of <span class="math">\(x_i = \log(r_i)\)</span> for clarity:</p>
@@ -1243,8 +1181,7 @@ p(\nu) &amp;\sim Exp(0.1) \\
 <p>Notice the random walk of the stochastic volatility <span class="math">\(s_i\)</span> can be
 simplified by pulling out the mean, so we only have to worry about the
 additional zero-mean noise added at each step.</p>
-<div class="admonition admonition-why-explicitly-model-math-s-i-uncertainty-at-all">
-<p class="admonition-title">Why explicitly model <span class="math">\(s_i\)</span> uncertainty at all?</p>
+<aside class="admonition admonition-why-explicitly-model-math-s-i-uncertainty-at-all"><p class="admonition-title">Why explicitly model <span class="math">\(s_i\)</span> uncertainty at all?</p>
 <p>One question you might ask is why do we need to explicitly model the
 uncertainty of <span class="math">\(s_i\)</span> at all?  Can't we just model <span class="math">\(\sigma\)</span>
 (and <span class="math">\(\nu\)</span>) and then apply SGLD, sampling the implied value of
@@ -1270,8 +1207,7 @@ via parameters, then SGLD cannot correctly sample from the posterior
 distribution since it cannot "hang out" in high density regions of
 <span class="math">\(s_i\)</span>.  That is why we need to both be able to properly model the
 uncertainty of <span class="math">\(s_i\)</span> while still being able to backprop through it.</p>
-</div>
-<p>To deal with the hierarchical dependence of <span class="math">\(s_i\)</span> on <span class="math">\(\sigma\)</span>, we
+</aside><p>To deal with the hierarchical dependence of <span class="math">\(s_i\)</span> on <span class="math">\(\sigma\)</span>, we
 approximate the posterior of <span class="math">\(s_i\)</span> using a Gaussian with learnable mean
 <span class="math">\(\mu_i\)</span> and <span class="math">\(\sigma\)</span> as defined above:</p>
 <div class="math">
@@ -1321,10 +1257,8 @@ This is probably analogous to most deep networks: if you don't use a modern
 optimizer, it's really difficult to fit a deep network.  In this case we're
 modelling more than 2900 time steps, which can cause lots of issues when
 backpropagating.</p>
-</div>
-<div class="section" id="id23">
-<h4>
-<span class="sectnum">5.2.2</span> Results</h4>
+</section><section id="results-1"><h4>
+<span class="sectnum">5.2.2 </span>Results</h4>
 <p>The first thing to look at are the results generated using HMC via PyMC, whose code
 was taken directly from the
 <a class="reference external" href="https://www.pymc.io/projects/examples/en/latest/case_studies/stochastic_volatility.html">example</a>.
@@ -1334,19 +1268,15 @@ parallel runs of HMC).  <span class="math">\(\sigma\)</span> (step size) has a m
 parameterize an <a class="reference external" href="https://en.wikipedia.org/wiki/Exponential_distribution">exponential distribution</a>,
 so the expected value of the corresponding random  variables are <span class="math">\(\sigma
 \approx 10\)</span> and <span class="math">\(\nu \approx 0.1\)</span> (the inverse of the parameter value).</p>
-<div class="figure align-center">
-<img alt="/images/sgld_mcmc_stepsize.png" src="../../images/sgld_mcmc_stepsize.png" style="height: 350px;"><p class="caption"><strong>Figure 7: HMC posterior estimate of</strong> <span class="math">\(\sigma, \nu\)</span> <strong>using PyMC</strong></p>
-</div>
-<p>The more interesting distribution is the volatility shown in Figure 8.  Here we see that there
+<figure class="align-center"><img alt="/images/sgld_mcmc_stepsize.png" src="../../images/sgld_mcmc_stepsize.png" style="height: 350px;"><figcaption><p><strong>Figure 7: HMC posterior estimate of</strong> <span class="math">\(\sigma, \nu\)</span> <strong>using PyMC</strong></p>
+</figcaption></figure><p>The more interesting distribution is the volatility shown in Figure 8.  Here we see that there
 are certain times with high volatility such as 2008 (the financial crisis).
 These peaks in volatility also have higher uncertainty around them (measured by
 the vertical width of the graph), which matches our intuition that higher
 volatility usually means unpredictable markets making the volatility itself
 hard to estimate.</p>
-<div class="figure align-center">
-<img alt="/images/sgld_mcmc_vol.png" src="../../images/sgld_mcmc_vol.png" style="height: 350px;"><p class="caption"><strong>Figure 8: HMC posterior estimate of the volatility</strong></p>
-</div>
-<p>The above stochastic volatility model was implemented using a simple PyTorch model
+<figure class="align-center"><img alt="/images/sgld_mcmc_vol.png" src="../../images/sgld_mcmc_vol.png" style="height: 350px;"><figcaption><p><strong>Figure 8: HMC posterior estimate of the volatility</strong></p>
+</figcaption></figure><p>The above stochastic volatility model was implemented using a simple PyTorch model
 Module and builtin the <a class="reference external" href="https://pytorch.org/docs/stable/distributions.html">distributions</a>
 package doing a lot of the heavy work.  I used a mini-batch size of 100 by
 repeating the one trace 100 times.  I found this
@@ -1357,10 +1287,8 @@ the notebook).  I used a burnin of 500 samples with a fixed starting learning ra
 0.001 throughout the burnin after which the decayed polynomial learning rate
 schedule kicks in.  I didn't use any thinning.  Figure 9 shows the estimate for
 <span class="math">\(\sigma\)</span> and <span class="math">\(\nu\)</span> using SGLD.</p>
-<div class="figure align-center">
-<img alt="/images/sgld_sgld_sigma_nu.png" src="../../images/sgld_sgld_sigma_nu.png" style="height: 300px;"><p class="caption"><strong>Figure 9: Posterior estimate of ** :math:`sigma, nu` **using SGLD</strong></p>
-</div>
-<p>Starting with <span class="math">\(\nu\)</span>, its mode is not too far off with a value around
+<figure class="align-center"><img alt="/images/sgld_sgld_sigma_nu.png" src="../../images/sgld_sgld_sigma_nu.png" style="height: 300px;"><figcaption><p><strong>Figure 9: Posterior estimate of ** :math:`sigma, nu` **using SGLD</strong></p>
+</figcaption></figure><p>Starting with <span class="math">\(\nu\)</span>, its mode is not too far off with a value around
 <span class="math">\(9.75\)</span>, however the width of the distribution is much tighter with most
 of the density in between 9.7 and 9.8.  Clearly either SGLD and/or our
 variational approximation has changed the estimate of the degrees of freedom.</p>
@@ -1374,10 +1302,8 @@ estimates in the approximate hierarchical model will not necessarily be
 comparable to the exact one.  Thus, we don't necessarily get the
 interpretability of the model that we would expect in a regular Bayesian
 statistics flow.</p>
-<div class="figure align-center">
-<img alt="/images/sgld_sgld_vol.png" src="../../images/sgld_sgld_vol.png" style="height: 350px;"><p class="caption"><strong>Figure 10: Posterior estimate of the stochastic volatility via SGLD of the approximate posterior mean</strong></p>
-</div>
-<p>Finally, Figure 10 shows the posterior estimate of the stochastic volatility <span class="math">\(\bf s\)</span>.
+<figure class="align-center"><img alt="/images/sgld_sgld_vol.png" src="../../images/sgld_sgld_vol.png" style="height: 350px;"><figcaption><p><strong>Figure 10: Posterior estimate of the stochastic volatility via SGLD of the approximate posterior mean</strong></p>
+</figcaption></figure><p>Finally, Figure 10 shows the posterior estimate of the stochastic volatility <span class="math">\(\bf s\)</span>.
 Recall, that we approximated <span class="math">\(s_i \approx q(\mu_i, \sigma) \sim N(\mu_i, \sigma)\)</span>.
 However, we cannot use <span class="math">\(q(\mu_i, \sigma)\)</span> directly to estimate the
 volatility because that would mean the variance of the volatility at each
@@ -1398,10 +1324,7 @@ good one.  Perhaps a more complex joint distribution across all <span class="mat
 what is really needed given the dependency between them.  In any case, it points
 to the difficulty plugging these tools into a more typical Bayesian statistics
 workflow (which they were not at all intended to be used for by the way!).</p>
-</div>
-</div>
-<div class="section" id="implementation-notes">
-<h3><a class="toc-backref" href="#id39"><span class="sectnum">5.3</span> Implementation Notes</a></h3>
+</section></section><section id="implementation-notes"><h3><a class="toc-backref" href="#toc-entry-16" role="doc-backlink"><span class="sectnum">5.3 </span>Implementation Notes</a></h3>
 <p>Here are some unorganized notes about implementing the above two toy experiments.
 As usual, you can find the corresponding
 <a class="reference external" href="https://github.com/bjlkeng/sandbox/blob/master/stochastic_langevin/">notebooks on Github</a>.</p>
@@ -1464,11 +1387,7 @@ to be done to write a good library.</p></li>
 my results.  This was important because of the high randomness from the Bayes
 by Backprop sampling in the training.  Obviously it's good practice but when
 you're just playing around it's easy to ignore.</p></li>
-</ul>
-</div>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id40"><span class="sectnum">6</span> Conclusion</a></h2>
+</ul></section></section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-17" role="doc-backlink"><span class="sectnum">6 </span>Conclusion</a></h2>
 <p>Another post on an incredibly interesting topic.  To be honest, I'm a bit
 disappointed that it wasn't some magical solution to doing Bayesian learning but
 it makes sense because otherwise all the popular libraries would
@@ -1481,50 +1400,41 @@ rabbit holes and don't make too much direct progress towards a target.
 Fortunately, I'm not beholden to any sort of pressures like publishing so I can
 wander around to my heart's desire.  As they say, it's about the journey not
 the destination.  See you next time!</p>
-</div>
-<div class="section" id="references">
-<h2><a class="toc-backref" href="#id41"><span class="sectnum">7</span> References</a></h2>
+</section><section id="references"><h2><a class="toc-backref" href="#toc-entry-18" role="doc-backlink"><span class="sectnum">7 </span>References</a></h2>
 <p><strong>Previous posts</strong>: <a class="reference external" href="../markov-chain-monte-carlo-mcmc-and-the-metropolis-hastings-algorithm/">Markov Chain Monte Carlo and the Metropolis Hastings Algorithm</a>, <a class="reference external" href="../hamiltonian-monte-carlo/">Hamiltonian Monte Carlo</a>, <a class="reference external" href="../the-expectation-maximization-algorithm/">The Expectation Maximization Algorithm</a>, <a class="reference external" href="../variational-autoencoders/">Variational Autoencoders</a>, <a class="reference external" href="../an-introduction-to-stochastic-calculus/">An Introduction to Stochastic Calculus</a></p>
-<dl class="citation">
-<dt class="label" id="welling2011">
-<span class="brackets">Welling2011</span><span class="fn-backref">(<a href="#id1">1</a>,<a href="#id7">2</a>,<a href="#id20">3</a>,<a href="#id21">4</a>)</span>
-</dt>
-<dd>
+<div role="list" class="citation-list">
+<div class="citation" id="welling2011" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Welling2011<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-1">1</a>,<a role="doc-backlink" href="#citation-reference-7">2</a>,<a role="doc-backlink" href="#citation-reference-20">3</a>,<a role="doc-backlink" href="#citation-reference-21">4</a>)</span>
 <p>Max Welling and Yee Whye Teh, "<a class="reference external" href="https://www.stats.ox.ac.uk/~teh/research/compstats/WelTeh2011a.pdf">Bayesian Learning via Stochastic Gradient Langevin Dynamics</a>", ICML 2011.</p>
-</dd>
-<dt class="label" id="blundell2015">
-<span class="brackets">Blundell2015</span><span class="fn-backref">(<a href="#id2">1</a>,<a href="#id17">2</a>,<a href="#id18">3</a>,<a href="#id19">4</a>,<a href="#id22">5</a>)</span>
-</dt>
-<dd>
+</div>
+<div class="citation" id="blundell2015" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Blundell2015<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-2">1</a>,<a role="doc-backlink" href="#citation-reference-17">2</a>,<a role="doc-backlink" href="#citation-reference-18">3</a>,<a role="doc-backlink" href="#citation-reference-19">4</a>,<a role="doc-backlink" href="#citation-reference-22">5</a>)</span>
 <p>Blundell et. al, "<a class="reference external" href="https://arxiv.org/abs/1505.05424">Weight Uncertainty in Neural Networks</a>", ICML 2015.</p>
-</dd>
-<dt class="label" id="li2016">
-<span class="brackets">Li2016</span><span class="fn-backref">(<a href="#id14">1</a>,<a href="#id15">2</a>,<a href="#id16">3</a>)</span>
-</dt>
-<dd>
+</div>
+<div class="citation" id="li2016" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Li2016<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-14">1</a>,<a role="doc-backlink" href="#citation-reference-15">2</a>,<a role="doc-backlink" href="#citation-reference-16">3</a>)</span>
 <p>Li et. al, "<a class="reference external" href="https://arxiv.org/abs/1512.07666">Preconditioned Stochastic Gradient Langevin Dynamics for Deep Neural Networks</a>", AAAI 2016.</p>
-</dd>
-<dt class="label" id="radford2012">
-<span class="brackets">Radford2012</span><span class="fn-backref">(<a href="#id3">1</a>,<a href="#id5">2</a>)</span>
-</dt>
-<dd>
+</div>
+<div class="citation" id="radford2012" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Radford2012<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-3">1</a>,<a role="doc-backlink" href="#citation-reference-5">2</a>)</span>
 <p>Radford M. Neal, "MCMC Using Hamiltonian dynamics", <a class="reference external" href="https://arxiv.org/abs/1206.1901">arXiv:1206.1901</a>, 2012.</p>
-</dd>
-<dt class="label" id="teh2015">
-<span class="brackets">Teh2015</span><span class="fn-backref">(<a href="#id4">1</a>,<a href="#id6">2</a>,<a href="#id8">3</a>,<a href="#id9">4</a>,<a href="#id10">5</a>,<a href="#id11">6</a>)</span>
-</dt>
-<dd>
+</div>
+<div class="citation" id="teh2015" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Teh2015<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-4">1</a>,<a role="doc-backlink" href="#citation-reference-6">2</a>,<a role="doc-backlink" href="#citation-reference-8">3</a>,<a role="doc-backlink" href="#citation-reference-9">4</a>,<a role="doc-backlink" href="#citation-reference-10">5</a>,<a role="doc-backlink" href="#citation-reference-11">6</a>)</span>
 <p>Teh et. al, "Consistency and fluctations for stochastic gradient Langevin dynamics", <a class="reference external" href="https://arxiv.org/abs/1409.0578">arXiv:1409.0578</a>, 2015.</p>
-</dd>
-<dt class="label" id="dauphin2015">
-<span class="brackets">Dauphin2015</span><span class="fn-backref">(<a href="#id12">1</a>,<a href="#id13">2</a>)</span>
-</dt>
-<dd>
+</div>
+<div class="citation" id="dauphin2015" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Dauphin2015<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#citation-reference-12">1</a>,<a role="doc-backlink" href="#citation-reference-13">2</a>)</span>
 <p>Dauphin et. al, "Equilibrated adaptive learning rates for non-convex optimization", <a class="reference external" href="https://arxiv.org/abs/1502.04390">arXiv:1502.04390</a>, 2015.</p>
-</dd>
-</dl>
 </div>
 </div>
+</section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/bayes-by-backprop/" rel="tag">Bayes by Backprop</a></li>

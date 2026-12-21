@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/model-explanability-with-shapley-additive-explanations-shap/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../a-note-on-using-log-likelihood-for-generative-models/" title="A Note on Using Log-Likelihood for Generative Models" type="text/html">
 <link rel="next" href="../lossless-compression-with-asymmetric-numeral-systems/" title="Lossless Compression with Asymmetric Numeral Systems" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -111,8 +98,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>One of the big criticisms of modern machine learning is that it's essentially
+    <p>One of the big criticisms of modern machine learning is that it's essentially
 a blackbox -- data in, prediction out, that's it.  And in some sense, how could
 it be any other way?  When you have a highly non-linear model with high degrees
 of interactions, how can you possibly hope to have a simple understanding of
@@ -166,7 +152,7 @@ the overall goal.  Clearly, the survivalist should get more more of the payout
 than me, but how much more?  Is there only one "unique" solution?  The answer
 lies in Shapely values.</p>
 <p></p>
-<h5> Shapely Values <a class="footnote-reference brackets" href="#id2" id="id1">1</a> </h5>
+<h5> Shapely Values <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> </h5>
 <p><strong>Shapely values</strong> (named in honour of Lloyd Shapely), denoted by
 <span class="math">\(\varphi_i(v)\)</span>, are a solution to the above coalition game.
 For player <span class="math">\(i\)</span> and value function <span class="math">\(v\)</span>, the Shapely value
@@ -234,8 +220,7 @@ want the total game to be the sum of the two games.</p></li>
 be nothing.</p></li>
 </ul>
 <p>Let's take a look at a couple examples to get a feel for it.</p>
-<div class="admonition admonition-example-1-glove-game">
-<p class="admonition-title">Example 1: Glove Game</p>
+<aside class="admonition admonition-example-1-glove-game"><p class="admonition-title">Example 1: Glove Game</p>
 <p>Imagine we have a game where players have left or right handed gloves.
 The goal is to form pairs.  Imagine a three player game:
 <span class="math">\(N=\{1,2,3\}\)</span> where Players 1 and 2 have left handed gloves and Player
@@ -294,9 +279,7 @@ value for Player 3:</p>
 </div>
 <p>As expected, since Player 3 has the only right handed glove, so their
 split of the profits should be 4 times bigger than the other players.</p>
-</div>
-<div class="admonition admonition-example-2-business">
-<p class="admonition-title">Example 2: Business</p>
+</aside><aside class="admonition admonition-example-2-business"><p class="admonition-title">Example 2: Business</p>
 <p>Consider an owner of a business, denoted by <span class="math">\(o\)</span>, who provides the
 initial investment in the business.  If there is no initial investment,
 then there is no business (zero return).  The business also has <span class="math">\(k\)</span>
@@ -349,8 +332,7 @@ the business owner.</p>
 implications for our capitalistic society where investors/business owners
 get much more than half of the profits is left as an exercise for the
 reader :p</p>
-</div>
-<p><br></p>
+</aside><p><br></p>
 <h4> Feature Explainability as Shapely Values </h4>
 <p></p>
 <h5> Additive Feature Attribution Models </h5>
@@ -400,8 +382,7 @@ for the data point <span class="math">\(\bf x\)</span>.  Notice that this mappin
 these functions for every data point.
 It's a bit confusing to write out in words so let's take a look at an example
 which should clarify the idea.</p>
-<div class="admonition admonition-example-3-simplified-inputs">
-<p class="admonition-title">Example 3: Simplified Inputs</p>
+<aside class="admonition admonition-example-3-simplified-inputs"><p class="admonition-title">Example 3: Simplified Inputs</p>
 <p>Consider a simple linear interaction model with two real inputs
 <span class="math">\(x_1, x_2\)</span>:</p>
 <div class="math">
@@ -432,8 +413,7 @@ h_{\bf v}({\bf z'}) = h_{\bf v}([1, 0]) = [0.5, n/a] \\
 you can see, this formalism allows us to speak about whether we
 should include a feature or not and their equivalent
 values.</p>
-</div>
-<p>Now that we have these definitions, our end goal is to essentially build
+</aside><p>Now that we have these definitions, our end goal is to essentially build
 a new <em>explanation model</em>, <span class="math">\(g({\bf z'})\)</span> that ensures that
 <span class="math">\(g({\bf z'}) \approx f(h_{\bf x}({\bf z'}))\)</span> whenever
 <span class="math">\({\bf z'} \approx {\bf x'}\)</span>.  In particular, we want this explanation
@@ -620,10 +600,8 @@ Also recall that SHAP is based on Shapely values, which are averages over situat
 with and without the variable, leading us to <em>contrastive</em> comparisons with the
 base case (no features/players).  Figure 1 from the SHAP paper shows a
 visualization of this concept.</p>
-<div class="figure align-center">
-<img alt="SHAP Values" src="../../images/shap_values.png" style="width: 800px;"><p class="caption">Figure 1: SHAP Values [1]</p>
-</div>
-<p>Here are some notes on interpreting this diagram:</p>
+<figure class="align-center"><img alt="SHAP Values" src="../../images/shap_values.png" style="width: 800px;"><figcaption><p>Figure 1: SHAP Values [1]</p>
+</figcaption></figure><p>Here are some notes on interpreting this diagram:</p>
 <ul class="simple">
 <li><p>Notice that <span class="math">\(\phi_0\)</span> is simply the expected value of the overall
 function.  This is complete "missing"-ness.  If you are missing all features,
@@ -667,25 +645,19 @@ feature importance that we see in linear regression but I haven't fully figured
 it out yet.</p>
 <p>Let's take a look at the same visualization as above but from the visualization
 that the SHAP Python package [3] provides (Figure 2):</p>
-<div class="figure align-center">
-<img alt="SHAP Values" src="../../images/shap_values2.png" style="width: 800px;"><p class="caption">Figure 2: SHAP Values from the SHAP Python package [3]</p>
-</div>
-<p>We can see the same idea as Figure 1, however we don't assume any particular
+<figure class="align-center"><img alt="SHAP Values" src="../../images/shap_values2.png" style="width: 800px;"><figcaption><p>Figure 2: SHAP Values from the SHAP Python package [3]</p>
+</figcaption></figure><p>We can see the same idea as Figure 1, however we don't assume any particular
 ordering, instead we just stack all the positive feature importances to the left,
 and all negative to the right to arrive at our final model prediction of
 <span class="math">\(24.41\)</span>.  Rotating Figure 2 by 90 degrees and stacking all possible
 values side-by-side, we get Figure 3.</p>
-<div class="figure align-center">
-<img alt="SHAP Values" src="../../images/shap_values3.png" style="width: 800px;"><p class="caption">Figure 3: SHAP Values from the SHAP Python package for entire dataset [3]</p>
-</div>
-<p>Figure 3 shows a global view of all possible data points and their SHAP
+<figure class="align-center"><img alt="SHAP Values" src="../../images/shap_values3.png" style="width: 800px;"><figcaption><p>Figure 3: SHAP Values from the SHAP Python package for entire dataset [3]</p>
+</figcaption></figure><p>Figure 3 shows a global view of all possible data points and their SHAP
 contributions relative to the overall mean (<span class="math">\(22.34\)</span>).  The plot is
 actually interactive (when created in a notebook) so you can scroll over each
 data point and inspect the SHAP values.</p>
-<div class="figure align-center">
-<img alt="SHAP Values" src="../../images/shap_values4.png" style="width: 800px;"><p class="caption">Figure 4: Summary of SHAP values over all features [3]</p>
-</div>
-<p>Figure 4 shows another global summary of the distribution of SHAP values over
+<figure class="align-center"><img alt="SHAP Values" src="../../images/shap_values4.png" style="width: 800px;"><figcaption><p>Figure 4: Summary of SHAP values over all features [3]</p>
+</figcaption></figure><p>Figure 4 shows another global summary of the distribution of SHAP values over
 all features.  For each feature (horizontal rows), you can see the distribution
 of feature importances.  From the diagram we can see that <code>LSTAT</code> and
 <code>RM</code> have large effects on the prediction over the entire dataset (high
@@ -788,10 +760,8 @@ represent the left and right node indexes for each internal node, <span class="m
 thresholds for each node, and <span class="math">\(d\)</span> is the vector of features used for
 splitting.  <span class="math">\(r\)</span> represents the cover for each vector i.e. how many data
 samples are in that sub-tree.</p>
-<div class="figure align-center">
-<img alt="Naive TreeSHAP Algorithm" src="../../images/shap_treeshap.png" style="width: 800px;"><p class="caption">Figure 5: Naive TreeSHAP Algorithm [2]</p>
-</div>
-<p>This naive algorithm is pretty straight-forward to understand.  It recursively
+<figure class="align-center"><img alt="Naive TreeSHAP Algorithm" src="../../images/shap_treeshap.png" style="width: 800px;"><figcaption><p>Figure 5: Naive TreeSHAP Algorithm [2]</p>
+</figcaption></figure><p>This naive algorithm is pretty straight-forward to understand.  It recursively
 traverses the tree and either follows a branch if you are conditioning on a
 variable (<span class="math">\(x_s\)</span>), otherwise computes a weighted average of the two
 branches based on the number of data samples (the expectation).  It works
@@ -842,14 +812,10 @@ a satisfactory degree).  See you next time!</p>
 <li><p>[5] “Why should i trust you?: Explaining the predictions of any classifier”, Marco Tulio Ribeiro, Sameer Singh, and Carlos Guestrin, ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2016.</p></li>
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Shapley_value">https://en.wikipedia.org/wiki/Shapley_value</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>This treatment of Shapely values is primarily a re-hash of the corresponding Wikipedia article.  It's actually written quite well, so you should go check it out!</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/explainability/" rel="tag">explainability</a></li>
             <li><a class="tag p-category" href="../../categories/game-theory/" rel="tag">game theory</a></li>

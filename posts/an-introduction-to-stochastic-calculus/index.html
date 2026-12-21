@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/an-introduction-to-stochastic-calculus/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../normalizing-flows-with-real-nvp/" title="Normalizing Flows with Real NVP" type="text/html">
 <link rel="next" href="../bayesian-learning-via-stochastic-gradient-langevin-dynamics-and-bayes-by-backprop/" title="Bayesian Learning via Stochastic Gradient Langevin Dynamics and Bayes by Backprop" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -118,8 +105,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>Through a couple of different avenues I wandered, yet again, down a rabbit hole
+    <p>Through a couple of different avenues I wandered, yet again, down a rabbit hole
 leading to the topic of this post.  The first avenue was through my main focus
 on a particular machine learning topic that utilized some concepts from
 physics, which naturally led me to stochastic calculus.  The second avenue was
@@ -140,45 +126,41 @@ digest of it.</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#motivation" id="id6"><span class="sectnum">1</span> Motivation</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#motivation" id="toc-entry-1"><span class="sectnum">1 </span>Motivation</a></p></li>
 <li>
-<p><a class="reference internal" href="#stochastic-processes" id="id7"><span class="sectnum">2</span> Stochastic Processes</a></p>
+<p><a class="reference internal" href="#stochastic-processes" id="toc-entry-2"><span class="sectnum">2 </span>Stochastic Processes</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#probability-spaces-random-variables" id="id8"><span class="sectnum">2.1</span> Probability Spaces &amp; Random Variables</a></p></li>
-<li><p><a class="reference internal" href="#id2" id="id9"><span class="sectnum">2.2</span> Stochastic Processes</a></p></li>
-<li><p><a class="reference internal" href="#adapted-processes" id="id10"><span class="sectnum">2.3</span> Adapted Processes</a></p></li>
-<li><p><a class="reference internal" href="#weiner-process" id="id11"><span class="sectnum">2.4</span> Weiner Process</a></p></li>
-<li><p><a class="reference internal" href="#the-relationship-between-the-wiener-process-and-white-noise" id="id12"><span class="sectnum">2.5</span> The Relationship Between the Wiener Process and White Noise</a></p></li>
-<li><p><a class="reference internal" href="#the-importance-of-the-wiener-process" id="id13"><span class="sectnum">2.6</span> The Importance of the Wiener Process</a></p></li>
+<li><p><a class="reference internal" href="#probability-spaces-random-variables" id="toc-entry-3"><span class="sectnum">2.1 </span>Probability Spaces &amp; Random Variables</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-processes-1" id="toc-entry-4"><span class="sectnum">2.2 </span>Stochastic Processes</a></p></li>
+<li><p><a class="reference internal" href="#adapted-processes" id="toc-entry-5"><span class="sectnum">2.3 </span>Adapted Processes</a></p></li>
+<li><p><a class="reference internal" href="#weiner-process" id="toc-entry-6"><span class="sectnum">2.4 </span>Weiner Process</a></p></li>
+<li><p><a class="reference internal" href="#the-relationship-between-the-wiener-process-and-white-noise" id="toc-entry-7"><span class="sectnum">2.5 </span>The Relationship Between the Wiener Process and White Noise</a></p></li>
+<li><p><a class="reference internal" href="#the-importance-of-the-wiener-process" id="toc-entry-8"><span class="sectnum">2.6 </span>The Importance of the Wiener Process</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#stochastic-calculus" id="id14"><span class="sectnum">3</span> Stochastic Calculus</a></p>
+<p><a class="reference internal" href="#stochastic-calculus" id="toc-entry-9"><span class="sectnum">3 </span>Stochastic Calculus</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#stochastic-integrals-with-brownian-motion" id="id15"><span class="sectnum">3.1</span> Stochastic Integrals with Brownian Motion</a></p></li>
-<li><p><a class="reference internal" href="#ito-processes-and-integrals" id="id16"><span class="sectnum">3.2</span> Itô Processes and Integrals</a></p></li>
-<li><p><a class="reference internal" href="#ito-s-lemma" id="id17"><span class="sectnum">3.3</span> Itô's Lemma</a></p></li>
-<li><p><a class="reference internal" href="#stochastic-differential-equations" id="id18"><span class="sectnum">3.4</span> Stochastic Differential Equations</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-integrals-with-brownian-motion" id="toc-entry-10"><span class="sectnum">3.1 </span>Stochastic Integrals with Brownian Motion</a></p></li>
+<li><p><a class="reference internal" href="#ito-processes-and-integrals" id="toc-entry-11"><span class="sectnum">3.2 </span>Itô Processes and Integrals</a></p></li>
+<li><p><a class="reference internal" href="#ito-s-lemma" id="toc-entry-12"><span class="sectnum">3.3 </span>Itô's Lemma</a></p></li>
+<li><p><a class="reference internal" href="#stochastic-differential-equations" id="toc-entry-13"><span class="sectnum">3.4 </span>Stochastic Differential Equations</a></p></li>
 </ul>
 </li>
 <li>
-<p><a class="reference internal" href="#applications-of-stochastic-calculus" id="id19"><span class="sectnum">4</span> Applications of Stochastic Calculus</a></p>
+<p><a class="reference internal" href="#applications-of-stochastic-calculus" id="toc-entry-14"><span class="sectnum">4 </span>Applications of Stochastic Calculus</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#black-scholes-merton-model-for-options-pricing" id="id20"><span class="sectnum">4.1</span> Black-Scholes-Merton Model for Options Pricing</a></p></li>
-<li><p><a class="reference internal" href="#langevin-equation" id="id21"><span class="sectnum">4.2</span> Langevin Equation</a></p></li>
+<li><p><a class="reference internal" href="#black-scholes-merton-model-for-options-pricing" id="toc-entry-15"><span class="sectnum">4.1 </span>Black-Scholes-Merton Model for Options Pricing</a></p></li>
+<li><p><a class="reference internal" href="#langevin-equation" id="toc-entry-16"><span class="sectnum">4.2 </span>Langevin Equation</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#conclusion" id="id22"><span class="sectnum">5</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id23"><span class="sectnum">6</span> References</a></p></li>
-<li><p><a class="reference internal" href="#appendix-a-event-space-and-probability-measure-for-a-bernoulli-process" id="id24"><span class="sectnum">7</span> Appendix A: Event Space and Probability Measure for a Bernoulli Process</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-17"><span class="sectnum">5 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#references" id="toc-entry-18"><span class="sectnum">6 </span>References</a></p></li>
+<li><p><a class="reference internal" href="#appendix-a-event-space-and-probability-measure-for-a-bernoulli-process" id="toc-entry-19"><span class="sectnum">7 </span>Appendix A: Event Space and Probability Measure for a Bernoulli Process</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="motivation">
-<h2><a class="toc-backref" href="#id6"><span class="sectnum">1</span> Motivation</a></h2>
+<p><section id="motivation"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Motivation</a></h2>
 <p>Many physical phenomena (and financial ones) can be modelled as a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Stochastic_process">stochastic process</a>
 that is described using a
@@ -261,11 +243,8 @@ know how to solve using the tools of calculus.  The second integral involving
 <span class="math">\(\eta(t)\)</span> is where we run into an issue.  It is precisely this problem
 that has spawned a new branch of mathematics called <em>stochastic calculus</em>,
 which is the topic of this post.</p>
-</div>
-<div class="section" id="stochastic-processes">
-<h2><a class="toc-backref" href="#id7"><span class="sectnum">2</span> Stochastic Processes</a></h2>
-<div class="section" id="probability-spaces-random-variables">
-<h3><a class="toc-backref" href="#id8"><span class="sectnum">2.1</span> Probability Spaces &amp; Random Variables</a></h3>
+</section><section id="stochastic-processes"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Stochastic Processes</a></h2>
+<section id="probability-spaces-random-variables"><h3><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">2.1 </span>Probability Spaces &amp; Random Variables</a></h3>
 <p><em>(Note: Skip this part if you're already familiar with the measure theoretic definition of probability.)</em></p>
 <p>We're going to dive into the measure theoretic definition of probability, <em>attempting</em> to
 give some intuition while still maintaining some level of rigour.  First, let's
@@ -342,7 +321,7 @@ matches our intuition of basic probability with samples spaces, events, and
 probabilities.</p>
 <p>Finally, for a given probability space <span class="math">\((\Omega, {\mathcal {F}}, P)\)</span>:</p>
 <blockquote>
-<p>A <strong>random variable</strong> <span class="math">\(X\)</span> <a class="footnote-reference brackets" href="#id4" id="id1">1</a> is a <a class="reference external" href="https://en.wikipedia.org/wiki/Measurable_function">measurable function</a>
+<p>A <strong>random variable</strong> <span class="math">\(X\)</span> <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> is a <a class="reference external" href="https://en.wikipedia.org/wiki/Measurable_function">measurable function</a>
 <span class="math">\(X:\Omega \rightarrow E \subseteq \mathbb{R}\)</span> where:</p>
 <ol class="arabic">
 <li><p><span class="math">\(X\)</span> must part of a measurable space, <span class="math">\((E, \mathcal{S})\)</span> (recall:
@@ -402,8 +381,7 @@ below) of learning probability.  However specifically for stochastic calculus,
 the above helps us learn it beyond a superficial level (arguably) because we
 quickly get into situations where we need to understand the mathematical
 rigour needed for uncountable infinities.</p>
-<div class="admonition admonition-example-1-sample-spaces-events-probability-measures-and-random-variables">
-<p class="admonition-title">Example 1: Sample Spaces, Events, Probability Measures, and Random Variables</p>
+<aside class="admonition admonition-example-1-sample-spaces-events-probability-measures-and-random-variables"><p class="admonition-title">Example 1: Sample Spaces, Events, Probability Measures, and Random Variables</p>
 <p>(From <a class="reference external" href="https://en.wikipedia.org/wiki/Event_(probability_theory)#A_simple_example">Wikipedia</a>)</p>
 <p>Assume we have a standard 52 card playing deck without any jokers,
 and our experiment is that we draw a card randomly from this set.
@@ -451,9 +429,7 @@ P(X \in \{1\}) &amp;= P(\{\omega \in \Omega | X(\omega) \in \{1\} \}) \\
 </div>
 <p>The implied <span class="math">\(\sigma\)</span>-algebra of this random variable can be defined as:
 <span class="math">\(\sigma(X) = \{ \emptyset, \text{"all red cards"}, \text{"all black cards"}, \Omega \} \subset \mathcal{F}\)</span>.</p>
-</div>
-<div class="admonition admonition-the-two-stages-of-learning-probability-theory">
-<p class="admonition-title">The Two Stages of Learning Probability Theory</p>
+</aside><aside class="admonition admonition-the-two-stages-of-learning-probability-theory"><p class="admonition-title">The Two Stages of Learning Probability Theory</p>
 <p><em>(Inspired by the notes from Chapter 1 in [1])</em></p>
 <p>Probability theory is generally learned in two stages.  The first stage
 describes discrete random variables that have a probability mass function,
@@ -484,10 +460,7 @@ understanding of the rigorous definition is often not needed because
 most of the uses do not hit the corner cases where it matters (until it
 doesn't).  It's also a whole lot of work to dig into so most folks
 like me are happy to understand it only "to a satisfactory degree".</p>
-</div>
-</div>
-<div class="section" id="id2">
-<h3><a class="toc-backref" href="#id9"><span class="sectnum">2.2</span> Stochastic Processes</a></h3>
+</aside></section><section id="stochastic-processes-1"><h3><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">2.2 </span>Stochastic Processes</a></h3>
 <p>Here's the formal definition of a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Stochastic_process#Stochastic_process">stochastic process</a> from [2]:</p>
 <blockquote>
@@ -539,8 +512,7 @@ countable (i.e., can be mapped to a subset of the natural numbers), otherwise it
 <p>Generally continuous time processes are harder to analyze and will be the focus
 of later sections.  The next two discrete time examples give some intuition about
 how to match the formal definition to concrete stochastic processes.</p>
-<div class="admonition admonition-example-2-bernoulli-processes">
-<p class="admonition-title">Example 2: Bernoulli Processes</p>
+<aside class="admonition admonition-example-2-bernoulli-processes"><p class="admonition-title">Example 2: Bernoulli Processes</p>
 <p>One of the simplest stochastic processes is a
 <a class="reference external" href="https://en.wikipedia.org/wiki/Bernoulli_process">Bernoulli Process</a>, which
 is a discrete value, discrete time process.  The main idea is that a
@@ -564,17 +536,13 @@ X_t(\omega) =  \begin{cases}
 is the outcome of the <span class="math">\(i^{th}\)</span> toss.
 For all values of <span class="math">\(t\)</span>, the probability <span class="math">\(P(X_t = 1) = p\)</span>, for
 some constant <span class="math">\(p \in [0, 1]\)</span>.</p>
-</div>
-<div class="admonition admonition-example-3-one-dimensional-symmetric-random-walk">
-<p class="admonition-title">Example 3: One Dimensional Symmetric Random Walk</p>
+</aside><aside class="admonition admonition-example-3-one-dimensional-symmetric-random-walk"><p class="admonition-title">Example 3: One Dimensional Symmetric Random Walk</p>
 <p>A simple one dimensional symmetric <a class="reference external" href="https://en.wikipedia.org/wiki/Random_walk">random walk</a>
 is a discrete value, discrete time stochastic process.  An easy way to
 think of it is: starting at 0, at each time step, flip a fair coin and move
 up (+1) if heads, otherwise move down (-1).</p>
-<div class="figure align-center">
-<img alt="Scaled Symmetric Random Walk" src="../../images/stochastic_calculus_random_walk.png" style="width: 500px;"><p class="caption"><strong>Figure 1: 1D Symmetric Random Walk</strong> (<a class="reference external" href="https://towardsdatascience.com/random-walks-with-python-8420981bc4bc">source</a>)</p>
-</div>
-<p>This can be defined in terms of the Bernoulli process <span class="math">\(X_t\)</span> from
+<figure class="align-center"><img alt="Scaled Symmetric Random Walk" src="../../images/stochastic_calculus_random_walk.png" style="width: 500px;"><figcaption><p><strong>Figure 1: 1D Symmetric Random Walk</strong> (<a class="reference external" href="https://towardsdatascience.com/random-walks-with-python-8420981bc4bc">source</a>)</p>
+</figcaption></figure><p>This can be defined in terms of the Bernoulli process <span class="math">\(X_t\)</span> from
 Example 2 with <span class="math">\(p=0.5\)</span> (with the same probability space):</p>
 <div class="math">
 \begin{equation*}
@@ -608,10 +576,7 @@ Var[S_{k_{i+1}} - S_{k_i}] &amp;= Var[\sum_{j=k_i + 1}^{k_{i+1}} X_j] \\
 at a rate of one per unit time.  So if you take <span class="math">\(l\)</span> steps from the
 current position, you can expect a variance of <span class="math">\(l\)</span>.  We'll see this
 pattern when we discuss the extension to continuous time.</p>
-</div>
-</div>
-<div class="section" id="adapted-processes">
-<h3><a class="toc-backref" href="#id10"><span class="sectnum">2.3</span> Adapted Processes</a></h3>
+</aside></section><section id="adapted-processes"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">2.3 </span>Adapted Processes</a></h3>
 <p>Notice that in the previous section, our definition of stochastic process
 included a random variable <span class="math">\(X_t: \Omega \rightarrow E \subseteq \mathbb{R}\)</span>
 where each <span class="math">\(\omega \in \Omega\)</span> is an infinite sequence representing a
@@ -661,8 +626,7 @@ variable, thus effectively restricting the "information" we can use.
 As with much of this topic, we require a lot of rigour in order to make sure we
 don't have weird corner cases.  The next example gives more intuition on
 the interplay between filtrations and random variables.</p>
-<div class="admonition admonition-example-4-an-adapted-bernoulli-processes">
-<p class="admonition-title">Example 4: An Adapted Bernoulli Processes</p>
+<aside class="admonition admonition-example-4-an-adapted-bernoulli-processes"><p class="admonition-title">Example 4: An Adapted Bernoulli Processes</p>
 <p>First, we need to define the filtration that we wish to adapt to our
 Bernoulli Process.  Borrowing from Appendix A, repeating the two equations:</p>
 <div class="math">
@@ -721,10 +685,7 @@ more details), and also find that each one is a superset of its
 predecessor.  As a result, we can say that the Bernoulli process
 <span class="math">\(X(t)\)</span> is adapted to the filtration <span class="math">\((\mathcal{F_t})_{t\in
 \mathbb{N}}\)</span> as defined in Appendix A.</p>
-</div>
-</div>
-<div class="section" id="weiner-process">
-<h3><a class="toc-backref" href="#id11"><span class="sectnum">2.4</span> Weiner Process</a></h3>
+</aside></section><section id="weiner-process"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">2.4 </span>Weiner Process</a></h3>
 <p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Wiener_process">Weiner process</a> (also known as
 Brownian motion) is one of the most widely studied continuous time
 stochastic processes.  It occurs frequently in many different domains such as
@@ -733,9 +694,8 @@ has many "corner case" properties that do not allow simple manipulation, and
 it is one of the reasons why stochastic calculus was discovered.
 Interestingly, there are several equivalent definitions but we'll start with
 the one defined in [1] using scaled symmetric random walks.</p>
-<div class="section" id="scaled-symmetric-random-walk">
-<h4>
-<span class="sectnum">2.4.1</span> Scaled Symmetric Random Walk</h4>
+<section id="scaled-symmetric-random-walk"><h4>
+<span class="sectnum">2.4.1 </span>Scaled Symmetric Random Walk</h4>
 <p>A scaled symmetric random walk process is an extension of the simple random
 walk we showed in Example 3 except that we "speed up time and scale down the
 step size" and extend it to continuous time.  More precisely, for a fixed
@@ -756,10 +716,8 @@ for this compression of time we scale the process by <span class="math">\(\frac{
 to make the math work out (more on this later).  The linear interpolation is
 not that relevant except that we want to start working in continuous time.
 Figure 2 shows a visualization of this compressed random walk.</p>
-<div class="figure align-center">
-<img alt="Scaled Symmetric Random Walk" src="../../images/stochastic_calculus_scaled_random_walk.png" style="width: 500px;"><p class="caption"><strong>Figure 2: Scaled Symmetric Random Walk</strong> (<a class="reference external" href="https://slideplayer.com/slide/4387046/">source</a>)</p>
-</div>
-<p>Since this is just a simple symmetric random walk (assuming we're analyzing
+<figure class="align-center"><img alt="Scaled Symmetric Random Walk" src="../../images/stochastic_calculus_scaled_random_walk.png" style="width: 500px;"><figcaption><p><strong>Figure 2: Scaled Symmetric Random Walk</strong> (<a class="reference external" href="https://slideplayer.com/slide/4387046/">source</a>)</p>
+</figcaption></figure><p>Since this is just a simple symmetric random walk (assuming we're analyzing
 it with its integer steps), the same properties hold as we discussed in Example
 3.  Namely, that non-overlapping increments are independent.  Additionally, for
 <span class="math">\(0 \leq s \leq t\)</span>, we have:</p>
@@ -808,10 +766,8 @@ as the central limit theorem, which means that as <span class="math">\(n \to \in
 <span class="math">\(W^{(n)}(t)\)</span> converges to a normal distribution with mean <span class="math">\(0\)</span> and
 variance <span class="math">\(t\)</span>.  This limit is in fact the method in which we'll define
 the Wiener process in the next subsection.</p>
-</div>
-<div class="section" id="wiener-process-definition">
-<h4>
-<span class="sectnum">2.4.2</span> Wiener Process Definition</h4>
+</section><section id="wiener-process-definition"><h4>
+<span class="sectnum">2.4.2 </span>Wiener Process Definition</h4>
 <p>We finally arrive at the definition of the Wiener process, which will be the limit
 of the scaled symmetric random walk as <span class="math">\(n \to \infty\)</span>.  We'll define it
 in terms of the properties of this limiting distribution, many of which are inherited
@@ -847,8 +803,7 @@ instead of happening at each integer value of <span class="math">\(t\)</span>, t
 <p>We can ask any question that we would usually ask about random variables to the
 Wiener process at a particular <span class="math">\(t\)</span>.  The next example shows a few of
 them.</p>
-<div class="admonition admonition-example-5-weiner-process">
-<p class="admonition-title">Example 5: Weiner Process</p>
+<aside class="admonition admonition-example-5-weiner-process"><p class="admonition-title">Example 5: Weiner Process</p>
 <p>Suppose we wish to determine the probability that the Weiner process
 at <span class="math">\(t=0.25\)</span> is between <span class="math">\(0\)</span> and <span class="math">\(0.25\)</span>.  Using
 our rigourous jargon, we would say that we want to determine
@@ -872,8 +827,7 @@ P(0 \leq W(0.25) \leq 0.2) &amp;= \frac{1}{\sqrt{2\pi(0.25)}} \int_0^{0.2} e^{-\
                            \tag{2.17}
 \end{align*}
 </div>
-</div>
-<p>We also have the concept of filtrations for the Wiener process.  It uses the same definition
+</aside><p>We also have the concept of filtrations for the Wiener process.  It uses the same definition
 as we discussed previously except it also adds the condition that future increments
 are independent of any <span class="math">\(\mathcal{F_t}\)</span>.  As we will see below, we will be
 using more complex adapted stochastic processes as integrands against a Wiener
@@ -881,10 +835,8 @@ process integrator.  This is why it's important to add this additional
 condition of independence for future increments.  It's so the adapted
 stochastic process (with respect to the Wiener process filtration) can be
 properly integrated and cannot "see into the future".</p>
-</div>
-<div class="section" id="quadratic-variation-of-wiener-process">
-<h4>
-<span class="sectnum">2.4.3</span> Quadratic Variation of Wiener Process</h4>
+</section><section id="quadratic-variation-of-wiener-process"><h4>
+<span class="sectnum">2.4.3 </span>Quadratic Variation of Wiener Process</h4>
 <p>We looked at the quadratic variation above for the scaled symmetric random walk
 and concluded that it accumulates quadratic variation one unit per time (i.e.,
 quadratic variation is <span class="math">\(T\)</span> for <span class="math">\([0, T]\)</span>) regardless of the value of
@@ -938,10 +890,8 @@ value function <span class="math">\(f(t) = |t|\)</span> in Figure 3.  On the int
 the slope between the two points is <span class="math">\(\frac{3}{7}\)</span>, but nowhere in this
 interval is the slope of the absolute value function <span class="math">\(\frac{3}{7}\)</span> (it's
 either constant 1 or constant -1 or undefined).</p>
-<div class="figure align-center">
-<img alt="Mean value theorem does not apply on functions without derivatives" src="../../images/stochastic_calculus_mvt.png" style="width: 500px;"><p class="caption"><strong>Figure 3: Mean value theorem does not apply on functions without derivatives</strong> (<a class="reference external" href="https://people.math.sc.edu/meade/Bb-CalcI-WMI/Unit3/HTML-GIF/MeanValueTheorem.html">source</a>)</p>
-</div>
-<p>Recall, this is a similar situation to what we had for the scaled symmetric
+<figure class="align-center"><img alt="Mean value theorem does not apply on functions without derivatives" src="../../images/stochastic_calculus_mvt.png" style="width: 500px;"><figcaption><p><strong>Figure 3: Mean value theorem does not apply on functions without derivatives</strong> (<a class="reference external" href="https://people.math.sc.edu/meade/Bb-CalcI-WMI/Unit3/HTML-GIF/MeanValueTheorem.html">source</a>)</p>
+</figcaption></figure><p>Recall, this is a similar situation to what we had for the scaled symmetric
 random walk -- in between each of the discrete points, we used a linear
 interpolation.  As we increase <span class="math">\(n\)</span>, this "pointy" behaviour persists and
 is inherited by the Wiener process where we no longer have a continuous
@@ -949,8 +899,7 @@ derivative.  Thus, we need to deal with this situation where we have a function
 that is continuous everywhere, but differentiable nowhere.  This is one of the
 key reasons why we need stochastic calculus, otherwise we could just use the
 standard rules for calculus that we all know and love.</p>
-<div class="admonition admonition-theorem-1">
-<p class="admonition-title"><strong>Theorem 1</strong></p>
+<aside class="admonition admonition-theorem-1"><p class="admonition-title"><strong>Theorem 1</strong></p>
 <p><em>For the Wiener process</em> <span class="math">\(W\)</span>, <em>the quadratic variation is</em> <span class="math">\([W,W](T) = T\)</span>
 <em>for all</em> <span class="math">\(T\geq 0\)</span> <em>almost surely.</em></p>
 <p><strong>Proof</strong></p>
@@ -1023,8 +972,7 @@ Var[Q_\Pi] &amp;= \sum_{j=0}^{n-1} Var\big[ (W(t_{j+1} - W(t_j)))^2 \big]  \\
 </div>
 <p>As <span class="math">\(\lim_{||\Pi|| \to 0} Var[Q_\Pi] = 0\)</span>, therefore we have shown that
 <span class="math">\(\lim_{||\Pi|| \to 0} Q_\Pi = T\)</span> as required.</p>
-</div>
-<p>The term <a class="reference external" href="https://en.wikipedia.org/wiki/Almost_surely">almost surely</a>  is a
+</aside><p>The term <a class="reference external" href="https://en.wikipedia.org/wiki/Almost_surely">almost surely</a>  is a
 technical term meaning with probability 1.  This is another unintuitive idea
 when dealing with infinities.  The theorem doesn't say that there are no paths
 with different quadratic variation, it only says those paths are negligible in
@@ -1067,28 +1015,21 @@ and <span class="math">\(t\)</span>) instead of the same function.  Intuitively,
 zero because the time increment (<span class="math">\(\Pi\)</span>) goes to zero in the limit by
 definition, thus so do these two variations.  This can be shown more formally
 using similar arguments as the quadratic variation above (see [1] for more details).</p>
-</div>
-<div class="section" id="first-passage-time-for-wiener-process">
-<h4>
-<span class="sectnum">2.4.4</span> First Passage Time for Wiener Process</h4>
+</section><section id="first-passage-time-for-wiener-process"><h4>
+<span class="sectnum">2.4.4 </span>First Passage Time for Wiener Process</h4>
 <p>We digress here to show a non-intuitive property of the Wiener process: it will
 <em>eventually</em> be equal to a given level <span class="math">\(m\)</span>.</p>
-<div class="admonition admonition-theorem-2">
-<p class="admonition-title"><strong>Theorem 2</strong></p>
+<aside class="admonition admonition-theorem-2"><p class="admonition-title"><strong>Theorem 2</strong></p>
 <p><em>For</em> <span class="math">\(m \in \mathbb{R}\)</span>, <em>the first passage time</em> <span class="math">\(\tau_m\)</span> <em>of
 the Wiener process to level</em> <span class="math">\(m\)</span> <em>is finite almost surely, i.e.,</em>
 <span class="math">\(P(\tau_m &lt; \infty) = 1\)</span>.</p>
-</div>
-<p>This basically says that the Wiener process is almost certain to reach whatever
+</aside><p>This basically says that the Wiener process is almost certain to reach whatever
 finite level within some finite time <span class="math">\(\tau_m\)</span>.  Again, there is a
 possible realized path of the Wiener process that does not exceed a given level
 <span class="math">\(m\)</span> but they collectively are so infinitesimally small that they are
 assigned probability 0 (almost surely).  Working with infinities
 can be unintuitive.</p>
-</div>
-</div>
-<div class="section" id="the-relationship-between-the-wiener-process-and-white-noise">
-<h3><a class="toc-backref" href="#id12"><span class="sectnum">2.5</span> The Relationship Between the Wiener Process and White Noise</a></h3>
+</section></section><section id="the-relationship-between-the-wiener-process-and-white-noise"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">2.5 </span>The Relationship Between the Wiener Process and White Noise</a></h3>
 <p>The Wiener process can be characterized in several equivalent ways with the
 definition above being one of the most common.  Another common way to define
 it is from the white noise we discussed in the motivation section.  In this
@@ -1207,9 +1148,7 @@ This implies the derivative of the Wiener process is a Gaussian process with
 zero mean and delta time correlation, which is the standard definition of
 Gaussian white noise.  Thus, we have shown the relationship in Equation 2.29 /
 2.30.</p>
-</div>
-<div class="section" id="the-importance-of-the-wiener-process">
-<h3><a class="toc-backref" href="#id13"><span class="sectnum">2.6</span> The Importance of the Wiener Process</a></h3>
+</section><section id="the-importance-of-the-wiener-process"><h3><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">2.6 </span>The Importance of the Wiener Process</a></h3>
 <p>One question that you might ask (especially after reading the next section) is
 why is there so much focus on the Wiener process?  It turns out that the Wiener
 process is the <em>only</em> (up to a scaling factor and drift term) continuous
@@ -1219,8 +1158,7 @@ is independent of <span class="math">\(\{X(u)\}_{u\leq s}\)</span> for all <span
 the distribution of the increments don't depend on <span class="math">\(s\)</span> or <span class="math">\(t\)</span>
 directly (but can depend on <span class="math">\(t-s\)</span>), then the increments are called
 stationary.  This leads us to this important result:</p>
-<div class="admonition admonition-theorem-3">
-<p class="admonition-title"><strong>Theorem 3</strong></p>
+<aside class="admonition admonition-theorem-3"><p class="admonition-title"><strong>Theorem 3</strong></p>
 <p>Any continuous real-valued process <span class="math">\(X\)</span> with stationary independent
 increments can be written as:</p>
 <div class="math">
@@ -1229,8 +1167,7 @@ X(t) = X(0) + bt + \sigma W(t) \tag{2.38}
 \end{equation*}
 </div>
 <p>where <span class="math">\(b, \sigma\)</span> are constants.</p>
-</div>
-<p>Equation 2.38 is the generalized Wiener process that includes a potentially
+</aside><p>Equation 2.38 is the generalized Wiener process that includes a potentially
 non-zero initial value <span class="math">\(X(0)\)</span>, deterministic drift term <span class="math">\(bt\)</span>, and
 scaling factor <span class="math">\(\sigma\)</span>.</p>
 <p>The intuition behind Theorem 3 follows directly from the central limit theorem.
@@ -1246,10 +1183,7 @@ Wiener process.  Similarly, the variability of the return of a stock price in a
 very short period of time is approximately the same regardless of the price,
 thus can also be modelled using a Wiener process.  We'll look at both of these
 examples more closely later on in the post.</p>
-</div>
-</div>
-<div class="section" id="stochastic-calculus">
-<h2><a class="toc-backref" href="#id14"><span class="sectnum">3</span> Stochastic Calculus</a></h2>
+</section></section><section id="stochastic-calculus"><h2><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">3 </span>Stochastic Calculus</a></h2>
 <p>One of the main goals of stochastic calculus is to make sense of the following integral:</p>
 <div class="math">
 \begin{equation*}
@@ -1282,8 +1216,7 @@ defining the simpler cases where <span class="math">\(X(t)\)</span> is a Wiener 
 generalize it to be any Itô process, and then introduce the key result called
 Itô's lemma, a conceptual form of the chain rule, which will allow us to solve
 many more interesting problems.</p>
-<div class="section" id="stochastic-integrals-with-brownian-motion">
-<h3><a class="toc-backref" href="#id15"><span class="sectnum">3.1</span> Stochastic Integrals with Brownian Motion</a></h3>
+<section id="stochastic-integrals-with-brownian-motion"><h3><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">3.1 </span>Stochastic Integrals with Brownian Motion</a></h3>
 <p>To begin, we'll start with the simplest case when the integrator (<span class="math">\(dX(t)\)</span>
 in Equation 3.1) is the Wiener process.  For this simple case, we can define
 the integral as:</p>
@@ -1347,8 +1280,7 @@ i.e., it's the constant piece-wise approximation for <span class="math">\(H(t)\)
 left most point for the interval.</p>
 </li>
 </ol>
-<div class="admonition admonition-example-6-a-simple-stochastic-integral-in-two-ways">
-<p class="admonition-title">Example 6: A Simple Stochastic Integral in Two Ways</p>
+<aside class="admonition admonition-example-6-a-simple-stochastic-integral-in-two-ways"><p class="admonition-title">Example 6: A Simple Stochastic Integral in Two Ways</p>
 <p>Let's work through the simple integral where the integrand and integrator are
 both the Wiener process:</p>
 <div class="math">
@@ -1419,16 +1351,13 @@ position in an asset, and we have to decide that <em>before</em> that interval s
 not mid-way through.  That's analogous to deciding in the middle of the day
 that I should have actually bought more of a stock at the start of the day
 for a stock that went up in price.</p>
-</div>
-<div class="section" id="quadratic-variation-of-stochastic-integrals-with-brownian-motion">
-<h4>
-<span class="sectnum">3.1.1</span> Quadratic Variation of Stochastic Integrals with Brownian Motion</h4>
+</aside><section id="quadratic-variation-of-stochastic-integrals-with-brownian-motion"><h4>
+<span class="sectnum">3.1.1 </span>Quadratic Variation of Stochastic Integrals with Brownian Motion</h4>
 <p>Let's look at the quadratic variation (or sum of squared incremental
 differences) along a particular path for the stochastic integral we
 just defined above, and a related property.  Note: the "output" of the
 stochastic integral is a stochastic process.</p>
-<div class="admonition admonition-theorem-3">
-<p class="admonition-title"><strong>Theorem 3</strong></p>
+<aside class="admonition admonition-theorem-3"><p class="admonition-title"><strong>Theorem 3</strong></p>
 <p><em>The quadratic variation accumulated up to time</em> <span class="math">\(t\)</span> <em>by the Itô integral
 with the Wiener process</em> (<em>denoted by</em> <span class="math">\(I\)</span>) <em>from Equation 3.2 is</em>:</p>
 <div class="math">
@@ -1436,17 +1365,14 @@ with the Wiener process</em> (<em>denoted by</em> <span class="math">\(I\)</span
 [I, I] = \int_0^t H^2(s) ds \tag{3.11}
 \end{equation*}
 </div>
-</div>
-<div class="admonition admonition-theorem-4-ito-isometry">
-<p class="admonition-title"><strong>Theorem 4 (Itô isometry)</strong></p>
+</aside><aside class="admonition admonition-theorem-4-ito-isometry"><p class="admonition-title"><strong>Theorem 4 (Itô isometry)</strong></p>
 <p><em>The Itô integral with the Wiener process from Equation 3.2 satisfies</em>:</p>
 <div class="math">
 \begin{equation*}
 Var(I(t)) = E[I^2(t)] = E\big[\int_0^t H^2(s) ds\big] \tag{3.12}
 \end{equation*}
 </div>
-</div>
-<p>A couple things to notice.  First, the quadratic variation is "scaled" by the
+</aside><p>A couple things to notice.  First, the quadratic variation is "scaled" by the
 underlying integrand <span class="math">\(H(t)\)</span> as opposed to accumulating quadratic
 variation at one unit per time from the Wiener process.</p>
 <p>Second, we start to see the difference between the path-dependent quantity
@@ -1484,13 +1410,10 @@ dI(t)dI(t) = H^2(t)dW(t)dW(t) = H^2(t)dt \tag{3.15}
 one unit per time (<span class="math">\(dW(t)dW(t) = dt\)</span>) from Theorem 1.  We'll utilize
 this differential notation more in the following subsections as we move
 into stochastic differential equations.</p>
-</div>
-</div>
-<div class="section" id="ito-processes-and-integrals">
-<h3><a class="toc-backref" href="#id16"><span class="sectnum">3.2</span> Itô Processes and Integrals</a></h3>
+</section></section><section id="ito-processes-and-integrals"><h3><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">3.2 </span>Itô Processes and Integrals</a></h3>
 <p>In the previous subsections, we only allowed integrators that were Wiener processes
 but we'd like to extend that to a more general class of stochastic processes
-called Itô processes <a class="footnote-reference brackets" href="#id5" id="id3">2</a>:</p>
+called Itô processes <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>:</p>
 <blockquote>
 <p>Let <span class="math">\(W(t)\)</span>, <span class="math">\(t\geq 0\)</span>, be a Wiener process with an associated
 filtration <span class="math">\(\mathcal{F}(t)\)</span>.  An <strong>Itô process</strong> is a stochastic
@@ -1576,8 +1499,7 @@ using our informal differential notation:</p>
 </div>
 <p>As we can see, it's just a sum of a simple Wiener process stochastic integral
 and a regular time integral.</p>
-<div class="admonition admonition-example-7-a-simple-ito-integral">
-<p class="admonition-title">Example 7: A Simple Itô Integral</p>
+<aside class="admonition admonition-example-7-a-simple-ito-integral"><p class="admonition-title">Example 7: A Simple Itô Integral</p>
 <p>Starting with our Itô process:</p>
 <div class="math">
 \begin{equation*}
@@ -1611,10 +1533,7 @@ Var[I(t)] &amp;= E[(I(t) - E[I(t)])^2] \\
 <p>Which is the same result as if we just directly computed Equation 3.20/3.21.
 The final result is a simple stochastic process that is essentially
 a Wiener process but that drifts up by <span class="math">\(AC\)</span> over time.</p>
-</div>
-</div>
-<div class="section" id="ito-s-lemma">
-<h3><a class="toc-backref" href="#id17"><span class="sectnum">3.3</span> Itô's Lemma</a></h3>
+</aside></section><section id="ito-s-lemma"><h3><a class="toc-backref" href="#toc-entry-12" role="doc-backlink"><span class="sectnum">3.3 </span>Itô's Lemma</a></h3>
 <p>Although many stochastic processes can be written as Itô processes, often times
 the process under consideration is not in the form of Equation 3.16/3.17.
 A common situation is where our target stochastic process <span class="math">\(Y(t)\)</span> is a
@@ -1627,8 +1546,7 @@ Y(t) = f(t, X(t)) \tag{3.28}
 <p>In these situations, we'll want a method to simplify this so we can get it into
 the simpler form of Equation 3.16/3.17 with a single <span class="math">\(dt\)</span> and a single
 <span class="math">\(dW(s)\)</span> term.  This technique is known as Itô's lemma.</p>
-<div class="admonition admonition-ito-s-lemma">
-<p class="admonition-title"><strong>Itô's Lemma</strong></p>
+<aside class="admonition admonition-ito-s-lemma"><p class="admonition-title"><strong>Itô's Lemma</strong></p>
 <p><em>Let</em> <span class="math">\(X(t)\)</span> <em>be an Itô process as described in Equation 3.16/3.17, and let</em>
 <span class="math">\(f(t, x)\)</span> <em>be a function for which the partial derivatives</em>
 <span class="math">\(\frac{\partial f}{\partial t}, \frac{\partial f}{\partial x},
@@ -1684,8 +1602,7 @@ df(t, x) = \frac{\partial f}{\partial t}dt + \frac{\partial f}{\partial x}dx
 \tag{3.32}
 \end{align*}
 </div>
-</div>
-<p>As you can see, we can re-write the above stochastic process from Equation 3.28
+</aside><p>As you can see, we can re-write the above stochastic process from Equation 3.28
 in terms of a single <span class="math">\(dt\)</span> and single <span class="math">\(dW(s)\)</span> term (using
 differential notation).  This can be thought of as a form of the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Total_derivative#Example:_Differentiation_with_direct_dependencies">chain rule for total derivatives</a>,
@@ -1697,8 +1614,7 @@ variety of situations" [1].  In fact, based on what I can tell, many
 introductory courses to stochastic calculus skip over a lot of the theoretical
 material and simply just jump directly into applications of Itô's lemma because that's
 mostly what you need.</p>
-<div class="admonition admonition-example-7-ito-s-lemma">
-<p class="admonition-title">Example 7: Itô's Lemma</p>
+<aside class="admonition admonition-example-7-ito-s-lemma"><p class="admonition-title">Example 7: Itô's Lemma</p>
 <p>Given the Itô process <span class="math">\(X(t)\)</span> as given by Equation 3.16, consider
 the stochastic process <span class="math">\(Y(t)\)</span>:</p>
 <div class="math">
@@ -1721,10 +1637,7 @@ dY(t) &amp;= df(t, X(S)) = \\
 </div>
 <p>Which specifies <span class="math">\(Y(t)\)</span> in a simpler form of just a <span class="math">\(dt\)</span> and
 <span class="math">\(dW\)</span> term.</p>
-</div>
-</div>
-<div class="section" id="stochastic-differential-equations">
-<h3><a class="toc-backref" href="#id18"><span class="sectnum">3.4</span> Stochastic Differential Equations</a></h3>
+</aside></section><section id="stochastic-differential-equations"><h3><a class="toc-backref" href="#toc-entry-13" role="doc-backlink"><span class="sectnum">3.4 </span>Stochastic Differential Equations</a></h3>
 <p>One of the most common problems we want to use stochastic calculus for is
 solving stochastic differential equations (SDE). Similar to their non-stochastic
 counterpart, they appear in many different phenomenon (a couple of which we
@@ -1746,7 +1659,7 @@ to then find the stochastic process <span class="math">\(X(T)\)</span> for <span
 </blockquote>
 <p>Notice that <span class="math">\(X(t)\)</span> appears on both sides making it difficult to solve for
 explicitly.  A nice property though is that under mild conditions on
-<span class="math">\(\mu(t, x)\)</span> and <span class="math">\(\sigma(t, x)\)</span>, there exists a unique process
+<span class="math">\(\mu(t, x)`\)</span> and <span class="math">\(\sigma(t, x)\)</span>, there exists a unique process
 <span class="math">\(X(T)\)</span> that satisfies the above.  As you might also guess,
 one-dimensional, linear SDEs can be solved for explicitly.</p>
 <p>SDEs can add similar complexities as their non-stochastic counterparts such as
@@ -1765,21 +1678,16 @@ the PDEs you can use the plethora of numerical methods to solve them.
 How both of these methods work is beyond the scope of this post (and how far I
 wanted to dig into this subject), but there is a lot of literature online about
 it.</p>
-</div>
-</div>
-<div class="section" id="applications-of-stochastic-calculus">
-<h2><a class="toc-backref" href="#id19"><span class="sectnum">4</span> Applications of Stochastic Calculus</a></h2>
+</section></section><section id="applications-of-stochastic-calculus"><h2><a class="toc-backref" href="#toc-entry-14" role="doc-backlink"><span class="sectnum">4 </span>Applications of Stochastic Calculus</a></h2>
 <p><em>(Note: In this section, we'll forgo the explicit parameterization of the
 stochastic processes to simplify the notation.)</em></p>
-<div class="section" id="black-scholes-merton-model-for-options-pricing">
-<h3><a class="toc-backref" href="#id20"><span class="sectnum">4.1</span> Black-Scholes-Merton Model for Options Pricing</a></h3>
+<section id="black-scholes-merton-model-for-options-pricing"><h3><a class="toc-backref" href="#toc-entry-15" role="doc-backlink"><span class="sectnum">4.1 </span>Black-Scholes-Merton Model for Options Pricing</a></h3>
 <p>The rigorous math to get to the Black-Scholes-Merton model for options pricing
 is quite in depth so instead I'll just present a quick overview of some of
 the main concepts and intuition (following [6] closely).  See [6] for a
 lighter but more intuitive treatment, and [1] for all the gory details.</p>
-<div class="section" id="the-process-for-a-stock-price">
-<h4>
-<span class="sectnum">4.1.1</span> The Process for a Stock Price</h4>
+<section id="the-process-for-a-stock-price"><h4>
+<span class="sectnum">4.1.1 </span>The Process for a Stock Price</h4>
 <p>Stock prices are probably one of the most natural places where one would think
 about using stochastic processes.  We might be tempted to directly use an
 Itô process with constant <span class="math">\(\mu\)</span> and <span class="math">\(\sigma\)</span>.  However, this
@@ -1837,10 +1745,8 @@ and variance <span class="math">\(\sigma^2t\)</span> telling us that:</p>
 </div>
 <p>Meaning <span class="math">\(S\)</span> is <a class="reference external" href="https://en.wikipedia.org/wiki/Log-normal_distribution">log-normally</a>
 distributed with the above statistics.</p>
-</div>
-<div class="section" id="black-scholes-merton-differential-equation">
-<h4>
-<span class="sectnum">4.1.2</span> Black-Scholes-Merton Differential Equation</h4>
+</section><section id="black-scholes-merton-differential-equation"><h4>
+<span class="sectnum">4.1.2 </span>Black-Scholes-Merton Differential Equation</h4>
 <p>The BSM model is probably the most famous equation in quantitative finance, but
 it actually is quite complex to derive requiring all the stochastic calculus
 that we have covered so far.  At the heart of the model is the BSM differential
@@ -1976,10 +1882,7 @@ the fact that it has a closed form solution is a big plus.  There are many
 more complex quantitative finance models that do not have closed form solutions,
 and even ones that go beyond Itô processes (see <a class="reference external" href="https://en.wikipedia.org/wiki/Jump_process">Jump Processes</a>).  These models require approximate solutions as discussed in
 section 3.4.</p>
-</div>
-</div>
-<div class="section" id="langevin-equation">
-<h3><a class="toc-backref" href="#id21"><span class="sectnum">4.2</span> Langevin Equation</a></h3>
+</section></section><section id="langevin-equation"><h3><a class="toc-backref" href="#toc-entry-16" role="doc-backlink"><span class="sectnum">4.2 </span>Langevin Equation</a></h3>
 <p>A <a class="reference external" href="https://en.wikipedia.org/wiki/Langevin_equation">Langevin equation</a> is a
 well known stochastic differential equation that describes how a system evolves
 when subjected to a combination of deterministic and fluctuating forces.  The
@@ -2000,9 +1903,8 @@ in the context of Brownian motion, glossing over many of the usual analyses one
 would do in a physics class.  Additionally, I'm going to approach it using Itô
 calculus, which is not the typical approach (not the one originally used).
 Finally, I'll briefly mention its relationship to a financial application.</p>
-<div class="section" id="brownian-motion-and-the-langevin-equation">
-<h4>
-<span class="sectnum">4.2.1</span> Brownian Motion and the Langevin Equation</h4>
+<section id="brownian-motion-and-the-langevin-equation"><h4>
+<span class="sectnum">4.2.1 </span>Brownian Motion and the Langevin Equation</h4>
 <p>The original Langevin equation describes the random movement of a (usually much
 larger) particle suspended in a fluid due to collisions with the molecules of
 the fluid:</p>
@@ -2120,11 +2022,7 @@ which has a zero mean.  Thus, the average displacement asymptotes to <span class
 See the following
 <a class="reference external" href="https://en.wikipedia.org/wiki/Langevin_equation#Trajectories_of_free_Brownian_particles">Wikipedia article</a>
 for more details on the physics of it all.</p>
-</div>
-</div>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id22"><span class="sectnum">5</span> Conclusion</a></h2>
+</section></section></section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-17" role="doc-backlink"><span class="sectnum">5 </span>Conclusion</a></h2>
 <p>Well I did it again!  I went down a rabbit hole, and before I knew it I was
 in over my head on this topic.  In a lot of ways it's nice learning on your own time
 because you can meander.  I will say I had no idea what I was getting myself into
@@ -2134,9 +2032,7 @@ priority for me), nor that stochastic calculus needed so technical depth in orde
 to intuitively understand the underlying math (vs. just symbol manipulation).
 In any case, I'm glad I dug into it but I'll be happy when I can get back on
 track to more standard ML topics.  Until next time!</p>
-</div>
-<div class="section" id="references">
-<h2><a class="toc-backref" href="#id23"><span class="sectnum">6</span> References</a></h2>
+</section><section id="references"><h2><a class="toc-backref" href="#toc-entry-18" role="doc-backlink"><span class="sectnum">6 </span>References</a></h2>
 <ul class="simple">
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Stochastic_process#Stochastic_process">Stochastic Processes</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Adapted_process">Adapted Stochastic Process</a></p></li>
 <li><p>[1] Steven E. Shreve, "Stochastic Calculus for Finance II: Continuous Time Models", Springer, 2004.</p></li>
@@ -2145,10 +2041,7 @@ track to more standard ML topics.  Until next time!</p>
 <li><p>[4] Maria Sandsten, "<a class="reference external" href="https://canvas.education.lu.se/courses/5687/pages/differentiation-and-introduction-to-ar-and-ma-processes?module_item_id=130256">Differentiation of stationary stochastic processes</a>", 2020.</p></li>
 <li><p>[5] George Lowther, <a class="reference external" href="https://almostsuremath.com/2010/06/16/continuous-processes-with-independent-increments/">Continuous Processes with Independent Increments</a></p></li>
 <li><p>[6] John C. Hull, "Options, Futures, and Other Derivatives", Pearson, 2018.</p></li>
-</ul>
-</div>
-<div class="section" id="appendix-a-event-space-and-probability-measure-for-a-bernoulli-process">
-<h2><a class="toc-backref" href="#id24"><span class="sectnum">7</span> Appendix A: Event Space and Probability Measure for a Bernoulli Process</a></h2>
+</ul></section><section id="appendix-a-event-space-and-probability-measure-for-a-bernoulli-process"><h2><a class="toc-backref" href="#toc-entry-19" role="doc-backlink"><span class="sectnum">7 </span>Appendix A: Event Space and Probability Measure for a Bernoulli Process</a></h2>
 <p>As mentioned the sample space for the Bernoulli process is all infinite
 sequences of heads and tails: <span class="math">\(\Omega = \{ (a_n)_1^{\infty} : a_n \in {H, T} \}\)</span>.
 The first thing to mention about this sample space is that it is
@@ -2262,18 +2155,11 @@ of sets that we have defined in our <span class="math">\(A_\ldots\)</span> event
 sample space, there does exist sequences that are not in
 <span class="math">\(\mathcal{F}_\infty\)</span>.  But it's extremely hard to produce such a set
 (and don't ask me how :p).</p>
-<dl class="footnote brackets">
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>I'm conveniently leaving out references to <a class="reference external" href="https://en.wikipedia.org/wiki/Lebesgue_integration">Lebesgue integrals</a> (among other things) to not overcomplicate the topic. They are quite important and are needed to work properly with random variables where you need to integrate over a set.</p>
-</dd>
-<dt class="label" id="id5"><span class="brackets"><a class="fn-backref" href="#id3">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>In fact, we can admit a larger class of integrators for stochastic integrals called <a class="reference external" href="https://en.wikipedia.org/wiki/Semimartingale">semimartingales</a>, but for our purposes Itô processes will do just fine.</p>
-</dd>
-</dl>
-</div>
-</div>
+</aside></aside></section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/black-scholes-merton/" rel="tag">Black-Scholes-Merton</a></li>

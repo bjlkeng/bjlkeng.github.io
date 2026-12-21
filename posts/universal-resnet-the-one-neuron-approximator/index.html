@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/universal-resnet-the-one-neuron-approximator/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../hyperbolic-geometry-and-poincare-embeddings/" title="Hyperbolic Geometry and Poincaré Embeddings" type="text/html">
 <link rel="next" href="../label-refinery/" title="Label Refinery: A Softer Approach" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p><em>"In theory, theory and practice are the same. In practice, they are not."</em></p>
+    <p><em>"In theory, theory and practice are the same. In practice, they are not."</em></p>
 <p>I read a very interesting paper titled <em>ResNet with one-neuron hidden layers is
 a Universal Approximator</em> by Lin and Jegelka [1].
 The paper describes a simplified Residual Network as a universal approximator,
@@ -155,12 +141,10 @@ a function with an arbitrary number of <a class="reference external" href="https
 Similarly, if we have a neuron for each "piece" of the function, we should
 intuitively be able to approximate it to any degree (although I'm sure the
 actual proof is much more complicated and elegant).</p>
-<div class="figure align-center">
-<img alt="Piecewise Linear Function" src="../../images/piecewise_linear_approximation.png" style="height: 300px;"><p class="caption">Figure 1: If we can approximate functions with an arbitrary number of
+<figure class="align-center"><img alt="Piecewise Linear Function" src="../../images/piecewise_linear_approximation.png" style="height: 300px;"><figcaption><p>Figure 1: If we can approximate functions with an arbitrary number of
 piece-wise linear functions, why can't we do it with an arbitrary number of
 hidden units? (source: Wikipedia)</p>
-</div>
-<p>So practically, there isn't much that's interesting about this (basic) version
+</figcaption></figure><p>So practically, there isn't much that's interesting about this (basic) version
 of the theorem.  And definitely, people should stop quoting it as if it somehow
 "proved" something.</p>
 <p></p>
@@ -194,10 +178,8 @@ bottleneck the width, but the important thing is that the input width of layer
 <span class="math">\(i\)</span> is the same as the output width of layer <span class="math">\(i+k\)</span>.  Figure 2 shows
 a simplified ResNet architecture where the "in between" transformation is a
 single neuron.</p>
-<div class="figure align-center">
-<img alt="Basic ResNet Block" src="../../images/basic_resnet.png" style="height: 200px;"><p class="caption">Figure 2: The basic residual block with one neuron per hidden layer (source: [1])</p>
-</div>
-<p>Note that through this ResNet block there are two paths: one that goes through
+<figure class="align-center"><img alt="Basic ResNet Block" src="../../images/basic_resnet.png" style="height: 200px;"><figcaption><p>Figure 2: The basic residual block with one neuron per hidden layer (source: [1])</p>
+</figcaption></figure><p>Note that through this ResNet block there are two paths: one that goes through
 a bottleneck of a <em>single</em> neuron, and one that is the identity function.  The
 outputs then get added together at the end.  Writing out the expression of the
 function, we have our ResNet block <span class="math">\(\mathcal{R}_i(x)\)</span> and our final network
@@ -235,13 +217,11 @@ work in this notebook on
 variables <span class="math">\(x_1, x_2\)</span>, and a single binary label.  Each dataset used the
 same 300 <span class="math">\((x_1, x_2)\)</span> input points but had different predicates of
 increasing complexity.  Figure 3 shows the three datasets.</p>
-<div class="figure align-center">
-<img alt='"easy", "medium" and "hard" datasets' src="../../images/universal_resnet_expr1.png" style="height: 200px;"><p class="caption">Figure 3: Plot of "easy", "medium" and "hard" datasets.  The shaded region
+<figure class="align-center"><img alt='"easy", "medium" and "hard" datasets' src="../../images/universal_resnet_expr1.png" style="height: 200px;"><figcaption><p>Figure 3: Plot of "easy", "medium" and "hard" datasets.  The shaded region
 indicates where the generating function should be a "1".  The "x"s represent
 "0"s and the dots represent "1"s.  Notice the "hard" dataset has a bunch of
 spurious "1"s that are randomly placed on the grid.</p>
-</div>
-<p>First, let's take a look at the different architectures that I ran.  All the
+</figcaption></figure><p>First, let's take a look at the different architectures that I ran.  All the
 experiments use a softmax output layer with a binary crossentropy loss.</p>
 <ul class="simple">
 <li><p><strong>Resnet</strong>: Stacking the above ResNet block (figure 2) with a width of 2
@@ -261,20 +241,7 @@ results show the best run for each dataset.  The overall results are shown in
 Table 1 and Table 2, while Appendix A shows figures plotting the best run of
 each configuration.</p>
 <p><em>Table 1: ResNet vs. Dense (W=2, 6) with varying depths on Easy, Medium and Hard datasets.</em></p>
-<table>
-<colgroup>
-<col style="width: 13%">
-<col style="width: 8%">
-<col style="width: 13%">
-<col style="width: 8%">
-<col style="width: 12%">
-<col style="width: 9%">
-<col style="width: 9%">
-<col style="width: 8%">
-<col style="width: 9%">
-<col style="width: 13%">
-</colgroup>
-<tbody>
+<table><tbody>
 <tr>
 <td></td>
 <td colspan="3"><p>Easy</p></td>
@@ -329,8 +296,7 @@ each configuration.</p>
 <td><p>75 ± 8</p></td>
 <td><p>62 ± 0</p></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>We can see in Table 1 that ResNet has pretty consistent performance.  As we
 increase the depth, it's able to successfully translate the increased capacity
 into accuracy gains.  Not only that, it shows the best best performance in the
@@ -353,16 +319,7 @@ theoretical results don't always translate into practical ones.
 the deep networks.  I did add do one trial with batch normalization but the
 results didn't change much.)</p>
 <p><em>Table 2: Dense with a single hidden layer and varying width on Easy, Medium and Hard datasets.</em></p>
-<table>
-<colgroup>
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 22%">
-<col style="width: 22%">
-</colgroup>
-<tbody>
+<table><tbody>
 <tr>
 <td><p>Width</p></td>
 <td><p>5</p></td>
@@ -395,8 +352,7 @@ results didn't change much.)</p>
 <td><p><strong>81 ± 1</strong></p></td>
 <td><p>78 ± 1</p></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>Taking a look at similar results with a single hidden layer architecture
 in Table 2, we see that the original universal approximation theorem shows more
 consistent results.  Each increase in width is better than the previous except
@@ -430,23 +386,14 @@ read about recently.  Stay tuned!</p>
 <p>The figures below show the <em>best</em> run out of the five runs for each of the
 given experiments.  So the accuracies are at the top of the range
 and do not match the averages in Table 1 and 2.</p>
-<div class="figure align-center">
-<img alt="Plots of Predictions (ResNet)" src="../../images/universal_resnet_expr2.png" style="height: 600px;"><p class="caption">Figure 3: Plot of predictions from the ResNet architecture.</p>
-</div>
-<p><br></p>
-<div class="figure align-center">
-<img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr3.png" style="height: 600px;"><p class="caption">Figure 4: Plot of predictions from the Dense (W=2) architecture.</p>
-</div>
-<p><br></p>
-<div class="figure align-center">
-<img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr4.png" style="height: 600px;"><p class="caption">Figure 5: Plot of predictions from the Dense (W=6) architecture.</p>
-</div>
-<p><br></p>
-<div class="figure align-center">
-<img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr7.png" style="height: 1200px;"><p class="caption">Figure 6: Plot of predictions from the Single Dense architecture.</p>
-</div>
-<p><br></p>
-</div>
+<figure class="align-center"><img alt="Plots of Predictions (ResNet)" src="../../images/universal_resnet_expr2.png" style="height: 600px;"><figcaption><p>Figure 3: Plot of predictions from the ResNet architecture.</p>
+</figcaption></figure><p><br></p>
+<figure class="align-center"><img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr3.png" style="height: 600px;"><figcaption><p>Figure 4: Plot of predictions from the Dense (W=2) architecture.</p>
+</figcaption></figure><p><br></p>
+<figure class="align-center"><img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr4.png" style="height: 600px;"><figcaption><p>Figure 5: Plot of predictions from the Dense (W=6) architecture.</p>
+</figcaption></figure><p><br></p>
+<figure class="align-center"><img alt="Plots of Predictions (Dense)" src="../../images/universal_resnet_expr7.png" style="height: 1200px;"><figcaption><p>Figure 6: Plot of predictions from the Single Dense architecture.</p>
+</figcaption></figure><p><br></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/hidden-layers/" rel="tag">hidden layers</a></li>

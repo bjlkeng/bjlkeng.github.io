@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/residual-networks/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../variational-autoencoders-with-inverse-autoregressive-flows/" title="Variational Autoencoders with Inverse Autoregressive Flows" type="text/html">
 <link rel="next" href="../tensors-tensors-tensors/" title="Tensors, Tensors, Tensors" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -112,8 +99,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>Taking a small break from some of the heavier math, I thought I'd write a post
+    <p>Taking a small break from some of the heavier math, I thought I'd write a post
 (aka learn more about) a very popular neural network architecture called
 Residual Networks aka ResNet.  This architecture is being very widely used
 because it's so simple yet so powerful at the same time.  The architecture's
@@ -150,10 +136,8 @@ idea of residual networks.</p>
 <h4> Residual Learning </h4>
 <p>The big idea is this: why not explicitly allow a "shortcut" connection and let
 the network figure out what to use?  Figure 1 shows this a bit more clearly.</p>
-<div class="figure align-center">
-<img alt="ResNet Building Block" src="../../images/resnet1.png" style="height: 150px;"><p class="caption">Figure 1: The basic ResNet building block (source: [1])</p>
-</div>
-<p>The basic idea is simply to add an identify connection every few layers
+<figure class="align-center"><img alt="ResNet Building Block" src="../../images/resnet1.png" style="height: 150px;"><figcaption><p>Figure 1: The basic ResNet building block (source: [1])</p>
+</figcaption></figure><p>The basic idea is simply to add an identify connection every few layers
 that adds the source of the block, <span class="math">\(\bf x\)</span>, to the output of the block
 <span class="math">\(\mathcal{F}({\bf x})\)</span>, resulting in the final output of
 <span class="math">\(\mathcal{H}({\bf x}) := \mathcal{F}({\bf x}) + {\bf x}\)</span>.
@@ -192,10 +176,8 @@ filter dimensions which are 64, 64, 256 respectively in the diagram (these are
 just examples of numbers).  So from a 256 dimension filter input, we reduce it down to 64
 in the first 1x1 and 3x3 layers, and the scale it back up to 256, hence the
 term bottleneck.</p>
-<div class="figure align-center">
-<img alt="Convolutional ResNet Building Block" src="../../images/resnet2.png" style="height: 150px;"><p class="caption">Figure 2: Two Types of Convolutional ResNet building blocks (source: [1])</p>
-</div>
-<p>Once you have these building blocks, all you do is just stack them sequentially!
+<figure class="align-center"><img alt="Convolutional ResNet Building Block" src="../../images/resnet2.png" style="height: 150px;"><figcaption><p>Figure 2: Two Types of Convolutional ResNet building blocks (source: [1])</p>
+</figcaption></figure><p>Once you have these building blocks, all you do is just stack them sequentially!
 You can stack dozens of them without much problem.
 There are also a few additional details when building a full ResNet
 implementation.
@@ -225,13 +207,13 @@ like ResNet would benefit the model performance.</p>
 with a few modifications such as supporting transposed convolutions for the
 decoder.  It should be pretty straight forward to see in the code if you're
 curious.  The results for the different depths of ResNet are in Table 1.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: CIFAR10 VAE Results</caption>
 <colgroup>
-<col style="width: 33%">
-<col style="width: 22%">
-<col style="width: 22%">
-<col style="width: 22%">
+<col style="width: 33.3%">
+<col style="width: 22.2%">
+<col style="width: 22.2%">
+<col style="width: 22.2%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Depth</p></th>
@@ -271,7 +253,7 @@ different runs but look at those depths!  The training loss seems to improve a
 bit but the validation loss seems to get slightly worse.  Of course the
 difference is so small you can't really make any conclusions.  All I really
 conclude from this is that this vanilla VAE setup isn't powerful enough to
-represent the CIFAR10 dataset <a class="footnote-reference brackets" href="#id2" id="id1">1</a>.  Another thing to note is that visually
+represent the CIFAR10 dataset <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  Another thing to note is that visually
 the generated images from each of the runs all look similarly blurry.</p>
 <p>I used an early stopping condition for each run where it would stop if the
 validation loss hadn't improved for 50 runs.  Interestingly when looking at
@@ -317,14 +299,10 @@ them.  Expect the usual slow trickle instead of a flood.  See you next time!</p>
 <li><p>Previous posts: <a class="reference external" href="../variational-autoencoders/">Variational Autoencoders</a>, <a class="reference external" href="../a-variational-autoencoder-on-the-svnh-dataset/">A Variational Autoencoder on the SVHN dataset</a>, <a class="reference external" href="../semi-supervised-learning-with-variational-autoencoders/">Semi-supervised Learning with Variational Autoencoders</a></p></li>
 <li><p>[1] "Deep Residual Learning for Image Recognition", Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun, <a class="reference external" href="https://arxiv.org/abs/1512.03385">CVPR 2016</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Of course, I should be doing other "tricks" to improve generalization and performance such as data augmentation, which I didn't do at all.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/cifar10/" rel="tag">CIFAR10</a></li>

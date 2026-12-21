@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/a-variational-autoencoder-on-the-svnh-dataset/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../variational-autoencoders/" title="Variational Autoencoders" type="text/html">
 <link rel="next" href="../building-a-table-tennis-ranking-model/" title="Building A Table Tennis Ranking Model" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -113,8 +100,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>In this post, I'm going to share some notes on implementing a variational
+    <p>In this post, I'm going to share some notes on implementing a variational
 autoencoder (VAE) on the
 <a class="reference external" href="http://ufldl.stanford.edu/housenumbers/">Street View House Numbers</a>
 (SVHN) dataset.  My last post on
@@ -145,10 +131,8 @@ meta information about the bounding boxes, while format 2 contains just the
 cropped digits in 32x32 RGB format.  It has the same idea as the MNIST dataset
 but much more difficult because the images are of varying styles, colour and
 quality.</p>
-<div class="figure align-center">
-<img alt="SVHN Format 2 dataset" src="../../images/svhn_format2.png" style="width: 400px;"><p class="caption">Figure 1: SVHN format 2 cropped digits</p>
-</div>
-<p>Figure 1 shows a sample of the cropped digits from the SVHN website.  You can
+<figure class="align-center"><img alt="SVHN Format 2 dataset" src="../../images/svhn_format2.png" style="width: 400px;"><figcaption><p>Figure 1: SVHN format 2 cropped digits</p>
+</figcaption></figure><p>Figure 1 shows a sample of the cropped digits from the SVHN website.  You can
 see that you get a huge variety of digits, making the it much harder to train a
 model.  What's interesting is that in some of the images you have several
 digits.  For example, "112" in the top row, is centred (and tagged) as "1" but
@@ -181,10 +165,8 @@ z|X &amp;\approx \mathcal{N}(\mu_{z|X}, \Sigma_{z|X}) \\
 <p>Check out my <a class="reference external" href="../variational-autoencoders/">previous post</a> on this
 topic for more details and intuition.  Figure 2 shows an illustration of a
 typical variational autoencoder.</p>
-<div class="figure align-center">
-<img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder3.png" style="width: 450px;"><p class="caption">Figure 2: A typical variational autoencoder</p>
-</div>
-<p>The key point for this discussion are the two objective functions (i.e. loss
+<figure class="align-center"><img alt="Variational Autoencoder Diagram" src="../../images/variational_autoencoder3.png" style="width: 450px;"><figcaption><p>Figure 2: A typical variational autoencoder</p>
+</figcaption></figure><p>The key point for this discussion are the two objective functions (i.e. loss
 functions).  The left hand side loss function is the KL divergence which
 basically ensures that our encoder network is actually generating values that
 match our prior <span class="math">\(Z\)</span> (a standard isotropic Gaussian).  The right hand side loss is
@@ -238,7 +220,7 @@ L(\mu, \sigma^2 | X) &amp;= \log P(X|\mu, \sigma^2) \\
 and <span class="math">\(\mu_i, \sigma_i^2\)</span> is what our fitted neural network is going to produce.</p>
 <p>The big question here is what to do with <span class="math">\(\sigma^2\)</span>?  In Doersch's
 tutorial (see references below), he sets <span class="math">\(\sigma_i^2\)</span> to a constant
-hyperparameter that is the same across all dimensions of <span class="math">\(X\)</span> <a class="footnote-reference brackets" href="#id3" id="id1">1</a>.  But
+hyperparameter that is the same across all dimensions of <span class="math">\(X\)</span> <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.  But
 if you think about, why should the variance be the same across all dimensions?
 For example, the top left corner of an image might always be a dark pixel so
 its variance would be small.  In contrast, a pixel in the center might be very
@@ -300,7 +282,7 @@ to capture the variance of your smallest dimension (bigger variances can be
 generated by the "ReLU" function).  Along with this issue, you have to make
 sure that you're learning rate is small enough to allow your loss function to
 converge because we're still dividing by potentially small values that can vary
-widely <a class="footnote-reference brackets" href="#id4" id="id2">2</a>.</p>
+widely <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
 <p><strong>BK</strong> <em>: I actually was playing around with Kingma's method and I did get it to not
 blow up by using a combination of the initialization of weights on the variance
 output nodes and putting L2 regularization on it to keep it small.  It's still
@@ -510,10 +492,8 @@ I've uploaded a few
 that contain my implementation to Github so you can try to run it yourself
 (let me know if you find a bug or improvement!).  Figure 3 shows 100 randomly
 sampled images from our generator network:</p>
-<div class="figure align-center">
-<img alt="SVHN VAE Generated Images" src="../../images/vae_svhn_predict.png" style="width: 400px;"><p class="caption">Figure 3: Images randomly generated from our variational autoencoder generator network</p>
-</div>
-<p>A bit blurry but remember the originals were also a bit blurry :p  Actually
+<figure class="align-center"><img alt="SVHN VAE Generated Images" src="../../images/vae_svhn_predict.png" style="width: 400px;"><figcaption><p>Figure 3: Images randomly generated from our variational autoencoder generator network</p>
+</figcaption></figure><p>A bit blurry but remember the originals were also a bit blurry :p  Actually
 it's somehow common knowledge that VAEs produce blurry images (at least
 compared to GANs).  What's cool is that we get quite a variety of digits,
 styles, colours that are sampled just from our generator network!  It's
@@ -527,10 +507,8 @@ through the entire VAE network and see some "analogies".  These analogies are
 sampled from the latent variable space that our network are learned.  Figure 4
 shows some analogies for digits 0-9.  The images in the first column are the
 originals, the rest of the row are images we've generated by sampling.</p>
-<div class="figure align-center">
-<img alt="SVHN VAE Analogies" src="../../images/vae_svhn_analogy.png" style="width: 400px;"><p class="caption">Figure 4: Images analogies randomly generated from using our entire variational autoencoder network</p>
-</div>
-<p>The analogies aren't exactly what I thought they would be. I was expecting to see
+<figure class="align-center"><img alt="SVHN VAE Analogies" src="../../images/vae_svhn_analogy.png" style="width: 400px;"><figcaption><p>Figure 4: Images analogies randomly generated from using our entire variational autoencoder network</p>
+</figcaption></figure><p>The analogies aren't exactly what I thought they would be. I was expecting to see
 rows of "1"s, "2"s etc. or even similar colours and styles across the rows.
 Some have similarities (in terms of colour or number), while others seem way
 off. It's kind of hard to tell if we're doing the right thing because we've
@@ -566,18 +544,12 @@ posts!</p>
 <li><p>"Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift", Sergey Ioffe, Christian Szegedy, <a class="reference external" href="https://arxiv.org/abs/1502.03167">https://arxiv.org/abs/1502.03167</a></p></li>
 </ul>
 <p><br></p>
-<dl class="footnote brackets">
-<dt class="label" id="id3"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>I'm sure Doersch knows that this is not always the right thing to do.  He probably was just trying to simplify the explanation in the tutorial to make the flow smoother.</p>
-</dd>
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>I'm sure the learning rate and initialization of weights is somehow related to how Kingma's implementation works.  I didn't really spend much time trying to figure this out after I got my implementation working though.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoencoders/" rel="tag">autoencoders</a></li>
             <li><a class="tag p-category" href="../../categories/generative-models/" rel="tag">generative models</a></li>

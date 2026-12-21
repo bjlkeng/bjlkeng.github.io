@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/normalizing-flows-with-real-nvp/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../hamiltonian-monte-carlo/" title="Hamiltonian Monte Carlo" type="text/html">
 <link rel="next" href="../an-introduction-to-stochastic-calculus/" title="An Introduction to Stochastic Calculus" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -114,8 +101,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>This post has been a long time coming.  I originally started working on it several posts back but
+    <p>This post has been a long time coming.  I originally started working on it several posts back but
 hit a roadblock in the implementation and then got distracted with some other ideas, which took
 me down various rabbit holes (<a class="reference external" href="../hamiltonian-monte-carlo/">here</a>,
 <a class="reference external" href="../lossless-compression-with-asymmetric-numeral-systems/">here</a>, and
@@ -128,7 +114,7 @@ the come back to it later.  It's nice having the freedom to do what you want (th
 more than just learning about ML too)!</p>
 <p>This post is going to talk about a class of deep probabilistic generative
 models called normalizing flows.  Alongside <a class="reference external" href="../variational-autoencoders/">Variational Autoencoders</a>
-and autoregressive models <a class="footnote-reference brackets" href="#id3" id="id1">1</a> (e.g. <a class="reference external" href="../pixelcnn/">Pixel CNN</a> and
+and autoregressive models <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> (e.g. <a class="reference external" href="../pixelcnn/">Pixel CNN</a> and
 <a class="reference external" href="../autoregressive-autoencoders/">Autoregressive autoencoders</a>),
 normalizing flows have been one of the big ideas in deep probabilistic generative models (I don't count GANs because they are not quite probabilistic).
 Specifically, I'll be presenting one of the earlier normalizing flow
@@ -140,37 +126,33 @@ As usual, I'll go over some background, the method, an implementation
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#motivation" id="id5"><span class="sectnum">1</span> Motivation</a></p></li>
-<li><p><a class="reference internal" href="#background" id="id6"><span class="sectnum">2</span> Background</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#motivation" id="toc-entry-1"><span class="sectnum">1 </span>Motivation</a></p></li>
+<li><p><a class="reference internal" href="#background" id="toc-entry-2"><span class="sectnum">2 </span>Background</a></p></li>
 <li>
-<p><a class="reference internal" href="#normalizing-flows-with-real-nvp" id="id7"><span class="sectnum">3</span> Normalizing Flows with Real NVP</a></p>
+<p><a class="reference internal" href="#normalizing-flows-with-real-nvp" id="toc-entry-3"><span class="sectnum">3 </span>Normalizing Flows with Real NVP</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#training-and-generation" id="id8"><span class="sectnum">3.1</span> Training and Generation</a></p></li>
-<li><p><a class="reference internal" href="#coupling-layers" id="id9"><span class="sectnum">3.2</span> Coupling Layers</a></p></li>
-<li><p><a class="reference internal" href="#stacking-coupling-layers" id="id10"><span class="sectnum">3.3</span> Stacking Coupling Layers</a></p></li>
-<li><p><a class="reference internal" href="#multi-scale-architecture" id="id11"><span class="sectnum">3.4</span> Multi-Scale Architecture</a></p></li>
-<li><p><a class="reference internal" href="#modified-batch-normalization" id="id12"><span class="sectnum">3.5</span> Modified Batch Normalization</a></p></li>
-<li><p><a class="reference internal" href="#full-loss-function" id="id13"><span class="sectnum">3.6</span> Full Loss Function</a></p></li>
+<li><p><a class="reference internal" href="#training-and-generation" id="toc-entry-4"><span class="sectnum">3.1 </span>Training and Generation</a></p></li>
+<li><p><a class="reference internal" href="#coupling-layers" id="toc-entry-5"><span class="sectnum">3.2 </span>Coupling Layers</a></p></li>
+<li><p><a class="reference internal" href="#stacking-coupling-layers" id="toc-entry-6"><span class="sectnum">3.3 </span>Stacking Coupling Layers</a></p></li>
+<li><p><a class="reference internal" href="#multi-scale-architecture" id="toc-entry-7"><span class="sectnum">3.4 </span>Multi-Scale Architecture</a></p></li>
+<li><p><a class="reference internal" href="#modified-batch-normalization" id="toc-entry-8"><span class="sectnum">3.5 </span>Modified Batch Normalization</a></p></li>
+<li><p><a class="reference internal" href="#full-loss-function" id="toc-entry-9"><span class="sectnum">3.6 </span>Full Loss Function</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#implementation" id="id14"><span class="sectnum">4</span> Implementation</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="toc-entry-10"><span class="sectnum">4 </span>Implementation</a></p></li>
 <li>
-<p><a class="reference internal" href="#experiments" id="id15"><span class="sectnum">5</span> Experiments</a></p>
+<p><a class="reference internal" href="#experiments" id="toc-entry-11"><span class="sectnum">5 </span>Experiments</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#toy-2d-datasets" id="id16"><span class="sectnum">5.1</span> Toy 2D Datasets</a></p></li>
-<li><p><a class="reference internal" href="#image-datasets" id="id17"><span class="sectnum">5.2</span> Image Datasets</a></p></li>
+<li><p><a class="reference internal" href="#toy-2d-datasets" id="toc-entry-12"><span class="sectnum">5.1 </span>Toy 2D Datasets</a></p></li>
+<li><p><a class="reference internal" href="#image-datasets" id="toc-entry-13"><span class="sectnum">5.2 </span>Image Datasets</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#conclusion" id="id18"><span class="sectnum">6</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#further-reading" id="id19"><span class="sectnum">7</span> Further Reading</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-14"><span class="sectnum">6 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#further-reading" id="toc-entry-15"><span class="sectnum">7 </span>Further Reading</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="motivation">
-<h2><a class="toc-backref" href="#id5"><span class="sectnum">1</span> Motivation</a></h2>
+<p><section id="motivation"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Motivation</a></h2>
 <p>Given a distribution <span class="math">\(p_X(x)\)</span>, deep generative models use neural networks to model <span class="math">\(X\)</span>,
 usually by minimizing some quantity related to the negative log-likelihood (NLL): <span class="math">\(-\log p_X(x)\)</span>.
 Assuming we have identical, independently distributed (IID) samples <span class="math">\(x \in X\)</span>, we
@@ -226,9 +208,7 @@ on <a class="reference external" href="../variational-autoencoders/">VAEs</a> fo
 directly?  What if we could directly optimize <span class="math">\(p_X(x)\)</span> but still have the
 nice properties of a latent variable model?  What special setup of the problem
 do we need to maintain to allow for this?  Keep on reading to find out more!</p>
-</div>
-<div class="section" id="background">
-<h2><a class="toc-backref" href="#id6"><span class="sectnum">2</span> Background</a></h2>
+</section><section id="background"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Background</a></h2>
 <p>The first two concepts we need are the
 <a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_transform_sampling">Inverse Transform Sampling</a> and
 <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_integral_transform">Probability Integral Transform</a>.
@@ -251,8 +231,7 @@ that this transformation from samples of <span class="math">\(X\)</span> to <spa
 <em>deterministic</em> function.  Notice that this deterministic function is
 <em>bijective</em> (or invertible) because the CDFs (and inverse CDFs) are monotone
 functions.</p>
-<div class="admonition admonition-inverse-transform-sampling">
-<p class="admonition-title">Inverse Transform Sampling</p>
+<aside class="admonition admonition-inverse-transform-sampling"><p class="admonition-title">Inverse Transform Sampling</p>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_transform_sampling">Inverse transform sampling</a>
 is a method for sampling from any distribution given its cumulative
 distribution function (CDF), <span class="math">\(F(x)\)</span>.
@@ -294,10 +273,8 @@ with CDF of <span class="math">\(F(x) = 1 - e^{-\lambda x}\)</span> for <span cl
 The inverse is defined by <span class="math">\(x = F^{-1}(u) = -\frac{1}{\lambda}\log(1-y)\)</span>.
 Thus, we can sample from an exponential distribution just by iteratively
 evaluating this expression with a uniform randomly distributed number.</p>
-<div class="figure align-center">
-<img alt="Visualization of mapping between a uniform distribution and an exponential one (source: Wikipedia)" src="../../images/Inverse_transformation_method_for_exponential_distribution.jpg" style="height: 300px;"><p class="caption">Figure 1: The <span class="math">\(y\)</span> axis is our uniform random distribution and the <span class="math">\(x\)</span> axis is our exponentially distributed number.  You can see for each point on the <span class="math">\(y\)</span> axis, we can map it to a point on the <span class="math">\(x\)</span> axis.  Even though <span class="math">\(y\)</span> is distributed uniformly, their mapping is concentrated on values closer to <span class="math">\(0\)</span> on the <span class="math">\(x\)</span> axis, matching an exponential distribution (source: Wikipedia).</p>
-</div>
-<p><strong>Extensions</strong></p>
+<figure class="align-center"><img alt="Visualization of mapping between a uniform distribution and an exponential one (source: Wikipedia)" src="../../images/Inverse_transformation_method_for_exponential_distribution.jpg" style="height: 300px;"><figcaption><p>Figure 1: The <span class="math">\(y\)</span> axis is our uniform random distribution and the <span class="math">\(x\)</span> axis is our exponentially distributed number.  You can see for each point on the <span class="math">\(y\)</span> axis, we can map it to a point on the <span class="math">\(x\)</span> axis.  Even though <span class="math">\(y\)</span> is distributed uniformly, their mapping is concentrated on values closer to <span class="math">\(0\)</span> on the <span class="math">\(x\)</span> axis, matching an exponential distribution (source: Wikipedia).</p>
+</figcaption></figure><p><strong>Extensions</strong></p>
 <p>Now instead of starting from a uniform distribution, what happens if we
 want to sample from another distribution, say a normal distribution?
 We just first apply the reverse of the inverse sampling transform
@@ -323,8 +300,7 @@ P(x_1,\ldots, x_n) = P(x_n|x_{n-1}, \ldots,x_1)\ldots P(x_2|x_1)P(x_1) \tag{4}
 then <span class="math">\(x_3|x_2,x_1\)</span>, and so on.  Of course, this implicitly means you
 would have the CDF of each of those distributions available, which
 practically might not be possible.</p>
-</div>
-<p>The next thing we need is to review is how to <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_density_function#Function_of_random_variables_and_change_of_variables_in_the_probability_density_function">change variables of probability density functions</a>.
+</aside><p>The next thing we need is to review is how to <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_density_function#Function_of_random_variables_and_change_of_variables_in_the_probability_density_function">change variables of probability density functions</a>.
 Given continuous n-dimensional random variable <span class="math">\(Z\)</span> with joint density <span class="math">\(p_Z\)</span>
 and a bijective (i.e. invertible) differentiable function <span class="math">\(g\)</span>, let <span class="math">\(X=g(Z)\)</span>,
 then <span class="math">\(p_X\)</span> is defined by:</p>
@@ -345,9 +321,7 @@ of variable for integrals apply.</p>
 assumption of a bijective function, we can eschew the approximate posterior (or
 in the case of GANs the discriminator network) to train our deep generative model
 directly.</p>
-</div>
-<div class="section" id="normalizing-flows-with-real-nvp">
-<h2><a class="toc-backref" href="#id7"><span class="sectnum">3</span> Normalizing Flows with Real NVP</a></h2>
+</section><section id="normalizing-flows-with-real-nvp"><h2><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">3 </span>Normalizing Flows with Real NVP</a></h2>
 <p>The two big ideas from the previous section come together using this simplified logic:</p>
 <ol class="arabic simple">
 <li><p>There exists an invertible transform <span class="math">\(f: X \rightarrow Z\)</span> to convert
@@ -374,8 +348,7 @@ both <em>invertible</em> and can represent whatever complex transform you need. 
 are several methods to do this but we'll be looking at one of the earlier ones
 call Real-valued Non-Volume Preserving (Real NVP) transformations, which is
 surprisingly simple.</p>
-<div class="section" id="training-and-generation">
-<h3><a class="toc-backref" href="#id8"><span class="sectnum">3.1</span> Training and Generation</a></h3>
+<section id="training-and-generation"><h3><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">3.1 </span>Training and Generation</a></h3>
 <p>As previously mentioned, normalizing flows greatly simplify the training process.
 No need for approximate posteriors (VAEs) or discriminator networks (GANs) to
 train -- just directly minimize the negative log likelihood.  Let's take a closer look
@@ -417,9 +390,7 @@ on <span class="math">\(Z\)</span> (e.g. standard Gaussian), we can generate a s
 the inverse of our deep net: <span class="math">\(x = f^{-1}_\theta(z)\)</span>.  So a nice property of
 normalizing flows is that the training and generation of samples is fast
 (as opposed to autoregressive models where generation is very slow).</p>
-</div>
-<div class="section" id="coupling-layers">
-<h3><a class="toc-backref" href="#id9"><span class="sectnum">3.2</span> Coupling Layers</a></h3>
+</section><section id="coupling-layers"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">3.2 </span>Coupling Layers</a></h3>
 <p>So the key question for normalizing flows is how can you define an invertible
 deep neural network?  Real NVP uses a surprisingly simple block called an
 "affine coupling layer".  The main idea is to define a transform whose Jacobian
@@ -447,10 +418,8 @@ x_{d+1:D} &amp;= (y_{d+1:D}  - t(y_{1:d})) \odot exp(-s(y_{1:d})) \\
 \tag{9}
 \end{align*}
 </div>
-<div class="figure align-center">
-<img alt="Visualization of Affine Coupling Layer" src="../../images/realnvp_coupling.png" style="height: 270px;"><p class="caption"><strong>Figure 2: Forward and reverse computations of affine coupling layer [1]</strong></p>
-</div>
-<p>Figure 2 from [1] that shows this visually.  It's not at all obvious
+<figure class="align-center"><img alt="Visualization of Affine Coupling Layer" src="../../images/realnvp_coupling.png" style="height: 270px;"><figcaption><p><strong>Figure 2: Forward and reverse computations of affine coupling layer [1]</strong></p>
+</figcaption></figure><p>Figure 2 from [1] that shows this visually.  It's not at all obvious
 (at least to me) that this simple transform can represent the complex bijections
 that we want from our deep net.  However, I'll point out two ideas.  First,
 <span class="math">\(s(\cdot)\)</span> and <span class="math">\(t(\cdot)\)</span> can be arbitrarily <em>deep</em> networks with
@@ -491,11 +460,9 @@ simplifies to:</p>
 </div>
 <p>which is just the sum of the scaling values (all the other diagonal values are
 <span class="math">\(\log (1) = 0\)</span>).</p>
-<div class="figure align-center">
-<img alt="Masking Scheme for Coupling Layers" src="../../images/realnvp_masks.png" style="height: 270px;"><p class="caption"><strong>Figure 3: Masking schemes for coupling layers indicated by black and white:
+<figure class="align-center"><img alt="Masking Scheme for Coupling Layers" src="../../images/realnvp_masks.png" style="height: 270px;"><figcaption><p><strong>Figure 3: Masking schemes for coupling layers indicated by black and white:
 spatial checkerboard (left) and channel wise (right).  Squeeze operation (right) indicated by numbers. [1]</strong></p>
-</div>
-<p>Partitioning the variables is an important choice since you will want to make
+</figcaption></figure><p>Partitioning the variables is an important choice since you will want to make
 sure you have good "mixing" of dimensions.  [1] proposes two schemes where
 <span class="math">\(d=\frac{D}{2}\)</span>.  Figure 3 shows these two schemes with black and white
 squares.  Spatial checkerboarding masking simply uses an alternating pattern to
@@ -523,10 +490,7 @@ of a neural network could cause big swings in <span class="math">\(s\)</span> le
 parameters of <span class="math">\(5\cdot 10^{-5}\)</span>.</p></li>
 <li><p>On the output of the <span class="math">\(t\)</span> function, they use an affine output
 since you want <span class="math">\(t\)</span> to be able to shift positive or negative.</p></li>
-</ol>
-</div>
-<div class="section" id="stacking-coupling-layers">
-<h3><a class="toc-backref" href="#id10"><span class="sectnum">3.3</span> Stacking Coupling Layers</a></h3>
+</ol></section><section id="stacking-coupling-layers"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">3.3 </span>Stacking Coupling Layers</a></h3>
 <p>As mentioned before, coupling layers are only useful if we can stack them
 (otherwise half of the variables would be unchanged).  By using alternating
 patterns of spatial checkerboarding and channel wise masking with multiple
@@ -554,8 +518,7 @@ our stacked layers to compute that term.</p>
 \end{equation*}
 </div>
 <p>which basically is just computing the inverse of each layer in reverse order.</p>
-<div class="admonition admonition-data-preprocessing-and-density-computation">
-<p class="admonition-title">Data Preprocessing and Density Computation</p>
+<aside class="admonition admonition-data-preprocessing-and-density-computation"><p class="admonition-title">Data Preprocessing and Density Computation</p>
 <p>A direct consequence of Equation 5-7 is that <em>any</em> preprocessing
 transformations done to the training data needs to be accounted for
 in the Jacobian determinant.  As is standard in neural networks,
@@ -596,10 +559,7 @@ In this case, the per pixel derivative is:</p>
 </div>
 <p>It's not the prettiest function but it's simple enough to compute since it's
 part of a diagonal Jacobian.</p>
-</div>
-</div>
-<div class="section" id="multi-scale-architecture">
-<h3><a class="toc-backref" href="#id11"><span class="sectnum">3.4</span> Multi-Scale Architecture</a></h3>
+</aside></section><section id="multi-scale-architecture"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">3.4 </span>Multi-Scale Architecture</a></h3>
 <p>With the above concepts, Real NVP uses a multi-scale architecture to reduce
 the computational burden and distribute the loss function throughout the
 network.  There are two main ideas here: (a) a squeeze operation to transform
@@ -658,9 +618,7 @@ reason why I'm skeptical of the representation power of these stacked coupling
 layers.  The problem may be "easier" because you have so many latent variables
 where you don't really need much compression.  But this is just a random
 hypothesis on my side without much evidence for or against it.</p>
-</div>
-<div class="section" id="modified-batch-normalization">
-<h3><a class="toc-backref" href="#id12"><span class="sectnum">3.5</span> Modified Batch Normalization</a></h3>
+</section><section id="modified-batch-normalization"><h3><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">3.5 </span>Modified Batch Normalization</a></h3>
 <p>The last thing to call out is that normalization was crucial in getting this
 network to train well.  Since we have the restriction of being invertible,
 you have to be careful when using a normalization technique to ensure that it
@@ -722,9 +680,7 @@ just the log of the scaling for each dimension:</p>
 \tag{19}
 \end{align*}
 </div>
-</div>
-<div class="section" id="full-loss-function">
-<h3><a class="toc-backref" href="#id13"><span class="sectnum">3.6</span> Full Loss Function</a></h3>
+</section><section id="full-loss-function"><h3><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">3.6 </span>Full Loss Function</a></h3>
 <p>Putting it all together to define the full loss function, we can use Equations
 7, 11 and 19 to arrive at:</p>
 <div class="math">
@@ -745,10 +701,7 @@ of the output Gaussian variables, the third term is the scaling from the couplin
 layers, the fourth term is the batch norm scaling, and the last term is the
 regularization on the learned scale parameter for the <span class="math">\(s(\cdot)\)</span>
 functions.</p>
-</div>
-</div>
-<div class="section" id="implementation">
-<h2><a class="toc-backref" href="#id14"><span class="sectnum">4</span> Implementation</a></h2>
+</section></section><section id="implementation"><h2><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">4 </span>Implementation</a></h2>
 <p>You can find my toy implementation of Real NVP <a class="reference external" href="https://github.com/bjlkeng/sandbox/tree/master/realnvp">here</a>.
 I got it working for some toy 2D datasets, MNIST, CIFAR10 and CELEBA.  The paper
 ([1]) is quite good at explaining exactly how to implement it, it's just terse
@@ -758,7 +711,7 @@ double takes on the paper only to find that I glossed over an innocent half sent
 that contained the key detail that I needed.  This happened probably at least
 half a dozen times.  It goes to show you that just reading a paper doesn't
 really teach you the practical aspects of implementing a method.</p>
-<p>Due to the short bursts of work I had to work on this <a class="footnote-reference brackets" href="#id4" id="id2">2</a>, I got into the habit
+<p>Due to the short bursts of work I had to work on this <a class="brackets" href="#footnote-2" id="footnote-reference-2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, I got into the habit
 of journaling my thinking process at the bottom of the notebook.  You can take
 a look at my approach and the multiple fumbles and mistakes that I made, but
 that's part of the fun of learning!  The only nice thing about short bursts is
@@ -858,12 +811,8 @@ hidden channels.  It wasn't explicitly clear if that's what they did in the
 paper but I can't think of another way to do it.</p></li>
 <li><p>One mistake I made early on was that you need to make sure you mask out the
 <span class="math">\(s\)</span> variables when computing the loss function too!</p></li>
-</ul>
-</div>
-<div class="section" id="experiments">
-<h2><a class="toc-backref" href="#id15"><span class="sectnum">5</span> Experiments</a></h2>
-<div class="section" id="toy-2d-datasets">
-<h3><a class="toc-backref" href="#id16"><span class="sectnum">5.1</span> Toy 2D Datasets</a></h3>
+</ul></section><section id="experiments"><h2><a class="toc-backref" href="#toc-entry-11" role="doc-backlink"><span class="sectnum">5 </span>Experiments</a></h2>
+<section id="toy-2d-datasets"><h3><a class="toc-backref" href="#toc-entry-12" role="doc-backlink"><span class="sectnum">5.1 </span>Toy 2D Datasets</a></h3>
 <p>The first thing I did was try to implement Real NVP on toy 2D datasets as shown
 in Figure 4 using Scikit-learn's <a class="reference external" href="https://scikit-learn.org/stable/datasets/sample_generators.html">dataset generators</a>.
 The blue points were the original training data points while the red were
@@ -878,23 +827,19 @@ anything that resembles a multi-scale architecture.  It's still a question
 in my mind the expressiveness of these coupling layers.  In any case, once
 I had some reasonable results showing that the basic technique worked, I moved
 on to image datasets.</p>
-<div class="figure align-center">
-<img alt="Toy 2D Dataset Generated Images" src="../../images/realnvp_2d.png" style="width: 800px;"><p class="caption"><strong>Figure 4: Sampling using Real NVP from toy 2D datasets (blue training data; red sample generated from Real NVP)</strong></p>
-</div>
-</div>
-<div class="section" id="image-datasets">
-<h3><a class="toc-backref" href="#id17"><span class="sectnum">5.2</span> Image Datasets</a></h3>
+<figure class="align-center"><img alt="Toy 2D Dataset Generated Images" src="../../images/realnvp_2d.png" style="width: 800px;"><figcaption><p><strong>Figure 4: Sampling using Real NVP from toy 2D datasets (blue training data; red sample generated from Real NVP)</strong></p>
+</figcaption></figure></section><section id="image-datasets"><h3><a class="toc-backref" href="#toc-entry-13" role="doc-backlink"><span class="sectnum">5.2 </span>Image Datasets</a></h3>
 <p>I also implemented results on MNIST, CIFAR10, and CELEBA using similar
 preprocessing and setup to [1] (horizontal flips for all of them and cropping
 for CELEBA).
 The bits / dim for the experiments are shown in Table 1 with the comparison
 to [1] (and another normalizing flow model GLOW in the case of MNIST).</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: Bits/dim for experiments on test/validation set</caption>
 <colgroup>
-<col style="width: 24%">
-<col style="width: 38%">
-<col style="width: 38%">
+<col style="width: 23.8%">
+<col style="width: 38.1%">
+<col style="width: 38.1%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Dataset</p></th>
@@ -935,19 +880,15 @@ incomprehensible.  One interesting thing to note is that each of the digits is
 sharp.  This is in contrast to VAEs which usually are more blurry.  In the end,
 the results aren't great but perhaps Real NVP doesn't perform as well in these
 cases (or maybe I need to train more)?</p>
-<div class="figure align-center">
-<img alt="MNIST Generated Images" src="../../images/realnvp_mnist.png" style="width: 800px;"><p class="caption"><strong>Figure 5: MNIST generated images</strong></p>
-</div>
-<p>Next up are my CIFAR10 images in Figure 6.  These ones look non-specific, which
+<figure class="align-center"><img alt="MNIST Generated Images" src="../../images/realnvp_mnist.png" style="width: 800px;"><figcaption><p><strong>Figure 5: MNIST generated images</strong></p>
+</figcaption></figure><p>Next up are my CIFAR10 images in Figure 6.  These ones look non-specific, which
 is typical for CIFAR10 (as far as I can tell by zooming in on pictures
 generated from papers).  Qualitatively they don't look that far off from the
 samples published in [1].  The only comment I can really make is that the diversity
 of colours and shapes/objects isn't bad.  This implies that the network is
 learning <em>something</em>.</p>
-<div class="figure align-center">
-<img alt="CIFAR10 Generated Images" src="../../images/realnvp_cifar10.png" style="width: 800px;"><p class="caption"><strong>Figure 6: CIFAR10 generated images</strong></p>
-</div>
-<p>Finally, I decided to use CELEBA (Figure 7), which is my first time training on this
+<figure class="align-center"><img alt="CIFAR10 Generated Images" src="../../images/realnvp_cifar10.png" style="width: 800px;"><figcaption><p><strong>Figure 6: CIFAR10 generated images</strong></p>
+</figcaption></figure><p>Finally, I decided to use CELEBA (Figure 7), which is my first time training on this
 dataset.  I've avoided it in the past because of my tiny 8GB GPU.
 Fortunately, I was able to <em>barely</em> fit it into memory (by using a smaller
 batch size).  The samples are pretty bad.  You can definitely make out faces but
@@ -955,13 +896,8 @@ there are obvious places of corruption and the facial details are blurry.  I
 suppose that more training might help improve things, but I also suspect that
 the faces in the paper are cherry picked.  So it's probably a combination of
 both to get nicer images as shown in the paper.</p>
-<div class="figure align-center">
-<img alt="CELEBA Generated Images" src="../../images/realnvp_celeba.png" style="width: 800px;"><p class="caption"><strong>Figure 7: CELEBA generated images</strong></p>
-</div>
-</div>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id18"><span class="sectnum">6</span> Conclusion</a></h2>
+<figure class="align-center"><img alt="CELEBA Generated Images" src="../../images/realnvp_celeba.png" style="width: 800px;"><figcaption><p><strong>Figure 7: CELEBA generated images</strong></p>
+</figcaption></figure></section></section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-14" role="doc-backlink"><span class="sectnum">6 </span>Conclusion</a></h2>
 <p>I'm so happy that I was finally able to get this post out.  I started playing around
 with Real NVP a while ago but I got frustrated trying to get it to work in
 Keras, so I got distracted with some other stuff (see my previous posts).
@@ -969,27 +905,18 @@ Conceptually, I really enjoyed this topic because it was really surprising to
 me that such a simple transform works.  Looking forward, I'm already pretty
 excited about a few papers that I've had my eye on and I can't wait to find
 some time to implement and write them up.  Until next time!</p>
-</div>
-<div class="section" id="further-reading">
-<h2><a class="toc-backref" href="#id19"><span class="sectnum">7</span> Further Reading</a></h2>
+</section><section id="further-reading"><h2><a class="toc-backref" href="#toc-entry-15" role="doc-backlink"><span class="sectnum">7 </span>Further Reading</a></h2>
 <ul class="simple">
 <li><p>Previous posts: <a class="reference external" href="../a-note-on-using-log-likelihood-for-generative-models/">A Note on Using Log-Likelihood for Generative Models</a></p></li>
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Latent_variable_model">Latent Variable Model</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_density_function">Probability Density Function</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_transform_sampling">Inverse Transform Sampling</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_integral_transform">Probability Integral Transform</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Probability_density_function#Function_of_random_variables_and_change_of_variables_in_the_probability_density_function">Change of Variables in the Probability Density Function</a></p></li>
 <li><p>[1] Dinh, Sohl-Dickstein, Bengio, Density Estimation using Real NVP, <a class="reference external" href="https://arxiv.org/abs/1605.08803">arXiv:1605.08803</a>, 2016</p></li>
 <li><p>[2] Stanford CS236 Class Notes, <a class="reference external" href="https://deepgenerativemodels.github.io/notes/flow/">https://deepgenerativemodels.github.io/notes/flow/</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id3"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>Apparently, autoregressive models can be interpreted as flow-based models (see [2]) but it's not very intuitive to me so I like to think of them as their own separate thing.</p>
-</dd>
-<dt class="label" id="id4"><span class="brackets"><a class="fn-backref" href="#id2">2</a></span></dt>
-<dd>
+</aside><aside class="footnote brackets" id="footnote-2" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-2">2</a><span class="fn-bracket">]</span></span>
 <p>My schedule consisted of usually 30-60 minutes in the evening when I actually had some free time.  I did have some other bits of free time as well when I had some extra help around the house from my extended family.   Most of my other time is taken up by my main job and family time.</p>
-</dd>
-</dl>
-</div>
-</div>
+</aside></aside></section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/celeba/" rel="tag">CELEBA</a></li>

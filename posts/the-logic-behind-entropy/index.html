@@ -12,20 +12,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/the-logic-behind-entropy/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../iterative-summarization-using-llms/" title="Iterative Summarization using LLMs" type="text/html">
 <link rel="next" href="../annotated-deep-learning-course/" title="Annotated Deep Learning Course" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -117,8 +104,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>For a while now, I've really enjoyed diving deep to understand
+    <p>For a while now, I've really enjoyed diving deep to understand
 probability and related fundamentals (see
 <a class="reference external" href="../probability-the-logic-of-science/">here</a>,
 <a class="reference external" href="../maximum-entropy-distributions/">here</a>, and
@@ -137,28 +123,24 @@ surprising topic.</p>
 <!-- TEASER_END -->
 <div class="card card-body bg-light">
 <h2>Table of Contents</h2>
-<div class="contents local topic" id="contents">
-<ul class="auto-toc simple">
-<li><p><a class="reference internal" href="#motivation" id="id1"><span class="sectnum">1</span> Motivation</a></p></li>
-<li><p><a class="reference internal" href="#entropy-and-the-principle-of-maximum-entropy" id="id2"><span class="sectnum">2</span> Entropy and The Principle of Maximum Entropy</a></p></li>
-<li><p><a class="reference internal" href="#wallis-derivation" id="id3"><span class="sectnum">3</span> Wallis Derivation</a></p></li>
+<nav class="contents local" id="contents" role="doc-toc"><ul class="auto-toc simple">
+<li><p><a class="reference internal" href="#motivation" id="toc-entry-1"><span class="sectnum">1 </span>Motivation</a></p></li>
+<li><p><a class="reference internal" href="#entropy-and-the-principle-of-maximum-entropy" id="toc-entry-2"><span class="sectnum">2 </span>Entropy and The Principle of Maximum Entropy</a></p></li>
+<li><p><a class="reference internal" href="#wallis-derivation" id="toc-entry-3"><span class="sectnum">3 </span>Wallis Derivation</a></p></li>
 <li>
-<p><a class="reference internal" href="#physical-derivation" id="id4"><span class="sectnum">4</span> Physical Derivation</a></p>
+<p><a class="reference internal" href="#physical-derivation" id="toc-entry-4"><span class="sectnum">4 </span>Physical Derivation</a></p>
 <ul class="auto-toc">
-<li><p><a class="reference internal" href="#defining-multiplicity" id="id5"><span class="sectnum">4.1</span> Defining Multiplicity</a></p></li>
-<li><p><a class="reference internal" href="#showing-entropy-is-extensive" id="id6"><span class="sectnum">4.2</span> Showing Entropy is Extensive</a></p></li>
-<li><p><a class="reference internal" href="#deriving-the-functional-form-of-entropy" id="id7"><span class="sectnum">4.3</span> Deriving the Functional Form of Entropy</a></p></li>
+<li><p><a class="reference internal" href="#defining-multiplicity" id="toc-entry-5"><span class="sectnum">4.1 </span>Defining Multiplicity</a></p></li>
+<li><p><a class="reference internal" href="#showing-entropy-is-extensive" id="toc-entry-6"><span class="sectnum">4.2 </span>Showing Entropy is Extensive</a></p></li>
+<li><p><a class="reference internal" href="#deriving-the-functional-form-of-entropy" id="toc-entry-7"><span class="sectnum">4.3 </span>Deriving the Functional Form of Entropy</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#jaynes-derivation" id="id8"><span class="sectnum">5</span> Jaynes' Derivation</a></p></li>
-<li><p><a class="reference internal" href="#conclusion" id="id9"><span class="sectnum">6</span> Conclusion</a></p></li>
-<li><p><a class="reference internal" href="#references" id="id10"><span class="sectnum">7</span> References</a></p></li>
-</ul>
+<li><p><a class="reference internal" href="#jaynes-derivation" id="toc-entry-8"><span class="sectnum">5 </span>Jaynes' Derivation</a></p></li>
+<li><p><a class="reference internal" href="#conclusion" id="toc-entry-9"><span class="sectnum">6 </span>Conclusion</a></p></li>
+<li><p><a class="reference internal" href="#references" id="toc-entry-10"><span class="sectnum">7 </span>References</a></p></li>
+</ul></nav>
 </div>
-</div>
-<p></p>
-<div class="section" id="motivation">
-<h2><a class="toc-backref" href="#id1"><span class="sectnum">1</span> Motivation</a></h2>
+<p><section id="motivation"><h2><a class="toc-backref" href="#toc-entry-1" role="doc-backlink"><span class="sectnum">1 </span>Motivation</a></h2>
 <p>To understand entropy, let's first concoct a situation where we might need a new
 tool beyond <a class="reference external" href="https://en.wikipedia.org/wiki/Bayesian_probability">Bayesian probability</a>.
 Suppose we have a die that has faces from 1 to 6 where we define the random
@@ -203,9 +185,7 @@ out.  This spreading allows us to be noncommittal about the distribution.  So
 in some sense we want to maximize the spread given the constraint, which
 already sounds like something <a class="reference external" href="../maximum-entropy-distributions/">familiar</a> perhaps?  Let's keep going and
 find out.</p>
-</div>
-<div class="section" id="entropy-and-the-principle-of-maximum-entropy">
-<h2><a class="toc-backref" href="#id2"><span class="sectnum">2</span> Entropy and The Principle of Maximum Entropy</a></h2>
+</section><section id="entropy-and-the-principle-of-maximum-entropy"><h2><a class="toc-backref" href="#toc-entry-2" role="doc-backlink"><span class="sectnum">2 </span>Entropy and The Principle of Maximum Entropy</a></h2>
 <p>Information theoretic <a class="reference external" href="https://en.wikipedia.org/wiki/Entropy_(information_theory)">entropy</a>
 is typically interpreted as the average amount of "information", "surprise" or "uncertainty"
 in a given random variable.  Given a random variable <span class="math">\(X\)</span> that has <span class="math">\(m\)</span>
@@ -227,9 +207,7 @@ because it makes the least strong claim on a distribution beyond being informed
 by the testable information.</p>
 <p>See my previous post on <a class="reference external" href="../maximum-entropy-distributions/">maximum entropy distributions</a> for a more detailed
 treatment.</p>
-</div>
-<div class="section" id="wallis-derivation">
-<h2><a class="toc-backref" href="#id3"><span class="sectnum">3</span> Wallis Derivation</a></h2>
+</section><section id="wallis-derivation"><h2><a class="toc-backref" href="#toc-entry-3" role="doc-backlink"><span class="sectnum">3 </span>Wallis Derivation</a></h2>
 <p>The Wallis derivation of maximum entropy [1 ,2] starts off with a conceptually
 simple argument, which through some calculation ends up with our tried and true
 measure of entropy.  It's nice because it does not require defining information
@@ -327,9 +305,7 @@ turns out we're maximizing <span class="math">\(E(-\log X)\)</span>.  In this ma
 well give a name to <span class="math">\(-\log p\)</span>, which is the <a class="reference external" href="https://en.wikipedia.org/wiki/Information_content">Shannon information</a> of a particular event.
 This is nice because it doesn't require us to make any big leaps of assuming
 that <span class="math">\(-\log p\)</span> has any meaning.</p>
-</div>
-<div class="section" id="physical-derivation">
-<h2><a class="toc-backref" href="#id4"><span class="sectnum">4</span> Physical Derivation</a></h2>
+</section><section id="physical-derivation"><h2><a class="toc-backref" href="#toc-entry-4" role="doc-backlink"><span class="sectnum">4 </span>Physical Derivation</a></h2>
 <p>This derivation is from [3] which is not exactly a derivation of the concept of
 entropy but the functional form.  It starts out with an observation in physical
 systems involving a collection of equivalent elementary units where:</p>
@@ -369,8 +345,7 @@ constraint (<span class="math">\(U\)</span>) is satisfied.  In other words, we w
 quantity <span class="math">\(W\)</span> known as <strong>multiplicity</strong> which is the number of ways in
 which the system can realize the observable <span class="math">\(U\)</span> from the elementary
 units.</p>
-<div class="section" id="defining-multiplicity">
-<h3><a class="toc-backref" href="#id5"><span class="sectnum">4.1</span> Defining Multiplicity</a></h3>
+<section id="defining-multiplicity"><h3><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><span class="sectnum">4.1 </span>Defining Multiplicity</a></h3>
 <p>Briefly repeating a variation of the previous section, if we
 have <span class="math">\(N\)</span> elementary units, each of which can take on <span class="math">\(m\)</span> different
 values, given a set of observations <span class="math">\(n_1, n_2, ... n_m\)</span> where
@@ -421,9 +396,7 @@ such that its extremum picks out the particular set of <span class="math">\(p_1,
 that maximize <span class="math">\(W(p_1,\ldots, p_m, U)\)</span>.
 From here, you can already see that the logarithm of Equation 11 will probably
 work out, but we'll show that this is actually the only choice that works.</p>
-</div>
-<div class="section" id="showing-entropy-is-extensive">
-<h3><a class="toc-backref" href="#id6"><span class="sectnum">4.2</span> Showing Entropy is Extensive</a></h3>
+</section><section id="showing-entropy-is-extensive"><h3><a class="toc-backref" href="#toc-entry-6" role="doc-backlink"><span class="sectnum">4.2 </span>Showing Entropy is Extensive</a></h3>
 <p>An extensive property <span class="math">\(P(\mathcal{R})\)</span> of a system <span class="math">\(\mathcal{R}\)</span> has these
 conditions:</p>
 <ol class="arabic">
@@ -529,9 +502,7 @@ S = S_a + S_b + C \tag{20}
 we find out that our functional form is a logarithm since increasing the number
 of particles in a system by <span class="math">\(\alpha\)</span> exponentiates the multiplicity
 <span class="math">\(W(U)^\alpha\)</span>.  Thus entropy is extensive.</p>
-</div>
-<div class="section" id="deriving-the-functional-form-of-entropy">
-<h3><a class="toc-backref" href="#id7"><span class="sectnum">4.3</span> Deriving the Functional Form of Entropy</a></h3>
+</section><section id="deriving-the-functional-form-of-entropy"><h3><a class="toc-backref" href="#toc-entry-7" role="doc-backlink"><span class="sectnum">4.3 </span>Deriving the Functional Form of Entropy</a></h3>
 <p>Once we have shown entropy is additive, we can do some manipulation to show it must
 have a logarithmic form.  First, let's simply the notation <span class="math">\(u := W_a(U_a),
 v := W_b(U_b), r := W(U) = W_aW_b = uv\)</span>.  Rewriting Equation 20 with this notation:</p>
@@ -607,10 +578,7 @@ S(W) &amp;= k\log{(p_1^{-p_1}p_2^{-p_2}\ldots p_m^{-p_m})^N} \\
 </div>
 <p>We can define <span class="math">\(k'\)</span> however we wish, so let's set it to <span class="math">\(k' = 1\)</span>,
 thus we get the our expected expression for entropy.</p>
-</div>
-</div>
-<div class="section" id="jaynes-derivation">
-<h2><a class="toc-backref" href="#id8"><span class="sectnum">5</span> Jaynes' Derivation</a></h2>
+</section></section><section id="jaynes-derivation"><h2><a class="toc-backref" href="#toc-entry-8" role="doc-backlink"><span class="sectnum">5 </span>Jaynes' Derivation</a></h2>
 <p>Jaynes [1] has another derivation that is somewhat similar to the physical derivation
 except he starts with desiderata of what we would like from an entropy measure.  Instead
 of elementary particles, he shows using the rules of probability that an event can
@@ -624,9 +592,7 @@ In the end he shows that entropy is indeed logarithmic as expected.</p>
 bit too technical to gain that much more intuition beyond the two derivations above.
 Please do check out [1] though if you're interested, it's always a pleasure
 reading Jaynes.</p>
-</div>
-<div class="section" id="conclusion">
-<h2><a class="toc-backref" href="#id9"><span class="sectnum">6</span> Conclusion</a></h2>
+</section><section id="conclusion"><h2><a class="toc-backref" href="#toc-entry-9" role="doc-backlink"><span class="sectnum">6 </span>Conclusion</a></h2>
 <p>Well I'm glad I got that post out of the way.  As soon as I read that appendix in [3],
 I knew I had to write about the derivation.  Along the way I found Jaynes' derivation
 in [1], which upon closer inspection also included the Wallis derivation.  As with every
@@ -634,16 +600,12 @@ topic, you can go down an unlimited depth (and this one is a deep dive
 on an already "elementary" topic).  For now, I'm satisfied with just explaining
 two derivations, which give me a better appreciation for the beauty and
 "surprise" of (maximum) entropy.  Stayed tuned for more (short to medium sized) posts!</p>
-</div>
-<div class="section" id="references">
-<h2><a class="toc-backref" href="#id10"><span class="sectnum">7</span> References</a></h2>
+</section><section id="references"><h2><a class="toc-backref" href="#toc-entry-10" role="doc-backlink"><span class="sectnum">7 </span>References</a></h2>
 <ul class="simple">
 <li><p>[1] E. T. Jaynes, "<a class="reference external" href="https://doi.org/10.1017/CBO9780511790423">Probability Theory: The Logic of Science</a>", Cambridge, 2006.</p></li>
 <li><p>[2] Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Principle_of_maximum_entropy#The_Wallis_derivation">Principle of Maximum Entropy</a></p></li>
 <li><p>[3] Dill, K. A., &amp; Bromberg, S. (2011). Molecular Dynamics (Appendix E). CRC Press.</p></li>
-</ul>
-</div>
-</div>
+</ul></section></p>
     </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/entropy/" rel="tag">entropy</a></li>

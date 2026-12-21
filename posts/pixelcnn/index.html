@@ -13,20 +13,7 @@
 <meta name="generator" content="Nikola (getnikola.com)">
 <link rel="alternate" type="application/rss+xml" title="RSS" hreflang="en" href="../../rss.xml">
 <link rel="canonical" href="http://bjlkeng.github.io/posts/pixelcnn/">
-<script type="text/x-mathjax-config">
-MathJax.Hub.Config({
-    tex2jax: {
-        inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-        displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
-        processEscapes: true
-    },
-    displayAlign: 'left', // Change this to 'center' to center equations.
-    displayIndent: '2em',
-    "SVG": {
-        styles: {'.MathJax_SVG_Display': {"margin": "0em 0em 1em 0em"}}
-    }
-});
-</script><script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_SVG"></script><!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
+<!--[if lt IE 9]><script src="../../assets/js/html5.js"></script><![endif]--><meta name="author" content="Brian Keng">
 <link rel="prev" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/" title="Importance Sampling and Estimating Marginal Likelihood in Variational Autoencoders" type="text/html">
 <link rel="next" href="../a-note-on-using-log-likelihood-for-generative-models/" title="A Note on Using Log-Likelihood for Generative Models" type="text/html">
 <meta property="og:site_name" content="Bounded Rationality">
@@ -111,8 +98,7 @@ navbar-dark bg-dark
         
 
     </header><div class="e-content entry-content" itemprop="articleBody text">
-    <div>
-<p>It's been a long time coming but I'm finally getting this post out!  I read
+    <p>It's been a long time coming but I'm finally getting this post out!  I read
 this paper a couple of years ago and wanted to really understand it because it
 was state of the art at the time (still pretty close even now).  As usual
 though, once I started down the variational autoencoder line of posts, there
@@ -208,10 +194,8 @@ output pixel <span class="math">\(i\)</span> only "reads" from its predecessors 
 same thing for a larger multi-scale resolution).  This can easily be generated
 using a "mask" implemented as an element-wise multiplication with a
 convolution kernel.  We'll talk about the implementation of this later on.</p>
-<div class="figure align-center">
-<img alt="PixelCNN Mask" src="../../images/pixelcnn_mask.png" style="width: 600px;"><p class="caption">Figure 1: PixelCNN Mask (source: [1])</p>
-</div>
-<p>However, the mask doesn't just deal with the spatial location of full pixels,
+<figure class="align-center"><img alt="PixelCNN Mask" src="../../images/pixelcnn_mask.png" style="width: 600px;"><figcaption><p>Figure 1: PixelCNN Mask (source: [1])</p>
+</figcaption></figure><p>However, the mask doesn't just deal with the spatial location of full pixels,
 it also has to take into account the RGB values, which leads us to two
 different types of masks: A and B.  For the first convolution
 layer on the original image, the same rule applies as above, never read ahead.
@@ -300,11 +284,9 @@ a realization of a toy discretized mixture I did while testing.  You can see
 clearly that we can model multi-modal distributions, and at the same time
 have a lot of mass at the 0 and 255 pixels (which [2] claim is a good thing
 because black and white occur a lot in images?).</p>
-<div class="figure align-center">
-<img alt="Distribution of Discretized Logistic Mixtures" src="../../images/pixelcnn_histogram.png" style="width: 400px;"><p class="caption">Figure 2: Distribution of Discretized Logistic Mixtures: Top to
+<figure class="align-center"><img alt="Distribution of Discretized Logistic Mixtures" src="../../images/pixelcnn_histogram.png" style="width: 400px;"><figcaption><p>Figure 2: Distribution of Discretized Logistic Mixtures: Top to
 bottom represent the "R", "G", "B" components of a single pixel</p>
-</div>
-<p>All of this can be implemented pretty easily by strapping a bunch of masked
+</figcaption></figure><p>All of this can be implemented pretty easily by strapping a bunch of masked
 convolution layers together and setting the last layer to have <span class="math">\(3*3K\)</span>
 filters (one for each sub-pixel).  The really interesting stuff happens in the
 loss function though which computes the negative log of Equation 2.  The nice thing
@@ -405,10 +387,8 @@ described above):</p>
 <li><p>2 - 1x1 Conv layers, Mask B, ReLU, <span class="math">\(filters=1024\)</span></p></li>
 <li><p>Output layers (as described above)</p></li>
 </ul>
-<div class="figure align-center">
-<img alt="PixelCNN Resnet Block" src="../../images/pixelcnn_resnet.png" style="width: 200px;"><p class="caption">Figure 3: PixelCNN Resnet Block (source [1])</p>
-</div>
-<p>The network widths above are for each colour channel, which are concatenated
+<figure class="align-center"><img alt="PixelCNN Resnet Block" src="../../images/pixelcnn_resnet.png" style="width: 200px;"><figcaption><p>Figure 3: PixelCNN Resnet Block (source [1])</p>
+</figcaption></figure><p>The network widths above are for each colour channel, which are concatenated
 after each operation and fed into the next <code class="docutils literal">PixelConv2D</code> which know how to
 deal with them via masks.</p>
 <p></p>
@@ -476,10 +456,8 @@ a bunch of time on it.</p>
 <span class="math">\(\log\big(\sigma(\frac{x+0.5-\mu}{s}) - \sigma(\frac{x-0.5-\mu}{s})\big)\)</span>.
 So at the cross over point of <span class="math">\(10^{-5}\)</span>, there must be some sort of
 discontinuity in the loss.  This is shown in Figure 4.</p>
-<div class="figure align-center">
-<img alt="PixelCNN Loss Discontinuity for Edge Case" src="../../images/pixelcnn_discontinuity1.png" style="height: 250px;"><p class="caption">Figure 4: PixelCNN Loss Discontinuity for Edge Case</p>
-</div>
-<p>For various values of <span class="math">\(\text{invs}=\log(\frac{1}{e^s})\)</span>, I plotted the
+<figure class="align-center"><img alt="PixelCNN Loss Discontinuity for Edge Case" src="../../images/pixelcnn_discontinuity1.png" style="height: 250px;"><figcaption><p>Figure 4: PixelCNN Loss Discontinuity for Edge Case</p>
+</figcaption></figure><p>For various values of <span class="math">\(\text{invs}=\log(\frac{1}{e^s})\)</span>, I plotted the
 discontinuity as a function of the centered x values.  The dotted line
 represents the cross over point.  When you are very far away from the center
 (larger x values), the exception case kicks in, but when we get closer
@@ -491,10 +469,8 @@ which means it's possible that it might flip/flop between the two cases.</p>
 <p>To adjust for it, I added a line of best fit as a function of invs.
 Figure 5 shows this line of best fit (never mind the axis label where
 I'm using inconsistent naming).</p>
-<div class="figure align-center">
-<img alt="PixelCNN Loss Adjustment for Edge Case" src="../../images/pixelcnn_discontinuity2.png" style="height: 400px;"><p class="caption">Figure 5: PixelCNN Loss Adjustment for Edge Case</p>
-</div>
-<p>As you can see, the line of best fit is pretty good up to
+<figure class="align-center"><img alt="PixelCNN Loss Adjustment for Edge Case" src="../../images/pixelcnn_discontinuity2.png" style="height: 400px;"><figcaption><p>Figure 5: PixelCNN Loss Adjustment for Edge Case</p>
+</figcaption></figure><p>As you can see, the line of best fit is pretty good up to
 <span class="math">\(\text{invs}\approx 6\)</span>.  In most cases, I haven't observed such a tight
 distribution on the outputs so it probably will serve us pretty well.
 As I mentioned above, I'm actually kind of skeptical that it makes a difference
@@ -579,10 +555,8 @@ images, they also had a mishmash of things.  They also weren't generating
 anything intelligible either (although theirs did look much better than mine).
 In any case, since we're not expecting photo-realistic images like GANs, I
 decided to move on.</p>
-<div class="figure align-center">
-<img alt="PixelCNN Generated Images" src="../../images/pixelcnn_images.png" style="width: 400px;"><p class="caption">Figure 6: PixelCNN Generated Images</p>
-</div>
-<p>What I was relatively happy with are my loss performance results shown in Table 1.
+<figure class="align-center"><img alt="PixelCNN Generated Images" src="../../images/pixelcnn_images.png" style="width: 400px;"><figcaption><p>Figure 6: PixelCNN Generated Images</p>
+</figcaption></figure><p>What I was relatively happy with are my loss performance results shown in Table 1.
 Using the bits/pixel metric (see my discussion of this metric from my
 <a class="reference external" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/">Importance Sampling</a>
 post), I was able to achieve somewhat close results to the paper: 3.4 (mine) vs
@@ -594,12 +568,12 @@ output layer being a 256-way softmax so you would expect it do a bit
 better.  PixelCNN++ does do better overall but I think it's because of their
 architectural changes with varying resolutions of conv layers compared with a
 Resnet-like architecture of PixelCNN.</p>
-<table class="colwidths-given align-center">
+<table class="align-center">
 <caption>Table 1: PixelCNN Loss on CIFAR10 (bits/pixel)</caption>
 <colgroup>
-<col style="width: 43%">
-<col style="width: 29%">
-<col style="width: 29%">
+<col style="width: 42.9%">
+<col style="width: 28.6%">
+<col style="width: 28.6%">
 </colgroup>
 <thead><tr>
 <th class="head"><p>Model</p></th>
@@ -624,7 +598,7 @@ Resnet-like architecture of PixelCNN.</p>
 </tr>
 </tbody>
 </table>
-<p>I trained the PixelCNN to reduce the learning rate on a loss plateau <a class="footnote-reference brackets" href="#id2" id="id1">1</a> .
+<p>I trained the PixelCNN to reduce the learning rate on a loss plateau <a class="brackets" href="#footnote-1" id="footnote-reference-1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> .
 Interestingly, I couldn't get the architecture to overfit.  Somehow the
 validation loss is incredibly close to the training loss.  This is in
 contrast to the PixelCNN++ paper, which states that overfitting is a major
@@ -652,14 +626,10 @@ you won't have to wait <em>another</em> two years for me to get to those papers!
 <li><p>Wikipedia: <a class="reference external" href="https://en.wikipedia.org/wiki/Autoregressive_model">Autoregressive model</a></p></li>
 <li><p>Previous posts: <a class="reference external" href="../autoregressive-autoencoders/">Autoregressive Autoencoders</a>, <a class="reference external" href="../importance-sampling-and-estimating-marginal-likelihood-in-variational-autoencoders/">Importance Sampling and Estimating Marginal Likelihood in Variational Autoencoders</a></p></li>
 </ul>
-<dl class="footnote brackets">
-<dt class="label" id="id2"><span class="brackets"><a class="fn-backref" href="#id1">1</a></span></dt>
-<dd>
+<aside class="footnote-list brackets"><aside class="footnote brackets" id="footnote-1" role="doc-footnote"><span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#footnote-reference-1">1</a><span class="fn-bracket">]</span></span>
 <p>I needed to start relatively small in the learning rate at 0.002 and then gradually reduce the learning rate or else the loss plateaus.  One thing that I think happens is because we're modifying the scale parameter <span class="math">\(s\)</span>, you never want big jumps or else the loss changes dramatically.  Thus, as you get in the right area with <span class="math">\(\mu\)</span>, you want to learn slower to "fine-tune" <span class="math">\(s\)</span>.</p>
-</dd>
-</dl>
+</aside></aside>
 </div>
-    </div>
     <aside class="postpromonav"><nav><ul itemprop="keywords" class="tags">
 <li><a class="tag p-category" href="../../categories/autoregressive/" rel="tag">autoregressive</a></li>
             <li><a class="tag p-category" href="../../categories/cifar10/" rel="tag">CIFAR10</a></li>
