@@ -1,0 +1,3 @@
+interface:
+  display_name: "Edit Bounded Rationality Posts"
+  short_description: "Copyedit posts, link references, and flag math for review"
